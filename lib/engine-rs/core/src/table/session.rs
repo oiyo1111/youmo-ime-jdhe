@@ -1249,7 +1249,7 @@ impl<'d> TableSession<'d> {
 
     // what is left of [item]'s code to type; all of it under a wildcard; for a pinyin entry, its table code
     fn hint(&self, item: &Item, wild: bool) -> Text {
-        if item.as_text() {
+        let mut base = if item.as_text() {
             Text::new()
         } else if item.pinyin {
             self.table.code_of(&item.text).unwrap_or_default()
@@ -1257,7 +1257,18 @@ impl<'d> TableSession<'d> {
             item.code.clone()
         } else {
             item.code[self.input.len()..].to_vec()
+        };
+        // 若当前为简单鹤方案（selection_keys 包含分号），在候选旁追加逐字拆字部件注释
+        if self.options.selection_keys.contains(&(b';' as u16)) {
+            let cf = super::jdhe_chaizi::lookup_chaizi(&item.text);
+            if !cf.is_empty() {
+                if !base.is_empty() {
+                    base.push(b' ' as u16);
+                }
+                base.extend(cf.encode_utf16());
+            }
         }
+        base
     }
 
     fn snapshot(&self, commit: Text, handled: bool) -> Snapshot {

@@ -104,7 +104,12 @@ class PanelActions(
         useHabits.setValue(on)
         fcitx.launchOnReady { it.learning(LearningOp.UseHabits(on)) }
         // nothing on the bar shows which
-        service.say(if (on) R.string.learning_habits_on_said else R.string.learning_habits_off_said)
+        val curIm = fcitx.runImmediately { inputMethodEntryCached.uniqueName }
+        if (curIm == "engine-jdhe" || curIm == "engine-jdhe-dongci") {
+            service.say(if (on) "简单鹤：已切换为动词模式（动态调频开）" else "简单鹤：已切换为固词模式（静态权重锁定）")
+        } else {
+            service.say(if (on) R.string.learning_habits_on_said else R.string.learning_habits_off_said)
+        }
     }
 
     // the engine's sessions are made anew for it: what is half typed goes in as typed first
@@ -202,7 +207,7 @@ class PanelActions(
 
         /** One with no slot on the bar is there already */
         val OWN = setOf(
-            ToolbarButton.TradSimp, ToolbarButton.FullWidth, ToolbarButton.Punctuation, ToolbarButton.Floating, ToolbarButton.OneHanded, ToolbarButton.Habits, ToolbarButton.ClearRecent,
+            ToolbarButton.Habits, ToolbarButton.TradSimp, ToolbarButton.FullWidth, ToolbarButton.Punctuation, ToolbarButton.Floating, ToolbarButton.OneHanded, ToolbarButton.Habits, ToolbarButton.ClearRecent,
             ToolbarButton.Theme, ToolbarButton.InputMethodSettings, ToolbarButton.Keyboard,
         )
     }

@@ -43,6 +43,7 @@ impl Default for TableOptions {
             no_sort_input_length: 0,
             sort_by_code_length: true,
             order_by_use: false,
+            selection_keys: vec![b' ' as u16, b';' as u16, b'\'' as u16],
             matching_key: None,
             pinyin_key: None,
             hint: true,
