@@ -21,6 +21,11 @@ jobs:
           cmake: "true"
           rust: android
 
+      - name: Compile JDhe table data (jdhe.data)
+        run: |
+          mkdir -p app/src/main/assets/engine/table
+          cargo run --manifest-path lib/engine-rs/Cargo.toml --release -p youmo-dict -- table -o app/src/main/assets/engine/table/jdhe.data jdhe-assets/jdhe.txt
+
       - name: Build arm64-v8a Debug APK
         run: |
           chmod +x gradlew
@@ -32,4 +37,5 @@ jobs:
           name: youmo-jdhe-arm64-release
           path: |
             app/build/outputs/apk/debug/*.apk
+            app/src/main/assets/engine/table/jdhe.data
             jdhe-assets/jdhe.txt
