@@ -23,20 +23,19 @@ jobs:
 
       - name: Compile JDhe table data (jdhe.data)
         run: |
-          mkdir -p app/src/main/assets/engine/table
-          touch app/src/main/assets/engine/table/jdhe.data
-          cargo run --manifest-path lib/engine-rs/Cargo.toml --release -p youmo-dict -- table -o app/src/main/assets/engine/table/jdhe.data jdhe-assets/jdhe.txt
+          touch /tmp/jdhe.data
+          cargo run --manifest-path lib/engine-rs/Cargo.toml --release -p youmo-dict -- table -o /tmp/jdhe.data jdhe-assets/jdhe.txt
 
       - name: Build arm64-v8a Debug APK
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug -PbuildAbiOverride=arm64-v8a
+          ./gradlew assembleRelease -PbuildAbiOverride=arm64-v8a
 
       - name: Upload Youmo-JDhe arm64 APK & Lexicon
         uses: actions/upload-artifact@v4
         with:
           name: youmo-jdhe-arm64-release
           path: |
-            app/build/outputs/apk/debug/*.apk
+            app/build/outputs/apk/release/*.apk
             app/src/main/assets/engine/table/jdhe.data
             jdhe-assets/jdhe.txt
