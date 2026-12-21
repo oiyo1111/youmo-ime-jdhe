@@ -1,4 +1,4 @@
-name: Build Youmo-JDhe APK
+name: Build Youmo-JDhe APK (arm64-v8a)
 
 on:
   push:
@@ -8,7 +8,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -21,15 +21,15 @@ jobs:
           cmake: "true"
           rust: android
 
-      - name: Build Debug APK
+      - name: Build arm64-v8a Debug APK
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug -PbuildAbiOverride=arm64-v8a
 
-      - name: Upload Youmo-JDhe APK & Lexicon
+      - name: Upload Youmo-JDhe arm64 APK & Lexicon
         uses: actions/upload-artifact@v4
         with:
-          name: youmo-jdhe-release
+          name: youmo-jdhe-arm64-release
           path: |
             app/build/outputs/apk/debug/*.apk
             jdhe-assets/jdhe.txt
