@@ -25,14 +25,16 @@ jobs:
         with:
           targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
 
-      - name: Install cargo-ndk
-        run: cargo install cargo-ndk
-
-      - name: Setup Android SDK & NDK
-        uses: android-actions/setup-android@v3
+      - name: Install cargo-ndk & verify Android NDK
+        run: |
+          cargo install cargo-ndk
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          ls -la "$ANDROID_HOME/ndk" || true
+          NDK_PATH=$(ls -d "$ANDROID_HOME/ndk/"* 2>/dev/null | sort -V | tail -n 1)
+          echo "ANDROID_NDK_HOME=$NDK_PATH" >> $GITHUB_ENV
+          echo "Using NDK: $NDK_PATH"
 
       - name: Build Rust Engine & Debug APK
-        working-directory: ./
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug
