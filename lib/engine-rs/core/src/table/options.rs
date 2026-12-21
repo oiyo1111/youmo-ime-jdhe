@@ -99,7 +99,7 @@ impl TableOptions {
             matching_key: key(b'*'),
             hint: false,
             roots: Some(TableRoots::cangjie()),
-            key_labels: KeyLabels::Names,
+            key_labels: KeyLabels::None,
             ..Self::default()
         }
     }
