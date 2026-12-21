@@ -159,41 +159,45 @@ impl TableRoots {
 const JDHE_NAMES: &str =
     "a日 b月 c金 d木 e水 f火 g土 h竹 i戈 j十 k大 l中 m一 n弓 o人 p心 q手 r口 s尸 t廿 u山 v女 w田 x难 y卜 z重";
 
-const JDHE_ALL: [(char, &str); 26] = [
-    ('a', "日曰早巴"),
-    ('b', "月目且耳贝"),
-    ('c', "金钅釒八人"),
-    ('d', "木寸才束"),
-    ('e', "水氵氺冰"),
-    ('f', "火灬光"),
-    ('g', "土士王五"),
-    ('h', "竹⺮个"),
-    ('i', "戈弋我"),
-    ('j', "十丰千干"),
-    ('k', "大犬太夫"),
-    ('l', "中口虫"),
-    ('m', "一工王"),
-    ('n', "弓乃乙了"),
-    ('o', "人亻入八"),
-    ('p', "心忄㣺"),
-    ('q', "手扌拜"),
-    ('r', "口囗吕"),
-    ('s', "尸户尺"),
-    ('t', "廿艹卄"),
-    ('u', "山出巾"),
-    ('v', "女母毋"),
-    ('w', "田由甲申"),
-    ('x', "难又双"),
-    ('y', "卜止上占"),
-    ('z', "重里千"),
+const JDHE_ALL: [(u8, &str); 26] = [
+    (b'a', "日 曰 早 巴"),
+    (b'b', "月 目 且 耳 贝"),
+    (b'c', "金 钅 釒 八 人"),
+    (b'd', "木 寸 才 束"),
+    (b'e', "水 氵 氺 冰"),
+    (b'f', "火 灬 光"),
+    (b'g', "土 士 王 五"),
+    (b'h', "竹 ⺮ 个"),
+    (b'i', "戈 弋 我"),
+    (b'j', "十 丰 千 干"),
+    (b'k', "大 犬 太 夫"),
+    (b'l', "中 口 虫"),
+    (b'm', "一 工 王"),
+    (b'n', "弓 乃 乙 了"),
+    (b'o', "人 亻 入 八"),
+    (b'p', "心 忄 㣺"),
+    (b'q', "手 扌 拜"),
+    (b'r', "口 囗 吕"),
+    (b's', "尸 户 尺"),
+    (b't', "廿 艹 卄"),
+    (b'u', "山 出 巾"),
+    (b'v', "女 母 毋"),
+    (b'w', "田 由 甲 申"),
+    (b'x', "难 又 双"),
+    (b'y', "卜 止 上 占"),
+    (b'z', "重 里 千"),
 ];
 
 impl TableRoots {
-    pub fn jdhe() -> &'static Self {
-        static JDHE: OnceLock<TableRoots> = OnceLock::new();
-        JDHE.get_or_init(|| TableRoots {
+    /// `TableRoots.JDHE`: 简单鹤的键名与每键字根部件.
+    pub fn jdhe() -> &'static TableRoots {
+        static ROOTS: OnceLock<TableRoots> = OnceLock::new();
+        ROOTS.get_or_init(|| TableRoots {
             names: roots(JDHE_NAMES),
-            all: all_roots(&JDHE_ALL),
+            all: JDHE_ALL
+                .iter()
+                .map(|(k, v)| (*k as u16, v.split(' ').map(u16s).collect()))
+                .collect(),
             in_preedit: false,
         })
     }
