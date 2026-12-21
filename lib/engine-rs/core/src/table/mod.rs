@@ -1,4 +1,3 @@
-mod jdhe_chaizi;
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
@@ -43,3 +42,4 @@ pub use saved::{ByCode, SavedPhrases, Tapped};
 pub use session::{TableParts, TableSession};
 pub use shared::{NoShared, SharedWords};
 pub use slips::{SLIPS, Score, SlipCosts, SlipHooks, TableSlips};
+mod jdhe_chaizi;

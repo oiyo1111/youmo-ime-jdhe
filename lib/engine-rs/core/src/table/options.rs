@@ -48,7 +48,6 @@ impl Default for TableOptions {
             pinyin_key: None,
             hint: true,
             end_keys: Vec::new(),
-            selection_keys: Vec::new(),
             page_size: 5,
             roots: None,
             key_labels: KeyLabels::None,
