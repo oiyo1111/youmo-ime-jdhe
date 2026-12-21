@@ -29,16 +29,28 @@ internal object RustEngineFiles {
         val kind = PackKind.of(path)
         if (kind != null) {
             val file = try {
+
                 AppData.file(path)
+
             } catch (e: PackUnavailableException) {
+
                 unavailable[e.kind.id] = e
+
                 return Opened.Unavailable(e.kind.id, e.status.javaClass.simpleName)
+
             } catch (e: FileNotFoundException) {
-                return Opened.Missing(e.message ?: path)
+
+                null
+
             }
-            // usable again (imported, repaired): a later failure is not told the old reason
-            unavailable.remove(kind.id)
-            return region(file)
+
+            if (file != null && file.isFile) {
+
+                unavailable.remove(kind.id)
+
+                return region(file)
+
+            }
         }
         return try {
             appContext.assets.openFd(path).use { fd ->

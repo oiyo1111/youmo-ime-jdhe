@@ -54,6 +54,8 @@ object InputMethodNames {
         InputMethodCatalog.WUBI_PINYIN to R.string.im_wubipinyin_about,
         InputMethodCatalog.CANGJIE to R.string.im_cangjie_about,
         InputMethodCatalog.ZIRANMA to R.string.im_ziranma_about,
+        InputMethodCatalog.JDHE to R.string.im_ziranma_about,
+        InputMethodCatalog.JDHE_DONGCI to R.string.im_ziranma_about,
         InputMethodCatalog.ERBI to R.string.im_erbi_about,
         InputMethodCatalog.STROKE to R.string.im_stroke_about,
     )

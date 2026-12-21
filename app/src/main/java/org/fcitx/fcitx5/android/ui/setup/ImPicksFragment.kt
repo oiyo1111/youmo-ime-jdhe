@@ -247,6 +247,8 @@ class ImPicksFragment : Fragment() {
             InputMethodCatalog.WUBI to R.string.guide_desc_wubi,
             InputMethodCatalog.CANGJIE to R.string.guide_desc_cangjie,
             InputMethodCatalog.ZIRANMA to R.string.guide_desc_ziranma,
+            InputMethodCatalog.JDHE to R.string.guide_desc_ziranma,
+            InputMethodCatalog.JDHE_DONGCI to R.string.guide_desc_ziranma,
             InputMethodCatalog.ERBI to R.string.guide_desc_erbi,
             InputMethodCatalog.WUBI_PINYIN to R.string.guide_desc_wubi_pinyin,
             InputMethodCatalog.STROKE to R.string.guide_desc_stroke,
