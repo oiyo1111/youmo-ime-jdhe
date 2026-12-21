@@ -28,6 +28,7 @@ impl Typist {
             return Ok(None);
         };
         let roots = match self.method() {
+            im::JDHE | im::JDHE_DONGCI => None,
             _ if k.labels == "NONE" || !k.has_roots => None,
             im::CANGJIE => Some(TableRoots::cangjie()),
             _ if self.wubi98.load(Ordering::Relaxed) => Some(TableRoots::wubi98()),
