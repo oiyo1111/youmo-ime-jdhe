@@ -184,7 +184,7 @@ pub fn composes_text(im_name: &str) -> bool {
 
 /// `InputMethodCatalog.LISTED`'s Chinese input methods.
 pub const LISTED_CHINESE: [&str; 8] =
-    [im::PINYIN, im::SHUANGPIN, im::WUBI, im::CANGJIE, im::ZIRANMA, im::ERBI, im::WUBI_PINYIN, im::STROKE];
+    [im::PINYIN, im::SHUANGPIN, im::WUBI, im::CANGJIE, im::ZIRANMA, im::JDHE, im::JDHE_DONGCI, im::ERBI, im::WUBI_PINYIN, im::STROKE];
 
 /// `InputMethodCatalog.isCode`: a grouped keyboard's code, never text for a field.
 pub fn is_code(c: i32) -> bool {

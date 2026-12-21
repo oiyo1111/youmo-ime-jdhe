@@ -40,12 +40,14 @@ pub const GROUP_INFO_DELAY: i64 = 30;
 const BULK_FIRST: i32 = 16;
 
 /// `InputMethodCatalog.LISTED`: name, label, language.
-const LISTED: [(&str, &str, &str); 9] = [
+const LISTED: [(&str, &str, &str); 11] = [
     (im::PINYIN, "拼", "zh_CN"),
     (im::SHUANGPIN, "双", "zh_CN"),
     (im::WUBI, "五", "zh_CN"),
     (im::CANGJIE, "倉", "zh_CN"),
     (im::ZIRANMA, "自", "zh_CN"),
+    (im::JDHE, "鹤", "zh_CN"),
+    (im::JDHE_DONGCI, "鹤", "zh_CN"),
     (im::ERBI, "二", "zh_CN"),
     (im::WUBI_PINYIN, "五", "zh_CN"),
     (im::STROKE, "笔", "zh_CN"),

@@ -22,12 +22,14 @@ const GROUP_ORDER: &str = "GroupOrder";
 pub const DEFAULT_LAYOUT_US: &str = "us";
 
 // InputMethodCatalog.UPSTREAM: libime's names for the tables, as upstream Fcitx5's backups have them
-const UPSTREAM: [(&str, &str); 7] = [
+const UPSTREAM: [(&str, &str); 9] = [
     ("pinyin", im::PINYIN),
     ("shuangpin", im::SHUANGPIN),
     ("wbx", im::WUBI),
     ("cangjie", im::CANGJIE),
     ("zrm", im::ZIRANMA),
+    ("jdhe", im::JDHE),
+    ("jdhe_dc", im::JDHE_DONGCI),
     ("erbi", im::ERBI),
     ("wbpy", im::WUBI_PINYIN),
 ];
