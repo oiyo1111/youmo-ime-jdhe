@@ -1,0 +1,309 @@
+# The Xcode project, made by xcodegen (ios/tools/build.sh); Youmo.xcodeproj is not checked in.
+name: Youmo
+options:
+  bundleIdPrefix: io.github.sraw
+  deploymentTarget:
+    iOS: "15.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    MARKETING_VERSION: "0.7.3"
+    CURRENT_PROJECT_VERSION: "615"
+    # simulator builds are signed ad hoc with their entitlements; a device build needs a team (the $99 program)
+    CODE_SIGN_STYLE: Automatic
+    "CODE_SIGN_IDENTITY[sdk=iphonesimulator*]": "-"
+    DEVELOPMENT_TEAM: ""
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    # the App Group: a free Apple ID's personal team cannot have this one, so a device build for it passes its own
+    # (xcodebuild YOUMO_APP_GROUP=group.<something unique>); the entitlements and Shared.group both read it
+    YOUMO_APP_GROUP: group.io.github.sraw.youmo
+    # the engine is built for Apple silicon simulators alone
+    "EXCLUDED_ARCHS[sdk=iphonesimulator*]": x86_64
+targetTemplates:
+  # the keyboard's code and resources, the same in the extension and the harness's tests: one list, neither missing
+  # what the other has
+  KeyboardFiles:
+    sources:
+      - Keyboard
+      - Shared
+      - path: build/generated/youmo_ios.swift
+        group: Generated
+      # the built-in themes that are packs, unpacked by build.sh from Android's
+      - path: build/themes
+        type: folder
+        buildPhase: resources
+      # the scene's layouts and app icons, from where Android and the theme maker take them
+      # ClearURLs' rules, Android's raw resource, for links copied into 最近
+      - path: ../app/src/main/res/raw/clearurls_rules.json
+        buildPhase: resources
+      - path: ../lib/keyboard-scene/src/commonMain/layouts/qwerty.xml
+        buildPhase: resources
+        group: Scene
+      - path: ../lib/keyboard-scene/src/commonMain/layouts/symbols.xml
+        buildPhase: resources
+        group: Scene
+      - path: ../lib/keyboard-scene/src/commonMain/layouts/number.xml
+        buildPhase: resources
+        group: Scene
+      - path: ../lib/keyboard-scene/src/commonMain/layouts/nine.xml
+        buildPhase: resources
+        group: Scene
+      - path: ../lib/keyboard-scene/src/commonMain/layouts/stroke.xml
+        buildPhase: resources
+        group: Scene
+      - path: ../lib/keyboard-scene/src/commonMain/layouts/luan17.xml
+        buildPhase: resources
+        group: Scene
+      - path: ../lib/keyboard-scene/src/commonMain/layouts/grouped-bottom.xml
+        buildPhase: resources
+        group: Scene
+      - path: ../lib/keyboard-scene/src/commonMain/layouts/k14.xml
+        buildPhase: resources
+        group: Scene
+      - path: ../lib/keyboard-scene/src/commonMain/layouts/k18.xml
+        buildPhase: resources
+        group: Scene
+      - path: ../lib/keyboard-scene/src/commonMain/layouts/zhuyin.xml
+        buildPhase: resources
+        group: Scene
+      - path: ../lib/keyboard-scene/src/commonMain/layouts/zhuyin-nine.xml
+        buildPhase: resources
+        group: Scene
+      - path: ../lib/keyboard-scene/src/commonMain/layouts/emoji.xml
+        buildPhase: resources
+        group: Scene
+      - path: ../lib/keyboard-scene/src/commonMain/layouts/emoticon.xml
+        buildPhase: resources
+        group: Scene
+      - path: ../lib/keyboard-scene/src/commonMain/layouts/emoji-search.xml
+        buildPhase: resources
+        group: Scene
+      - path: ../lib/keyboard-scene/src/commonMain/layouts/expanded-side.xml
+        buildPhase: resources
+        group: Scene
+      - path: ../lib/keyboard-scene/src/commonMain/layouts/expanded-bottom.xml
+        buildPhase: resources
+        group: Scene
+      - path: ../web/theme-maker/generated/youmo-engine-icons.json
+        buildPhase: resources
+        group: Scene
+      # the engine's files that are not in the text pack (build.sh makes them from the Android build's)
+      - path: build/engine
+        type: folder
+        buildPhase: resources
+    dependencies:
+      - framework: build/YoumoEngine.xcframework
+        embed: false
+targets:
+  Youmo:
+    type: application
+    platform: iOS
+    sources:
+      - App
+      - Shared
+      # the theme page draws a theme as the keyboard does
+      - path: Keyboard/Scene/Bitmaps.swift
+        group: Scene
+      - path: Keyboard/Scene/SceneBytes.swift
+        group: Scene
+      - path: Keyboard/Scene/ScenePainter.swift
+        group: Scene
+      - path: Keyboard/Scene/SceneRounds.swift
+        group: Scene
+      - path: Keyboard/Scene/ThemeFiles.swift
+        group: Scene
+      - path: Keyboard/Scene/ThemeSource.swift
+        group: Scene
+      # the licences page's list (build.sh)
+      - path: build/licenses.json
+        buildPhase: resources
+        group: Licenses
+      - path: build/generated/youmo_ios.swift
+        group: Generated
+    dependencies:
+      - framework: build/YoumoEngine.xcframework
+        embed: false
+      - target: YoumoKeyboard
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: 幽默输入法
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        YoumoAppGroup: $(YOUMO_APP_GROUP)
+        CFBundleDevelopmentRegion: zh-Hans
+        UILaunchScreen: {}
+        # portrait alone on an iPad too: without it App Store validation wants all four orientations (multitasking)
+        UIRequiresFullScreen: true
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        LSSupportsOpeningDocumentsInPlace: false
+        # .youmopack: 用其他应用打开 and the share sheet offer the app; the system copies the file into Documents/Inbox
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: 幽默输入法资源包
+            LSHandlerRank: Owner
+            LSItemContentTypes: [io.github.sraw.youmo.pack]
+          - CFBundleTypeName: 幽默输入法主题
+            LSHandlerRank: Owner
+            LSItemContentTypes: [io.github.sraw.youmo.theme]
+          - CFBundleTypeName: 幽默输入法备份
+            LSHandlerRank: Owner
+            LSItemContentTypes: [io.github.sraw.youmo.backup]
+        UTExportedTypeDeclarations:
+          - UTTypeIdentifier: io.github.sraw.youmo.pack
+            UTTypeDescription: 幽默输入法资源包
+            UTTypeConformsTo: [public.data]
+            UTTypeTagSpecification:
+              public.filename-extension: [youmopack]
+          - UTTypeIdentifier: io.github.sraw.youmo.theme
+            UTTypeDescription: 幽默输入法主题
+            UTTypeConformsTo: [public.data]
+            UTTypeTagSpecification:
+              public.filename-extension: [theme]
+          - UTTypeIdentifier: io.github.sraw.youmo.backup
+            UTTypeDescription: 幽默输入法备份
+            UTTypeConformsTo: [public.data]
+            UTTypeTagSpecification:
+              public.filename-extension: [youmobackup]
+    entitlements:
+      path: App/Youmo.entitlements
+      properties:
+        com.apple.security.application-groups: ["$(YOUMO_APP_GROUP)"]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: io.github.sraw.youmo
+  YoumoKeyboard:
+    type: app-extension
+    platform: iOS
+    templates: [KeyboardFiles]
+    info:
+      path: Keyboard/Info.plist
+      properties:
+        CFBundleDisplayName: 幽默输入法
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        YoumoAppGroup: $(YOUMO_APP_GROUP)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.keyboard-service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).KeyboardViewController
+          NSExtensionAttributes:
+            PrimaryLanguage: zh-Hans
+            IsASCIICapable: true
+            PrefersRightToLeft: false
+            # 完全访问 to write what is learned into the App Group, where the app lists and deletes it; without it the
+            # keyboard types on and learns nothing (port-ios.md §3)
+            RequestsOpenAccess: true
+    entitlements:
+      path: Keyboard/YoumoKeyboard.entitlements
+      properties:
+        com.apple.security.application-groups: ["$(YOUMO_APP_GROUP)"]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: io.github.sraw.youmo.keyboard
+  # the keyboard's pure parts, compiled in without the engine: no host app (a keyboard cannot host tests)
+  YoumoKeyboardTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - UnitTests
+      - path: Keyboard/KeyPopups.swift
+        group: UnitTests
+      - path: Keyboard/Scene/SceneBytes.swift
+        group: UnitTests
+      - path: Keyboard/Scene/SceneRounds.swift
+        group: UnitTests
+      - path: Keyboard/Scene/ThemeCache.swift
+        group: UnitTests
+      - path: Keyboard/KeyFingers.swift
+        group: UnitTests
+      - path: Shared/KeyClock.swift
+        group: UnitTests
+      - path: Keyboard/KeySettings.swift
+        group: UnitTests
+      - path: Keyboard/FieldGestures.swift
+        group: UnitTests
+      - path: Keyboard/BackspaceRun.swift
+        group: UnitTests
+      - path: Keyboard/FieldTraits.swift
+        group: UnitTests
+      - path: Keyboard/ProxyTurn.swift
+        group: UnitTests
+      - path: Keyboard/MemoryWatch.swift
+        group: UnitTests
+      - path: Keyboard/Symbols.swift
+        group: UnitTests
+      - path: Shared/RecentSymbols.swift
+        group: UnitTests
+      - path: Keyboard/Panels/EmojiInk.swift
+        group: UnitTests
+      - path: Keyboard/Panels/ClipTake.swift
+        group: UnitTests
+      - path: Keyboard/Panels/PlacedLayout.swift
+        group: UnitTests
+      - path: Keyboard/ReadingLine.swift
+        group: UnitTests
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: io.github.sraw.youmo.unittests
+      GENERATE_INFOPLIST_FILE: YES
+  # the app's own parts, in the app
+  YoumoTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Tests]
+    dependencies:
+      - target: Youmo
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: io.github.sraw.youmo.tests
+      TEST_HOST: $(BUILT_PRODUCTS_DIR)/Youmo.app/Youmo
+      BUNDLE_LOADER: $(TEST_HOST)
+      GENERATE_INFOPLIST_FILE: YES
+  # an app of nothing, to host the harness's tests: no engine of its own, no App Group
+  HarnessHost:
+    type: application
+    platform: iOS
+    sources: [HarnessHost]
+    info:
+      path: HarnessHost/Info.plist
+      properties:
+        # Shared.group's: the harness gives its own container and settings
+        YoumoAppGroup: harness.youmo
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: io.github.sraw.youmo.harnesshost
+  # the keyboard's controller in this process on a fake field and clock, the real engine and pack (HarnessTests/KeyboardHarness)
+  YoumoHarnessTests:
+    type: bundle.unit-test
+    platform: iOS
+    templates: [KeyboardFiles]
+    sources:
+      - HarnessTests
+      - TestSupport
+    dependencies:
+      - target: HarnessHost
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: io.github.sraw.youmo.harnesstests
+      TEST_HOST: $(BUILT_PRODUCTS_DIR)/HarnessHost.app/HarnessHost
+      BUNDLE_LOADER: $(TEST_HOST)
+      GENERATE_INFOPLIST_FILE: YES
+  YoumoUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests, TestSupport]
+    dependencies:
+      - target: Youmo
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: io.github.sraw.youmo.uitests
+      TEST_TARGET_NAME: Youmo
+      GENERATE_INFOPLIST_FILE: YES
+schemes:
+  Youmo:
+    build:
+      targets:
+        Youmo: all
+        YoumoKeyboardTests: [test]
+        YoumoTests: [test]
+        YoumoUITests: [test]
+        YoumoHarnessTests: [test]
+    test:
+      targets: [YoumoTests, YoumoKeyboardTests, YoumoHarnessTests, YoumoUITests]

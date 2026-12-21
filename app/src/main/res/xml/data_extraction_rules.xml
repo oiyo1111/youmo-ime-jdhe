@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- device_root's usr/, learn/, descriptor.json and README.md are the 0.3.x native host's data, which an install
+     upgraded from 0.3.x still has and nothing reads: excluded so a backup does not carry them. The clipboard history (databases/clbdb and its journals)
+     stays on the phone, and the one made in device-protected storage (device_database) by a start
+     before the first unlock: it holds clips marked sensitive, a password from a password manager say,
+     which the app's own export takes out (UserDataManager) and these rules cannot; so does
+     favorites-to-merge.json, the phone's favourites kept at a restore till the next open, sensitive ones too. The copy of
+     the engine's data a P5 build made before the Rust engine (engine-before-rust), left on such an install till the next
+     start deletes it and read by nothing, stays out too: it keeps words since deleted or blocked. So does all a restore keeps
+     (.youmo-*, on both storages): what it took the place of, the old clipboard among it, is there for a week to be undone. The resource packs
+     (PackStore, device_file packs/, some 300-500 MB) are over cloud backup's 25 MB. The manifest's
+     allowBackup="false" turns cloud backup off anyway; the exclusion stays as a guard should it be turned
+     on. A phone-to-phone transfer (Android 12 and later, where these rules apply despite allowBackup)
+     takes the packs, so the new phone need not import again: their signature and file sizes are checked
+     when loaded, their content at the next periodic (30-day) check -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude
+            domain="device_file"
+            path="packs" />
+        <exclude
+            domain="device_root"
+            path="usr" />
+        <exclude
+            domain="device_root"
+            path="descriptor.json" />
+        <exclude
+            domain="device_root"
+            path="README.md" />
+        <exclude
+            domain="device_root"
+            path="learn" />
+        <exclude
+            domain="root"
+            path="no_backup" />
+        <exclude
+            domain="database"
+            path="clbdb" />
+        <exclude
+            domain="database"
+            path="clbdb-wal" />
+        <exclude
+            domain="database"
+            path="clbdb-shm" />
+        <exclude
+            domain="database"
+            path="clbdb-journal" />
+        <exclude
+            domain="database"
+            path="favorites-to-merge.json" />
+        <exclude
+            domain="database"
+            path="favorites-to-merge.json.tmp" />
+        <exclude
+            domain="device_database"
+            path="clbdb" />
+        <exclude
+            domain="device_database"
+            path="clbdb-wal" />
+        <exclude
+            domain="device_database"
+            path="clbdb-shm" />
+        <exclude
+            domain="device_database"
+            path="clbdb-journal" />
+        <exclude
+            domain="file"
+            path="engine-before-rust" />
+        <exclude
+            domain="file"
+            path="engine-before-rust.tmp" />
+        <exclude
+            domain="file"
+            path="engine-before-rust.old" />
+        <exclude
+            domain="file"
+            path=".youmo-restore" />
+        <exclude
+            domain="file"
+            path=".youmo-undo" />
+        <exclude
+            domain="file"
+            path=".youmo-kept" />
+        <exclude
+            domain="file"
+            path=".youmo-restore-trash" />
+        <exclude
+            domain="file"
+            path=".youmo-restore.lock" />
+        <exclude
+            domain="external"
+            path=".youmo-restore" />
+        <exclude
+            domain="external"
+            path=".youmo-undo" />
+        <exclude
+            domain="external"
+            path=".youmo-kept" />
+        <exclude
+            domain="external"
+            path=".youmo-restore-trash" />
+        <exclude
+            domain="external"
+            path=".youmo-restore.lock" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude
+            domain="device_root"
+            path="usr" />
+        <exclude
+            domain="device_root"
+            path="descriptor.json" />
+        <exclude
+            domain="device_root"
+            path="README.md" />
+        <exclude
+            domain="device_root"
+            path="learn" />
+        <exclude
+            domain="root"
+            path="no_backup" />
+        <exclude
+            domain="database"
+            path="clbdb" />
+        <exclude
+            domain="database"
+            path="clbdb-wal" />
+        <exclude
+            domain="database"
+            path="clbdb-shm" />
+        <exclude
+            domain="database"
+            path="clbdb-journal" />
+        <exclude
+            domain="database"
+            path="favorites-to-merge.json" />
+        <exclude
+            domain="database"
+            path="favorites-to-merge.json.tmp" />
+        <exclude
+            domain="device_database"
+            path="clbdb" />
+        <exclude
+            domain="device_database"
+            path="clbdb-wal" />
+        <exclude
+            domain="device_database"
+            path="clbdb-shm" />
+        <exclude
+            domain="device_database"
+            path="clbdb-journal" />
+        <exclude
+            domain="file"
+            path="engine-before-rust" />
+        <exclude
+            domain="file"
+            path="engine-before-rust.tmp" />
+        <exclude
+            domain="file"
+            path="engine-before-rust.old" />
+        <exclude
+            domain="file"
+            path=".youmo-restore" />
+        <exclude
+            domain="file"
+            path=".youmo-undo" />
+        <exclude
+            domain="file"
+            path=".youmo-kept" />
+        <exclude
+            domain="file"
+            path=".youmo-restore-trash" />
+        <exclude
+            domain="file"
+            path=".youmo-restore.lock" />
+        <exclude
+            domain="external"
+            path=".youmo-restore" />
+        <exclude
+            domain="external"
+            path=".youmo-undo" />
+        <exclude
+            domain="external"
+            path=".youmo-kept" />
+        <exclude
+            domain="external"
+            path=".youmo-restore-trash" />
+        <exclude
+            domain="external"
+            path=".youmo-restore.lock" />
+    </device-transfer>
+</data-extraction-rules>

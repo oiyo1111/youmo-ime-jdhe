@@ -1,0 +1,66 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2021-2023 Fcitx5 for Android Contributors
+ */
+package org.fcitx.fcitx5.android.input.popup
+
+import android.content.Context
+import android.graphics.Rect
+import android.view.View
+import org.fcitx.fcitx5.android.data.theme.Theme
+import org.fcitx.fcitx5.android.engine.rs.RustPlaced
+import org.fcitx.fcitx5.android.input.keyboard.KeyAction
+import org.fcitx.fcitx5.android.input.UndoChipPlacement.Box
+import splitties.views.dsl.core.Ui
+
+abstract class PopupContainerUi(
+    override val ctx: Context,
+    val theme: Theme,
+    val outerBounds: Rect,
+    val triggerBounds: Rect,
+    val onDismissSelf: PopupContainerUi.() -> Unit
+) : Ui {
+
+    /**
+     * Popup container view
+     */
+    abstract override val root: View
+
+    /**
+     * Offset on X axis to put this [PopupKeyboardUi] relative to popup trigger view [triggerBounds]
+     */
+    abstract val offsetX: Int
+
+    /**
+     * Offset on Y axis to put this [PopupKeyboardUi] relative to popup trigger view [triggerBounds]
+     */
+    abstract val offsetY: Int
+
+    fun changeFocus(x: Float, y: Float): Boolean {
+        return onChangeFocus(x - offsetX, y - offsetY)
+    }
+
+    /**
+     * [x], [y] axis are relative to container itself.
+     *
+     * @return Whether the gesture should be consumed, ie. no more gesture events should
+     * be dispatched to the trigger view.
+     */
+    abstract fun onChangeFocus(x: Float, y: Float): Boolean
+
+    protected inline fun moveFocus(
+        placed: RustPlaced, x: Float, y: Float, from: Int, draw: (Int) -> Boolean, moved: (Int) -> Unit
+    ): Boolean {
+        val newFocus = placed.moveTo(x, y)
+        if (newFocus == PopupFocus.CANCELLED) {
+            onDismissSelf(this)
+            return true
+        }
+        if (newFocus != from && draw(newFocus)) moved(newFocus)
+        return false
+    }
+
+    abstract fun onTrigger(): KeyAction?
+}
+
+internal val Rect.box: Box get() = Box(left, top, right, bottom)

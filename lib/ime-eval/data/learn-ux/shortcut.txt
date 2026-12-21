@@ -1,0 +1,30 @@
+# U-20 简拼和全拼各排各的【D32 B】：全拼用得再多也不改 dl 的第一个（它们只互相带进前三，见 spelled.txt）。
+
+scenario full pinyin use does not move 简拼's first
+clear
+type dl
+expect first 带来
+repeat 3 {
+clear
+type dianle
+pick 点了
+}
+clear
+type dl
+expect first 带来
+
+scenario 全拼 picks do not move 简拼
+clear
+type sy
+expect first 所以
+repeat 2 {
+clear
+type shiyan
+pick 试验
+}
+clear
+type shiyan
+expect first 试验
+clear
+type sy
+expect first 所以

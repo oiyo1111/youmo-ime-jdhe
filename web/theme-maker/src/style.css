@@ -1,0 +1,92 @@
+:root {
+  --bg: #f6f7f9; --panel: #ffffff; --ink: #1d2024; --muted: #5f6670; --line: #dde1e6;
+  --accent: #3b6fd8; --accent-ink: #ffffff; --warn: #9a6400; --err: #b3261e;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #15171a; --panel: #1f2226; --ink: #e6e8eb; --muted: #a0a7b0; --line: #343941;
+    --accent: #8fb2ff; --accent-ink: #0b1a33; --warn: #ffcf6b; --err: #ffb4ab;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--ink); font: 14px/1.4 system-ui, sans-serif; display: flex; flex-direction: column; }
+button, select, input, textarea { font: inherit; color: inherit; }
+button { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px; cursor: pointer; white-space: nowrap; }
+button:disabled { opacity: .4; cursor: default; }
+button[aria-pressed="true"], button[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.muted { color: var(--muted); font-size: 12px; }
+.grow { flex: 1; }
+.link { color: var(--accent); font-size: 12px; white-space: nowrap; }
+#top { display: flex; gap: 4px; align-items: center; padding: 6px 8px; background: var(--panel); border-bottom: 1px solid var(--line); position: relative; }
+#top .name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 30vw; }
+/* a phone's width: the top bar's buttons and links on two lines rather than past the screen or a link one character a line */
+@media (max-width: 480px) {
+  #top { flex-wrap: wrap; }
+}
+.menu { position: absolute; top: 100%; left: 8px; z-index: 5; display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 4px; }
+.menu[hidden] { display: none; }
+.menu button { border: 0; text-align: left; }
+/* the phone first (060-render-p3 §5.1): the preview the top 40 %, fixed; the editing under it, scrolling */
+#main { flex: 1; min-height: 0; display: grid; grid-template-rows: 40vh 1fr auto; }
+#preview-area { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px; border-bottom: 1px solid var(--line); min-height: 0; min-width: 0; }
+#preview { max-width: 100%; max-height: calc(40vh - 76px); touch-action: none; }
+/* the keyboards in one line over the preview, scrolled sideways where they do not fit */
+.boards { display: flex; gap: 4px; max-width: 100%; overflow-x: auto; flex-shrink: 0; padding-bottom: 4px; }
+.boards button { padding: 2px 8px; font-size: 13px; }
+.boards button[aria-checked="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.pick-row { display: flex; align-items: center; gap: 8px; min-height: 26px; font-size: 13px; }
+.pick-row button { padding: 1px 8px; font-size: 12px; }
+#edit { overflow: auto; padding: 8px; min-height: 0; }
+#tabs { display: flex; gap: 4px; margin-bottom: 6px; overflow-x: auto; }
+#source { width: 100%; min-height: 40vh; font: 12px/1.45 ui-monospace, Menlo, monospace; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 6px; white-space: pre; }
+#problems-area { max-height: 22vh; overflow: auto; padding: 4px 8px; border-top: 1px solid var(--line); background: var(--panel); }
+#problems-area h2 { font-size: 13px; margin: 4px 0; }
+#problems { list-style: none; margin: 0; padding: 0; }
+#problems li { padding: 2px 0; cursor: pointer; font-size: 12px; }
+#problems li.error { color: var(--err); }
+#problems li.warning { color: var(--warn); }
+#problems li.info { color: var(--muted); }
+/* what a skin's conversion left out: over the page, not over the preview */
+.skin-note { padding: 6px 10px; background: var(--panel); border-bottom: 1px solid var(--line); font-size: 12px; max-height: 30vh; overflow: auto; }
+.skin-note[hidden] { display: none; }
+.skin-note p { margin: 2px 0; }
+.skin-note ul { margin: 2px 0 4px; padding-left: 18px; }
+.busy { font-size: 15px; padding: 14px 22px; }
+.busy::backdrop { background: color-mix(in srgb, var(--bg) 70%, transparent); }
+/* the desktop: the preview left, the editing right, the problems under both */
+@media (min-width: 900px) {
+  #main { grid-template-columns: minmax(0, 1fr) minmax(360px, 1fr); grid-template-rows: 1fr auto; }
+  #preview-area { grid-row: 1; grid-column: 1; border-bottom: 0; border-right: 1px solid var(--line); }
+  #preview { max-height: calc(100vh - 210px); }
+  #edit { grid-row: 1; grid-column: 2; }
+  #problems-area { grid-row: 2; grid-column: 1 / 3; }
+}
+dialog { background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; max-width: min(520px, 94vw); }
+dialog form { display: flex; flex-direction: column; gap: 8px; }
+dialog h2 { margin: 0; font-size: 16px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 6px; }
+#toast { position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 6px 12px; border-radius: 6px; font-size: 13px; opacity: 0; transition: opacity .2s; pointer-events: none; max-width: 92vw; }
+#toast.on { opacity: 1; }
+/* the editing's forms (src/panels/) */
+.tab h3 { font-size: 13px; margin: 12px 0 4px; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 3px 0; }
+.row .what { min-width: 7em; color: var(--muted); font-size: 12px; }
+.row input[type="number"] { width: 5.5em; }
+.color { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.color input[type="color"] { width: 32px; height: 26px; padding: 0; border: 1px solid var(--line); border-radius: 4px; background: none; }
+.color input[type="range"] { width: 70px; }
+.color .expr { width: 12em; font: 12px ui-monospace, Menlo, monospace; }
+.clear { padding: 0 6px; }
+.selector code { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 1px 4px; }
+.group { border-left: 2px solid var(--line); padding-left: 6px; margin: 4px 0; }
+.sources { border-collapse: collapse; font-size: 12px; width: 100%; }
+.sources td { border-top: 1px solid var(--line); padding: 2px 4px; vertical-align: top; word-break: break-all; }
+.sources a { color: var(--accent); }
+.crop-canvas { max-width: 100%; touch-action: none; display: block; }
+.warnings { color: var(--warn); font-size: 12px; margin: 4px 0 8px; padding-left: 18px; }
+.bad { color: var(--err); }
+
+/* the pet preview: device pixels from the canvas's whole-number blocks without the browser smoothing them again */
+.pet-preview { width: 96px; height: 96px; image-rendering: pixelated; }

@@ -1,0 +1,151 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+ */
+package org.fcitx.fcitx5.android.input.keyboard
+
+import android.view.KeyEvent
+import androidx.core.content.ContextCompat
+import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.core.EngineState
+import org.fcitx.fcitx5.android.data.prefs.AppPrefs
+import org.fcitx.fcitx5.android.engine.rs.RustImKeyboards
+import org.fcitx.fcitx5.android.engine.rs.RustShortcutCommands
+import org.fcitx.fcitx5.android.host.Retyping
+import org.fcitx.fcitx5.android.input.FcitxInputMethodService
+import org.fcitx.fcitx5.android.input.clipboard.ClipboardWindow
+import org.fcitx.fcitx5.android.input.editing.InputConnectionEditor
+import org.fcitx.fcitx5.android.input.editing.TextEditingWindow
+import org.fcitx.fcitx5.android.input.editing.copyIsSaid
+import org.fcitx.fcitx5.android.input.editing.fieldEdgeCtrl
+import org.fcitx.fcitx5.android.input.editing.toEditorTraits
+import org.fcitx.fcitx5.android.input.keyboard.KeyShortcutCommands.Said
+import org.fcitx.fcitx5.android.input.learning.UndoChip
+import org.fcitx.fcitx5.android.input.picker.PickerWindow
+import org.fcitx.fcitx5.android.input.shortcut.EditPlan
+import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
+import org.fcitx.fcitx5.android.input.shortcut.KeyShortcut
+import org.fcitx.fcitx5.android.input.wm.InputWindowManager
+
+/** On the main thread; the decisions are [RustShortcutCommands]', this runs them on the service. */
+class KeyShortcutRunner(
+    private val service: FcitxInputMethodService,
+    private val windowManager: InputWindowManager,
+    private val tradSimp: () -> Unit,
+    private val chooseKeyboard: () -> Unit,
+    /** 🌐's tap. */
+    private val switchInputMethod: () -> Unit,
+    /** 🌐's long press. */
+    private val chooseInputMethod: () -> Unit,
+    private val voice: () -> Unit,
+    /** No clear is put back over it. */
+    private val typing: () -> Boolean,
+) {
+    private val commands = RustShortcutCommands(service.clearedText, KeyClock::calendar, object : KeyShortcutCommands.Port {
+        override val field get() = service.startedField
+        override val selection get() = service.currentInputSelection
+        override val editor = InputConnectionEditor { service.currentInputConnection }
+        override val connected get() = service.currentInputConnection != null
+        override fun textBefore(limit: Int) = service.currentInputConnection?.getTextBeforeCursor(limit, 0)?.toString()
+        override fun textAfter(limit: Int) = service.currentInputConnection?.getTextAfterCursor(limit, 0)?.toString()
+        override fun selectedText() = service.currentInputConnection?.getSelectedText(0)?.toString()
+        override val rawKeys get() = service.currentInputEditorInfo?.toEditorTraits()?.isRawKeyInput == true
+        override val sensitive get() = service.inSensitiveField
+        override val copySaid get() = copyIsSaid(service.currentInputEditorInfo)
+        override val typing get() = this@KeyShortcutRunner.typing()
+
+        override fun say(said: Said, undo: (() -> Unit)?) {
+            service.say(service.getString(said.text), undo?.let { UndoChip.Undo(it) })
+        }
+
+        // a bracket or a whole pair goes in as the symbol panel's does
+        override fun commit(text: String) {
+            service.commitOverEngine(text, typed = true)
+        }
+
+        override fun quiet(on: Boolean) = service.quiet(on)
+        override fun changedPastSession() = service.changedPastSession()
+
+        override fun menu(action: EditPlan.Menu) {
+            service.performContextMenuAction(
+                when (action) {
+                    EditPlan.Menu.SelectAll -> android.R.id.selectAll
+                    EditPlan.Menu.Copy -> android.R.id.copy
+                    EditPlan.Menu.Cut -> android.R.id.cut
+                },
+            )
+        }
+
+        override fun fieldEdge(start: Boolean, shift: Boolean) = service.sendCombinationKeyEvents(
+            if (start) KeyEvent.KEYCODE_MOVE_HOME else KeyEvent.KEYCODE_MOVE_END,
+            ctrl = fieldEdgeCtrl(rawKeys),
+            shift = shift,
+        )
+
+        override fun retype(typed: Retyping, failed: () -> Unit) {
+            val keyboard = keyboardOf(typed.im)
+            service.postFcitxJob {
+                if (!retype(typed, keyboard)) ContextCompat.getMainExecutor(service).execute(failed)
+            }
+        }
+
+        override fun pass(command: KeyCommand) = passOn(command)
+    })
+
+    private val Said.text
+        get() = when (this) {
+            Said.NothingToCopy -> R.string.nothing_to_copy
+            Said.TextCopied -> R.string.text_copied
+            Said.NothingToCut -> R.string.nothing_to_cut
+            Said.FieldCleared -> R.string.field_cleared
+            Said.NothingToRestore -> R.string.nothing_to_restore
+            Said.CannotSelectHere -> R.string.cannot_select_here
+        }
+
+    fun run(shortcut: KeyShortcut) = commands.run(shortcut)
+
+    /** The field's text, put back by 撤销 or 恢复. */
+    fun clear(typing: Retyping?, field: Any? = service.startedField) = commands.clear(typing, field)
+
+    fun restore() = commands.restore()
+
+    private fun passOn(command: KeyCommand) {
+        when (command) {
+            KeyCommand.Paste -> service.performContextMenuAction(android.R.id.paste)
+            KeyCommand.Undo -> service.sendCombinationKeyEvents(KeyEvent.KEYCODE_Z, ctrl = true)
+            KeyCommand.Redo -> service.sendCombinationKeyEvents(KeyEvent.KEYCODE_Z, ctrl = true, shift = true)
+            // the menu opens as the swipe passes its threshold; a lift that got here without it, the panel
+            KeyCommand.EditMenu -> windowManager.attachWindow(TextEditingWindow())
+            KeyCommand.Clipboard -> windowManager.attachWindow(ClipboardWindow())
+            // what is typed put in first, as 符's long press does: else its pinyin is the keyword's start, and the full
+            // keyboard's Shift still 分词 over it
+            KeyCommand.QuickInput -> {
+                val address = service.inAddressField
+                service.postFcitxJob {
+                    with(service) { commitAndReset(address) }
+                    triggerQuickPhrase()
+                }
+            }
+            KeyCommand.Emoji -> windowManager.attachWindow(PickerWindow.Key.Emoji)
+            KeyCommand.Voice -> voice()
+            KeyCommand.TradSimp -> tradSimp()
+            KeyCommand.ChooseKeyboard -> chooseKeyboard()
+            KeyCommand.SwitchInputMethod -> switchInputMethod()
+            // its menu opens as the swipe passes its threshold; a lift that got here without it, 🌐's picker
+            KeyCommand.ChooseInputMethod -> chooseInputMethod()
+            KeyCommand.HideKeyboard -> service.requestHideSelf(0)
+            // the field's commands are KeyShortcutCommands' own, never passed on
+            KeyCommand.SelectAll, KeyCommand.Copy, KeyCommand.Cut, KeyCommand.Clear, KeyCommand.Restore,
+            KeyCommand.FieldStart, KeyCommand.FieldEnd, KeyCommand.SelectToStart, KeyCommand.SelectToEnd,
+            KeyCommand.SwipeSelect, KeyCommand.StrokeHeng, KeyCommand.StrokeShu, KeyCommand.StrokePie,
+            KeyCommand.StrokeDian, KeyCommand.StrokeZhe,
+            -> {}
+        }
+    }
+
+    companion object {
+        /** What was typed is typed again on the same alone, as the host does it. */
+        fun keyboardOf(im: String): ImKeyboards.TypedWith =
+            RustImKeyboards.typedWith(im, AppPrefs.getInstance().keyboard.imKeyboards(), EngineState.shuangpinScheme)
+    }
+}

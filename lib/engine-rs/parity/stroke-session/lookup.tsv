@@ -1,0 +1,2868 @@
+@wrap	lookup
+@key	u
+@lookupblock	on
+@strokes	on
+@page	5
+@new
+>context	伛	-
+=			0	0	0	1	0	0	0	0	伛	0	0	-1	0	0	-1	0	0
+>key	n
+=		n	0	0	0	1	0	3	0	0	伛	0	0	-1	0	0	-1	0	0
+c	n	N	nn
+>key	a
+=		na	0	0	0	1	0	3	0	0	伛	0	0	-1	0	0	-1	0	0
+c	na	NA	nana
+>key	n
+=		nan	0	0	0	1	0	3	0	0	伛	0	0	-1	0	0	-1	0	0
+c	nan	NAN	nannan
+>key	u
+=		nanu	0	0	0	1	0	3	0	0	伛	0	0	-1	0	0	-1	0	0
+c	nanu	NANU	nanunanu
+>key	h
+=		nanuh	0	0	0	1	0	3	0	0	伛	0	0	-1	0	0	-1	0	0
+c	nanuh	NANUH	nanuhnanuh
+>key	n
+=		nanuhn	0	0	0	1	0	3	0	0	伛	0	0	-1	0	0	-1	0	0
+c	nanuhn	NANUHN	nanuhnnanuhn
+>prev
+=		nanuhn	0	0	0	1	0	3	0	0	伛	0	0	-1	0	0	-1	0	0
+c	nanuhn	NANUHN	nanuhnnanuhn
+?habit	hn	nanuhnnanuhn
+Q	0	-	0	0
+>cursor	1
+=		nanuhn	0	0	0	1	0	3	0	0	伛	0	0	-1	0	0	-1	0	0
+c	nanuhn	NANUHN	nanuhnnanuhn
+>raw
+=	nanuhn		0	0	0	1	0	0	0	0	伛	0	0	-1	0	0	-1	0	0
+>key	u
+=		u	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	n
+=		u丶	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	奆	囸	媠	兎	巃
+h	hao	a	zhong	de	ni
+?lookedup	2
+Q	
+>prev
+=		u丶	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	奆	囸	媠	兎	巃
+h	hao	a	zhong	de	ni
+?offers	3
+Q	BLOCK
+>reset
+=			0	0	0	1	0	0	0	0	伛	0	0	-1	0	0	-1	0	0
+>key	u
+=		u	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	s
+=		u丨	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	夃	崵	婤	垵	处
+h	ba	ba	ba	ni	a
+>key	p
+=		u丨丿	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	圙	嶝	卤	唔	屽
+h	shi	zhong	wo	shi	zhong
+>key	s
+=		u丨丿丨	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	卤	唔	垯	婠	偪
+h	wo	shi	zhong	zhong	zhong
+>key	n
+=		u丨丿丨丶	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	卤	唔	夬	侐
+h	wo	shi	hao	hao
+>key	z
+=		u丨丿丨丶乛	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	唔
+h	shi
+?reading	1
+Q	-
+>block	1
+=		u丨丿丨丶乛	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	唔
+h	shi
+>select	0
+=	唔		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	u
+=		u	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	h
+=		u一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嗢	奆	削	噒	岽
+h	wo	hao	a	ba	wo
+>key	z
+=		u一乛	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	巸	咻	嬃	巠	剺
+h	ni	de	zhong	zhong	wo
+>key	s
+=		u一乛丨	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	帓	乏	冲	塦	娾
+h	ni	zhong	de	wo	ni
+>key	h
+=		u一乛丨一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	乏	孴	墷	喩	佊
+h	zhong	de	zhong	de	ni
+>key	n
+=		u一乛丨一丶	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	乏	孴	妞	娡
+h	zhong	de	hao	ni
+?cand	0	8
+Q	乏	zhong	
+Q	孴	de	
+Q	妞	hao	
+Q	娡	ni	
+>prev
+=		u一乛丨一丶	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	乏	孴	妞	娡
+h	zhong	de	hao	ni
+>reset
+=			0	0	0	1	0	0	0	0	唔	0	0	-1	0	0	-1	0	0
+>key	u
+=		u	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	h
+=		u一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嗢	奆	削	噒	岽
+h	wo	hao	a	ba	wo
+>key	n
+=		u一丶	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	哸	帀	姼	囸	嵷
+h	ni	ni	ni	a	hao
+>key	n
+=		u一丶丶	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	帀	嵷	吝	倿	伉
+h	ni	hao	wo	ni	zhong
+>pick	5
+=	崼		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	u
+=		u	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	h
+=		u一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嗢	奆	削	噒	岽
+h	wo	hao	a	ba	wo
+>key	p
+=		u一丿	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	儕	哸	巬	嬃	妴
+h	de	ni	wo	zhong	wo
+>next
+=		u一丿	1	1	1	1	0	-1	5	1		0	0	-1	0	0	-1	0	0
+c	厉	儩	嬹	呋	倸
+h	zhong	hao	ba	ni	ba
+?unblock	hp	厉
+>step	-1
+=		u一丿	1	1	1	1	0	-1	5	1		0	0	2	0	0	-1	0	0
+c	厉	儩	嬹	呋	倸
+h	zhong	hao	ba	ni	ba
+>key	c
+=		uhcp	0	0	0	1	0	3	0	0	崼	0	0	3	0	0	-1	0	0
+c	uhcp	UHCP	uhcpuhcp
+>key	u
+=		uhcpu	0	0	0	1	0	3	0	0	崼	0	0	-1	0	0	-1	0	0
+c	uhcpu	UHCPU	uhcpuuhcpu
+>key	h
+=		uhcpuh	0	0	0	1	0	3	0	0	崼	0	0	-1	0	0	-1	0	0
+c	uhcpuh	UHCPUH	uhcpuhuhcpuh
+>key	z
+=		uhcpuhz	0	0	0	1	0	3	0	0	崼	0	0	-1	0	0	-1	0	0
+c	uhcpuhz	UHCPUHZ	uhcpuhzuhcpuhz
+>prev
+=		uhcpuhz	0	0	0	1	0	3	0	0	崼	0	0	-1	0	0	-1	0	0
+c	uhcpuhz	UHCPUHZ	uhcpuhzuhcpuhz
+>key	b
+=		uhcpuhzb	0	0	0	1	0	3	0	0	崼	0	0	-1	0	0	-1	0	0
+c	uhcpuhzb	UHCPUHZB	uhcpuhzbuhcpuhzb
+>context	峄	-
+=			0	0	0	1	0	0	0	0	峄	0	0	-1	0	0	-1	0	0
+>key	u
+=		u	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	h
+=		u一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嗢	奆	削	噒	岽
+h	wo	hao	a	ba	wo
+>select	4
+=	岽		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	u
+=		u	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	s
+=		u丨	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	夃	崵	婤	垵	处
+h	ba	ba	ba	ni	a
+?offers	3
+Q	BLOCK
+>key	c
+=		usc	0	0	0	1	0	3	0	0	岽	0	0	-1	0	0	-1	0	0
+c	usc	USC	uscusc
+>key	a
+=		usca	0	0	0	1	0	3	0	0	岽	0	0	-1	0	0	-1	0	0
+c	usca	USCA	uscausca
+>key	u
+=		uscau	0	0	0	1	0	3	0	0	岽	0	0	-1	0	0	-1	0	0
+c	uscau	USCAU	uscauuscau
+>key	p
+=		uscaup	0	0	0	1	0	3	0	0	岽	0	0	-1	0	0	-1	0	0
+c	uscaup	USCAUP	uscaupuscaup
+>key	h
+=		uscauph	0	0	0	1	0	3	0	0	岽	0	0	-1	0	0	-1	0	0
+c	uscauph	USCAUPH	uscauphuscauph
+>block	1
+=		uscauph	0	0	0	1	0	3	0	0	岽	0	0	-1	0	0	-1	0	0
+c	uscauph	USCAUPH	uscauphuscauph
+>select	1
+=	USCAUPH		0	0	0	1	0	0	0	0	岽	0	0	-1	0	0	-1	0	0
+>key	u
+=		u	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	p
+=		u丿	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	剺	媠	喚	嗲	寯
+h	wo	zhong	de	wo	wo
+>next
+=		u丿	1	1	1	1	0	-1	5	1		0	0	-1	0	0	-1	0	0
+c	唧	作	吹	娄	奔
+h	a	ba	wo	ni	hao
+>key	a
+=		upa	0	0	0	1	0	3	0	0	岽	0	0	-1	0	0	-1	0	0
+c	upa	UPA	upaupa
+>key	u
+=		upau	0	0	0	1	0	3	0	0	岽	0	0	-1	0	0	-1	0	0
+c	upau	UPAU	upauupau
+>key	z
+=		upauz	0	0	0	1	0	3	0	0	岽	0	0	-1	0	0	-1	0	0
+c	upauz	UPAUZ	upauzupauz
+>key	n
+=		upauzn	0	0	0	1	0	3	0	0	岽	0	0	-1	0	0	-1	0	0
+c	upauzn	UPAUZN	upauznupauzn
+?offers	3
+Q	
+>pick	2
+=	upauznupauzn		0	0	0	1	0	0	0	0	岽	0	0	-1	0	0	-1	0	0
+>key	u
+=		u	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	h
+=		u一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嗢	奆	削	噒	岽
+h	wo	hao	a	ba	wo
+>key	h
+=		u一一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	削	噒	岽	峢	嘦
+h	a	ba	wo	ba	zhong
+>key	s
+=		u一一丨	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	峢	儹	儿	势	勒
+h	ba	wo	ba	shi	hao
+?lookedup	2
+Q	
+?reading	3
+Q	-
+>next
+=		u一一丨	1	1	1	1	0	-1	5	1		0	0	-1	0	0	-1	0	0
+c	喠	嚷	吖	壛	尌
+h	a	ba	zhong	ni	de
+>pick	1
+=	儹		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	u
+=		u	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	h
+=		u一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嗢	奆	削	噒	岽
+h	wo	hao	a	ba	wo
+>key	n
+=		u一丶	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	哸	帀	姼	囸	嵷
+h	ni	ni	ni	a	hao
+>key	h
+=		u一丶一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	宄	嵓	垗	幤	崻
+h	shi	a	ni	hao	hao
+>prev
+=		u一丶一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	宄	嵓	垗	幤	崻
+h	shi	a	ni	hao	hao
+>key	;
+=	宄		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+?handback
+Q			-
+>key	u
+=		u	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	p
+=		u丿	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	剺	媠	喚	嗲	寯
+h	wo	zhong	de	wo	wo
+>pick	0
+=	剺		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>context	儝	-
+=			0	0	0	1	0	0	0	0	儝	0	0	-1	0	0	-1	0	0
+>key	u
+=		u	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	h
+=		u一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嗢	奆	削	噒	岽
+h	wo	hao	a	ba	wo
+>key	p
+=		u一丿	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	儕	哸	巬	嬃	妴
+h	de	ni	wo	zhong	wo
+>key	z
+=		u一丿乛	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	哌	哩	峖	嬀	嫭
+h	hao	zhong	ba	ni	ni
+>key	h
+=		u一丿乛一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	囓	希	咽	墣	啾
+h	ba	wo	zhong	ni	ba
+>key	h
+=		u一丿乛一一	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
+c	囓	咽	峴
+h	ba	zhong	
+?unblock	hpzhh	囓
+>bs
+=		u一丿乛一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	囓	希	咽	墣	啾
+h	ba	wo	zhong	ni	ba
+>step	-1
+=		u一丿乛一	0	0	1	1	0	-1	0	1		0	0	4	0	0	-1	0	0
+c	囓	希	咽	墣	啾
+h	ba	wo	zhong	ni	ba
+>select	4
+=	啾		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	u
+=		u	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	h
+=		u一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嗢	奆	削	噒	岽
+h	wo	hao	a	ba	wo
+>key	p
+=		u一丿	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	儕	哸	巬	嬃	妴
+h	de	ni	wo	zhong	wo
+>key	;
+=	儕		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+?handback
+Q			-
+>key	u
+=		u	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	n
+=		u丶	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	奆	囸	媠	兎	巃
+h	hao	a	zhong	de	ni
+>bs
+=		u	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	 
+=	u		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	u
+=		u	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	h
+=		u一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嗢	奆	削	噒	岽
+h	wo	hao	a	ba	wo
+>key	h
+=		u一一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	削	噒	岽	峢	嘦
+h	a	ba	wo	ba	zhong
+?cand	0	1
+Q	削	a	
+>key	;
+=	削		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+?handback
+Q			-
+>key	u
+=		u	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	h
+=		u一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嗢	奆	削	噒	岽
+h	wo	hao	a	ba	wo
+>key	n
+=		u一丶	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	哸	帀	姼	囸	嵷
+h	ni	ni	ni	a	hao
+>key	h
+=		u一丶一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	宄	嵓	垗	幤	崻
+h	shi	a	ni	hao	hao
+>key	s
+=		u一丶一丨	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嵓	崻	喈	傳	峀
+h	a	hao	zhong	zhong	hao
+>key	z
+=		u一丶一丨乛	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	喈	坢
+h	zhong	
+>step	-1
+=		u一丶一丨乛	0	0	0	1	0	2	0	1		0	0	5	0	0	-1	0	0
+c	喈	坢
+h	zhong	
+>prev
+=		u一丶一丨乛	0	0	0	1	0	2	0	1		0	0	5	0	0	-1	0	0
+c	喈	坢
+h	zhong	
+>raw
+=	uhnhsz		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+?handback
+Q			-
+>key	u
+=		u	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	h
+=		u一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嗢	奆	削	噒	岽
+h	wo	hao	a	ba	wo
+>key	p
+=		u一丿	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	儕	哸	巬	嬃	妴
+h	de	ni	wo	zhong	wo
+?reading	0
+Q	-
+>reset
+=			0	0	0	1	0	0	0	0	啾	0	0	-1	0	0	-1	0	0
+>key	o
+=		o	0	0	0	1	0	3	0	0	啾	0	0	-1	0	0	-1	0	0
+c	o	O	oo
+>key	a
+=		oa	0	0	0	1	0	3	0	0	啾	0	0	-1	0	0	-1	0	0
+c	oa	OA	oaoa
+>key	u
+=		oau	0	0	0	1	0	3	0	0	啾	0	0	-1	0	0	-1	0	0
+c	oau	OAU	oauoau
+>key	h
+=		oauh	0	0	0	1	0	3	0	0	啾	0	0	-1	0	0	-1	0	0
+c	oauh	OAUH	oauhoauh
+>key	n
+=		oauhn	0	0	0	1	0	3	0	0	啾	0	0	-1	0	0	-1	0	0
+c	oauhn	OAUHN	oauhnoauhn
+>key	z
+=		oauhnz	0	0	0	1	0	3	0	0	啾	0	0	-1	0	0	-1	0	0
+c	oauhnz	OAUHNZ	oauhnzoauhnz
+?props
+Q	0	0	0	1
+>prev
+=		oauhnz	0	0	0	1	0	3	0	0	啾	0	0	-1	0	0	-1	0	0
+c	oauhnz	OAUHNZ	oauhnzoauhnz
+>step	-1
+=		oauhnz	0	0	0	1	0	3	0	0	啾	0	0	5	0	0	-1	0	0
+c	oauhnz	OAUHNZ	oauhnzoauhnz
+>select	2
+=	oauhnzoauhnz		0	0	0	1	0	0	0	0	啾	0	0	-1	0	0	-1	0	0
+>key	i
+=		i	0	0	0	1	0	3	0	0	啾	0	0	-1	0	0	-1	0	0
+c	i	I	ii
+>key	o
+=		io	0	0	0	1	0	3	0	0	啾	0	0	-1	0	0	-1	0	0
+c	io	IO	ioio
+>key	u
+=		iou	0	0	0	1	0	3	0	0	啾	0	0	-1	0	0	-1	0	0
+c	iou	IOU	iouiou
+>key	p
+=		ioup	0	0	0	1	0	3	0	0	啾	0	0	-1	0	0	-1	0	0
+c	ioup	IOUP	ioupioup
+>reset
+=			0	0	0	1	0	0	0	0	啾	0	0	-1	0	0	-1	0	0
+>context	塹	-
+=			0	0	0	1	0	0	0	0	塹	0	0	-1	0	0	-1	0	0
+>key	u
+=		u	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	h
+=		u一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嗢	奆	削	噒	岽
+h	wo	hao	a	ba	wo
+>key	h
+=		u一一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	削	噒	岽	峢	嘦
+h	a	ba	wo	ba	zhong
+>key	p
+=		u一一丿	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	峢	嘦	以	仪	咧
+h	ba	zhong	shi	a	hao
+>key	s
+=		u一一丿丨	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	勷	唦	岗	偞	俢
+h	wo	ni	hao	ni	ni
+>key	h
+=		u一一丿丨一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	勷	偞	伎	劆	嫮
+h	wo	ni	a	zhong	de
+?unblock	hhpsh	勷
+>select	1
+=	偞		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+?handback
+Q			-
+>key	u
+=		u	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	h
+=		u一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嗢	奆	削	噒	岽
+h	wo	hao	a	ba	wo
+>key	n
+=		u一丶	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	哸	帀	姼	囸	嵷
+h	ni	ni	ni	a	hao
+>key	p
+=		u一丶丿	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	姼	孾	匓	京	冦
+h	ni	ba	hao	hao	ni
+>key	s
+=		u一丶丿丨	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	冦	妺	巆	圡	孧
+h	ni	de	ni	ni	wo
+>key	p
+=		u一丶丿丨丿	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	圡	丧	崑	伙
+h	ni	hao	de	zhong
+>next
+=		u一丶丿丨丿	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	圡	丧	崑	伙
+h	ni	hao	de	zhong
+>block	0
+=		u一丶丿丨丿	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
+c	丧	崑	伙
+h	hao	de	zhong
+>bs
+=		u一丶丿丨	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	冦	妺	巆	圡	孧
+h	ni	de	ni	ni	wo
+>select	2
+=	巆		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+?handback
+Q			-
+>key	u
+=		u	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	h
+=		u一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嗢	奆	削	噒	岽
+h	wo	hao	a	ba	wo
+>key	n
+=		u一丶	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	哸	帀	姼	囸	嵷
+h	ni	ni	ni	a	hao
+>key	s
+=		u一丶丨	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	囸	囵	嘮	将	屝
+h	a	de	a	shi	a
+>prev
+=		u一丶丨	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	囸	囵	嘮	将	屝
+h	a	de	a	shi	a
+>next
+=		u一丶丨	1	1	1	1	0	-1	5	1		0	0	-1	0	0	-1	0	0
+c	喎	咙	圛	兩	寂
+h	hao	wo	hao	ni	shi
+?reread
+Q	-
+>select	1
+=	咙		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>context	寪	-
+=			0	0	0	1	0	0	0	0	寪	0	0	-1	0	0	-1	0	0
+>key	u
+=		u	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	h
+=		u一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嗢	奆	削	噒	岽
+h	wo	hao	a	ba	wo
+>key	n
+=		u一丶	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	哸	帀	姼	囸	嵷
+h	ni	ni	ni	a	hao
+>key	n
+=		u一丶丶	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	帀	嵷	吝	倿	伉
+h	ni	hao	wo	ni	zhong
+>raw
+=	uhnn		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+?handback
+Q			-
+>context	寅	-
+=			0	0	0	1	0	0	0	0	寅	0	0	-1	0	0	-1	0	0
+>key	u
+=		u	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	h
+=		u一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嗢	奆	削	噒	岽
+h	wo	hao	a	ba	wo
+>raw
+=	uh		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	u
+=		u	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	h
+=		u一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嗢	奆	削	噒	岽
+h	wo	hao	a	ba	wo
+?lookedup	3
+Q	
+>key	b
+=		uhb	0	0	0	1	0	3	0	0	寅	0	0	-1	0	0	-1	0	0
+c	uhb	UHB	uhbuhb
+>context	哵	-
+=			0	0	0	1	0	0	0	0	哵	0	0	-1	0	0	-1	0	0
+>key	u
+=		u	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	h
+=		u一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嗢	奆	削	噒	岽
+h	wo	hao	a	ba	wo
+>key	p
+=		u一丿	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	儕	哸	巬	嬃	妴
+h	de	ni	wo	zhong	wo
+>select	3
+=	嬃		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>context	偳	-
+=			0	0	0	1	0	0	0	0	偳	0	0	-1	0	0	-1	0	0
+>key	u
+=		u	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	h
+=		u一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嗢	奆	削	噒	岽
+h	wo	hao	a	ba	wo
+>bs
+=		u	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>select	2
+=		u	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	u
+=		uu	0	0	0	1	0	3	0	0	偳	0	0	-1	0	0	-1	0	0
+c	uu	UU	uuuu
+>key	h
+=		uuh	0	0	0	1	0	3	0	0	偳	0	0	-1	0	0	-1	0	0
+c	uuh	UUH	uuhuuh
+>key	s
+=		uuhs	0	0	0	1	0	3	0	0	偳	0	0	-1	0	0	-1	0	0
+c	uuhs	UUHS	uuhsuuhs
+>step	-1
+=		uuhs	0	0	0	1	0	3	0	0	偳	0	0	3	0	0	-1	0	0
+c	uuhs	UUHS	uuhsuuhs
+>pick	2
+=	uuhsuuhs		0	0	0	1	0	0	0	0	偳	0	0	-1	0	0	-1	0	0
+?handback
+Q			-
+>key	h
+=		h	0	0	0	1	0	3	0	0	偳	0	0	-1	0	0	-1	0	0
+c	h	H	hh
+>key	h
+=		hh	0	0	0	1	0	3	0	0	偳	0	0	-1	0	0	-1	0	0
+c	hh	HH	hhhh
+>key	u
+=		hhu	0	0	0	1	0	3	0	0	偳	0	0	-1	0	0	-1	0	0
+c	hhu	HHU	hhuhhu
+>key	h
+=		hhuh	0	0	0	1	0	3	0	0	偳	0	0	-1	0	0	-1	0	0
+c	hhuh	HHUH	hhuhhhuh
+>key	h
+=		hhuhh	0	0	0	1	0	3	0	0	偳	0	0	-1	0	0	-1	0	0
+c	hhuhh	HHUHH	hhuhhhhuhh
+>key	n
+=		hhuhhn	0	0	0	1	0	3	0	0	偳	0	0	-1	0	0	-1	0	0
+c	hhuhhn	HHUHHN	hhuhhnhhuhhn
+>step	-1
+=		hhuhhn	0	0	0	1	0	3	0	0	偳	0	0	5	0	0	-1	0	0
+c	hhuhhn	HHUHHN	hhuhhnhhuhhn
+>next
+=		hhuhhn	0	0	0	1	0	3	0	0	偳	0	0	5	0	0	-1	0	0
+c	hhuhhn	HHUHHN	hhuhhnhhuhhn
+>bs
+=		hhuhh	0	0	0	1	0	3	0	0	偳	0	0	-1	0	0	-1	0	0
+c	hhuhh	HHUHH	hhuhhhhuhh
+>select	0
+=	hhuhh		0	0	0	1	0	0	0	0	偳	0	0	-1	0	0	-1	0	0
+>key	a
+=		a	0	0	0	1	0	3	0	0	偳	0	0	-1	0	0	-1	0	0
+c	a	A	aa
+>key	u
+=		au	0	0	0	1	0	3	0	0	偳	0	0	-1	0	0	-1	0	0
+c	au	AU	auau
+>key	h
+=		auh	0	0	0	1	0	3	0	0	偳	0	0	-1	0	0	-1	0	0
+c	auh	AUH	auhauh
+>bs
+=		au	0	0	0	1	0	3	0	0	偳	0	0	-1	0	0	-1	0	0
+c	au	AU	auau
+?unblock	h	au
+?reads	*
+Q	0
+>select	4
+=		au	0	0	0	1	0	3	0	0	偳	0	0	-1	0	0	-1	0	0
+c	au	AU	auau
+?handback
+Q		au	-
+>context	剤	-
+=			0	0	0	1	0	0	0	0	剤	0	0	-1	0	0	-1	0	0
+>key	u
+=		u	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	h
+=		u一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嗢	奆	削	噒	岽
+h	wo	hao	a	ba	wo
+>key	s
+=		u一丨	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	価	冃	唒	噒	岶
+h	a	wo	de	ba	ba
+?unblock	hs	価
+?unblock	hs	価
+?scope	2
+Q	UNDER_CODE
+>key	;
+=	価		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>context	塦	-
+=			0	0	0	1	0	0	0	0	塦	0	0	-1	0	0	-1	0	0
+>key	i
+=		i	0	0	0	1	0	3	0	0	塦	0	0	-1	0	0	-1	0	0
+c	i	I	ii
+>key	a
+=		ia	0	0	0	1	0	3	0	0	塦	0	0	-1	0	0	-1	0	0
+c	ia	IA	iaia
+>key	u
+=		iau	0	0	0	1	0	3	0	0	塦	0	0	-1	0	0	-1	0	0
+c	iau	IAU	iauiau
+>key	h
+=		iauh	0	0	0	1	0	3	0	0	塦	0	0	-1	0	0	-1	0	0
+c	iauh	IAUH	iauhiauh
+>key	n
+=		iauhn	0	0	0	1	0	3	0	0	塦	0	0	-1	0	0	-1	0	0
+c	iauhn	IAUHN	iauhniauhn
+>key	p
+=		iauhnp	0	0	0	1	0	3	0	0	塦	0	0	-1	0	0	-1	0	0
+c	iauhnp	IAUHNP	iauhnpiauhnp
+?habit	hnp	iauhnp
+Q	0	-	0	0
+?reads	 
+Q	0
+>key	 
+=	iauhnp		0	0	0	0	0	0	0	0	塦	0	0	-1	0	0	-1	0	0
+>key	u
+=		u	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	z
+=		u乛	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嘿	厉	壩	咗	喰
+h	de	zhong	a	ba	zhong
+>key	z
+=		u乛乛	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	壩	圔	僑	坆	唞
+h	a	shi	de	hao	ni
+>key	z
+=		u乛乛乛	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嚬	乒	屳	巎	偬
+h	shi	de	shi	de	ni
+>key	s
+=		u乛乛乛丨	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	嵠	堄	峿	埡
+h	ba	shi	a	
+>key	p
+=		u乛乛乛丨丿	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	堄	埡
+h	shi	
+?scope	1
+Q	UNDER_CODE
+>key	 
+=	堄		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+?handback
+Q			-
+>key	u
+=		u	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	h
+=		u一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嗢	奆	削	噒	岽
+h	wo	hao	a	ba	wo
+>key	h
+=		u一一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	削	噒	岽	峢	嘦
+h	a	ba	wo	ba	zhong
+>bs
+=		u一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嗢	奆	削	噒	岽
+h	wo	hao	a	ba	wo
+>step	-1
+=		u一	0	0	1	1	0	-1	0	1		0	0	1	0	0	-1	0	0
+c	嗢	奆	削	噒	岽
+h	wo	hao	a	ba	wo
+>step	-1
+=		u一	0	0	1	1	0	-1	0	1		0	0	1	0	0	-1	0	0
+c	嗢	奆	削	噒	岽
+h	wo	hao	a	ba	wo
+>key	c
+=		uch	0	0	0	1	0	3	0	0	塦	0	0	2	0	0	-1	0	0
+c	uch	UCH	uchuch
+?handback
+Q		uch	-
+>key	u
+=		u	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	h
+=		u一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嗢	奆	削	噒	岽
+h	wo	hao	a	ba	wo
+>next
+=		u一	1	1	1	1	0	-1	5	1		0	0	-1	0	0	-1	0	0
+c	哸	儕	価	冃	唒
+h	ni	de	a	wo	de
+>block	2
+=		u一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嗢	奆	噒	岽	哸
+h	wo	hao	ba	wo	ni
+>select	2
+=	噒		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	u
+=		u	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	h
+=		u一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嗢	奆	噒	岽	哸
+h	wo	hao	ba	wo	ni
+>key	s
+=		u一丨	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	価	冃	唒	噒	岶
+h	a	wo	de	ba	ba
+>key	p
+=		u一丨丿	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	劇	宅	唟	儵	帤
+h	wo	ni	ni	ba	ba
+>key	z
+=		u一丨丿乛	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	侍	姽	動	堍	対
+h	ba	zhong	ni	hao	ba
+?why	1
+Q	-
+>key	;
+=	侍		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	n
+=		n	0	0	0	1	0	3	0	0	噒	0	0	-1	0	0	-1	0	0
+c	n	N	nn
+>key	n
+=		nn	0	0	0	1	0	3	0	0	噒	0	0	-1	0	0	-1	0	0
+c	nn	NN	nnnn
+>key	u
+=		nnu	0	0	0	1	0	3	0	0	噒	0	0	-1	0	0	-1	0	0
+c	nnu	NNU	nnunnu
+>key	h
+=		nnuh	0	0	0	1	0	3	0	0	噒	0	0	-1	0	0	-1	0	0
+c	nnuh	NNUH	nnuhnnuh
+>key	n
+=		nnuhn	0	0	0	1	0	3	0	0	噒	0	0	-1	0	0	-1	0	0
+c	nnuhn	NNUHN	nnuhnnnuhn
+>step	-1
+=		nnuhn	0	0	0	1	0	3	0	0	噒	0	0	4	0	0	-1	0	0
+c	nnuhn	NNUHN	nnuhnnnuhn
+>next
+=		nnuhn	0	0	0	1	0	3	0	0	噒	0	0	4	0	0	-1	0	0
+c	nnuhn	NNUHN	nnuhnnnuhn
+>select	2
+=	nnuhnnnuhn		0	0	0	1	0	0	0	0	噒	0	0	-1	0	0	-1	0	0
+>key	u
+=		u	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	h
+=		u一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嗢	奆	噒	岽	哸
+h	wo	hao	ba	wo	ni
+>block	2
+=		u一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嗢	奆	岽	哸	儕
+h	wo	hao	wo	ni	de
+>cursor	0
+=		u一	0	0	1	1	0	-1	0	1		0	0	1	0	0	-1	0	0
+c	嗢	奆	岽	哸	儕
+h	wo	hao	wo	ni	de
+>next
+=		u一	1	1	1	1	0	-1	5	1		0	0	1	0	0	-1	0	0
+c	価	冃	唒	巸	峢
+h	a	wo	de	ni	ba
+>key	 
+=	嗢		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	u
+=		u	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	h
+=		u一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嗢	奆	岽	哸	儕
+h	wo	hao	wo	ni	de
+>key	h
+=		u一一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	削	噒	岽	峢	嘦
+h	a	ba	wo	ba	zhong
+>key	s
+=		u一一丨	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	峢	儹	儿	势	勒
+h	ba	wo	ba	shi	hao
+>key	n
+=		u一一丨丶	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	儹	儿	尌	功	咅
+h	wo	ba	de	a	wo
+>step	-1
+=		u一一丨丶	0	0	1	1	0	-1	0	1		0	0	4	0	0	-1	0	0
+c	儹	儿	尌	功	咅
+h	wo	ba	de	a	wo
+>prev
+=		u一一丨丶	0	0	1	1	0	-1	0	1		0	0	4	0	0	-1	0	0
+c	儹	儿	尌	功	咅
+h	wo	ba	de	a	wo
+>select	0
+=	儹		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	o
+=		o	0	0	0	1	0	3	0	0	儹	0	0	-1	0	0	-1	0	0
+c	o	O	oo
+>key	n
+=		on	0	0	0	1	0	3	0	0	儹	0	0	-1	0	0	-1	0	0
+c	on	ON	onon
+>key	u
+=		onu	0	0	0	1	0	3	0	0	儹	0	0	-1	0	0	-1	0	0
+c	onu	ONU	onuonu
+>key	h
+=		onuh	0	0	0	1	0	3	0	0	儹	0	0	-1	0	0	-1	0	0
+c	onuh	ONUH	onuhonuh
+>next
+=		onuh	0	0	0	1	0	3	0	0	儹	0	0	-1	0	0	-1	0	0
+c	onuh	ONUH	onuhonuh
+>block	0
+=		onuh	0	0	0	1	0	3	0	0	儹	0	0	-1	0	0	-1	0	0
+c	onuh	ONUH	onuhonuh
+>select	4
+=		onuh	0	0	0	1	0	3	0	0	儹	0	0	-1	0	0	-1	0	0
+c	onuh	ONUH	onuhonuh
+?handback
+Q		onuh	-
+>key	u
+=		u	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	h
+=		u一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嗢	奆	岽	哸	儕
+h	wo	hao	wo	ni	de
+>key	n
+=		u一丶	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	哸	帀	姼	囸	嵷
+h	ni	ni	ni	a	hao
+>key	z
+=		u一丶乛	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	厦	咗	屠	剌	她
+h	zhong	ba	zhong	a	zhong
+>key	p
+=		u一丶乛丿	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	厦	喐	佾	中	嬸
+h	zhong	wo	shi	wo	ba
+>select	2
+=	佾		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>context	儋	-
+=			0	0	0	1	0	0	0	0	儋	0	0	-1	0	0	-1	0	0
+>key	u
+=		u	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	h
+=		u一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嗢	奆	岽	哸	儕
+h	wo	hao	wo	ni	de
+>key	h
+=		u一一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	削	噒	岽	峢	嘦
+h	a	ba	wo	ba	zhong
+>key	z
+=		u一一乛	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	宪	味	否	喷	娪
+h	wo	wo	wo	shi	ni
+>step	-1
+=		u一一乛	0	0	1	1	0	-1	0	1		0	0	3	0	0	-1	0	0
+c	宪	味	否	喷	娪
+h	wo	wo	wo	shi	ni
+>block	0
+=		u一一乛	0	0	1	1	0	-1	0	1		0	0	3	0	0	-1	0	0
+c	味	否	喷	娪	嬍
+h	wo	wo	shi	ni	wo
+>prev
+=		u一一乛	0	0	1	1	0	-1	0	1		0	0	3	0	0	-1	0	0
+c	味	否	喷	娪	嬍
+h	wo	wo	shi	ni	wo
+>raw
+=	uhhz		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+?handback
+Q			-
+>key	o
+=		o	0	0	0	1	0	3	0	0	儋	0	0	-1	0	0	-1	0	0
+c	o	O	oo
+>key	u
+=		ou	0	0	0	1	0	3	0	0	儋	0	0	-1	0	0	-1	0	0
+c	ou	OU	ouou
+>key	h
+=		ouh	0	0	0	1	0	3	0	0	儋	0	0	-1	0	0	-1	0	0
+c	ouh	OUH	ouhouh
+>key	s
+=		ouhs	0	0	0	1	0	3	0	0	儋	0	0	-1	0	0	-1	0	0
+c	ouhs	OUHS	ouhsouhs
+>key	s
+=		ouhss	0	0	0	1	0	3	0	0	儋	0	0	-1	0	0	-1	0	0
+c	ouhss	OUHSS	ouhssouhss
+>key	s
+=		ouhsss	0	0	0	1	0	3	0	0	儋	0	0	-1	0	0	-1	0	0
+c	ouhsss	OUHSSS	ouhsssouhsss
+>key	n
+=		ouhsssn	0	0	0	1	0	3	0	0	儋	0	0	-1	0	0	-1	0	0
+c	ouhsssn	OUHSSSN	ouhsssnouhsssn
+>key	 
+=	ouhsssn		0	0	0	0	0	0	0	0	儋	0	0	-1	0	0	-1	0	0
+?handback
+Q			-
+>key	u
+=		u	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	h
+=		u一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嗢	奆	岽	哸	儕
+h	wo	hao	wo	ni	de
+>key	p
+=		u一丿	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	儕	哸	巬	嬃	妴
+h	de	ni	wo	zhong	wo
+?props
+Q	0	0	0	1
+>block	3
+=		u一丿	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	儕	哸	巬	妴	厉
+h	de	ni	wo	wo	zhong
+>next
+=		u一丿	1	1	1	1	0	-1	5	1		0	0	-1	0	0	-1	0	0
+c	儩	嬹	呋	倸	娧
+h	hao	ba	ni	ba	a
+>raw
+=	uhp		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>context	呱	-
+=			0	0	0	1	0	0	0	0	呱	0	0	-1	0	0	-1	0	0
+>key	a
+=		a	0	0	0	1	0	3	0	0	呱	0	0	-1	0	0	-1	0	0
+c	a	A	aa
+>key	a
+=		aa	0	0	0	1	0	3	0	0	呱	0	0	-1	0	0	-1	0	0
+c	aa	AA	aaaa
+>key	u
+=		aau	0	0	0	1	0	3	0	0	呱	0	0	-1	0	0	-1	0	0
+c	aau	AAU	aauaau
+>key	h
+=		aauh	0	0	0	1	0	3	0	0	呱	0	0	-1	0	0	-1	0	0
+c	aauh	AAUH	aauhaauh
+>key	s
+=		aauhs	0	0	0	1	0	3	0	0	呱	0	0	-1	0	0	-1	0	0
+c	aauhs	AAUHS	aauhsaauhs
+>key	h
+=		aauhsh	0	0	0	1	0	3	0	0	呱	0	0	-1	0	0	-1	0	0
+c	aauhsh	AAUHSH	aauhshaauhsh
+>key	z
+=		aauhshz	0	0	0	1	0	3	0	0	呱	0	0	-1	0	0	-1	0	0
+c	aauhshz	AAUHSHZ	aauhshzaauhshz
+>prev
+=		aauhshz	0	0	0	1	0	3	0	0	呱	0	0	-1	0	0	-1	0	0
+c	aauhshz	AAUHSHZ	aauhshzaauhshz
+>key	 
+=	aauhshz		0	0	0	0	0	0	0	0	呱	0	0	-1	0	0	-1	0	0
+>key	u
+=		u	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	h
+=		u一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嗢	奆	岽	哸	儕
+h	wo	hao	wo	ni	de
+>key	z
+=		u一乛	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	巸	咻	嬃	巠	剺
+h	ni	de	zhong	zhong	wo
+>key	h
+=		u一乛一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	剛	喲	塌	峸	壮
+h	a	ba	ni	de	zhong
+>key	s
+=		u一乛一丨	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	仫	埝	垜	塎	崃
+h	shi	wo	a	shi	wo
+>cursor	2
+=		u一乛一丨	0	0	1	1	0	-1	0	1		0	0	2	0	0	-1	0	0
+c	仫	埝	垜	塎	崃
+h	shi	wo	a	shi	wo
+>select	4
+=	崃		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	u
+=		u	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	h
+=		u一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嗢	奆	岽	哸	儕
+h	wo	hao	wo	ni	de
+>key	h
+=		u一一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	削	噒	岽	峢	嘦
+h	a	ba	wo	ba	zhong
+>block	2
+=		u一一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	削	噒	峢	嘦	以
+h	a	ba	ba	zhong	shi
+>select	1
+=	噒		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	u
+=		u	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	h
+=		u一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嗢	奆	岽	哸	儕
+h	wo	hao	wo	ni	de
+>key	z
+=		u一乛	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	巸	咻	嬃	巠	剺
+h	ni	de	zhong	zhong	wo
+>key	s
+=		u一乛丨	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	帓	乏	冲	塦	娾
+h	ni	zhong	de	wo	ni
+>key	s
+=		u一乛丨丨	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	娾	嗈	嚟	剂	嘽
+h	ni	a	ni	ba	de
+>key	p
+=		u一乛丨丨丿	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	嗈	厤	僔	冈
+h	a	zhong	hao	
+>block	3
+=		u一乛丨丨丿	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
+c	嗈	厤	僔
+h	a	zhong	hao
+?reads	1
+Q	0
+>block	2
+=		u一乛丨丨丿	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	嗈	厤
+h	a	zhong
+>raw
+=	uhzssp		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	u
+=		u	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	h
+=		u一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嗢	奆	岽	哸	儕
+h	wo	hao	wo	ni	de
+>key	s
+=		u一丨	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	価	冃	唒	噒	岶
+h	a	wo	de	ba	ba
+>key	n
+=		u一丨丶	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	妾	喂	坘	东	卉
+h	ba	ni	wo	hao	de
+>key	z
+=		u一丨丶乛	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	坘	东	卉	巉	厼
+h	wo	hao	de	zhong	wo
+>key	z
+=		u一丨丶乛乛	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	东	岁	充	垭	嘰
+h	hao	de	hao	zhong	
+>select	3
+=	垭		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	u
+=		u	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	h
+=		u一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嗢	奆	岽	哸	儕
+h	wo	hao	wo	ni	de
+>key	n
+=		u一丶	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	哸	帀	姼	囸	嵷
+h	ni	ni	ni	a	hao
+>key	n
+=		u一丶丶	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	帀	嵷	吝	倿	伉
+h	ni	hao	wo	ni	zhong
+>key	 
+=	帀		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+?handback
+Q			-
+>key	u
+=		u	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	h
+=		u一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嗢	奆	岽	哸	儕
+h	wo	hao	wo	ni	de
+>key	n
+=		u一丶	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	哸	帀	姼	囸	嵷
+h	ni	ni	ni	a	hao
+>key	s
+=		u一丶丨	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	囸	囵	嘮	将	屝
+h	a	de	a	shi	a
+>key	p
+=		u一丶丨丿	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	将	屝	帩	嬖	噭
+h	shi	a	de	a	hao
+>next
+=		u一丶丨丿	1	1	1	1	0	-1	5	1		0	0	-1	0	0	-1	0	0
+c	噥	寬	僐	亴	域
+h	zhong	a	shi	a	a
+>bs
+=		u一丶丨	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	囸	囵	嘮	将	屝
+h	a	de	a	shi	a
+>pick	0
+=	囸		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	a
+=		a	0	0	0	1	0	3	0	0	囸	0	0	-1	0	0	-1	0	0
+c	a	A	aa
+>key	u
+=		au	0	0	0	1	0	3	0	0	囸	0	0	-1	0	0	-1	0	0
+c	au	AU	auau
+>key	h
+=		auh	0	0	0	1	0	3	0	0	囸	0	0	-1	0	0	-1	0	0
+c	auh	AUH	auhauh
+>key	p
+=		auhp	0	0	0	1	0	3	0	0	囸	0	0	-1	0	0	-1	0	0
+c	auhp	AUHP	auhpauhp
+?unblock	hp	auhp
+>reset
+=			0	0	0	1	0	0	0	0	囸	0	0	-1	0	0	-1	0	0
+?handback
+Q			-
+>key	h
+=		h	0	0	0	1	0	3	0	0	囸	0	0	-1	0	0	-1	0	0
+c	h	H	hh
+>key	n
+=		hn	0	0	0	1	0	3	0	0	囸	0	0	-1	0	0	-1	0	0
+c	hn	HN	hnhn
+>key	u
+=		hnu	0	0	0	1	0	3	0	0	囸	0	0	-1	0	0	-1	0	0
+c	hnu	HNU	hnuhnu
+>key	h
+=		hnuh	0	0	0	1	0	3	0	0	囸	0	0	-1	0	0	-1	0	0
+c	hnuh	HNUH	hnuhhnuh
+>key	n
+=		hnuhn	0	0	0	1	0	3	0	0	囸	0	0	-1	0	0	-1	0	0
+c	hnuhn	HNUHN	hnuhnhnuhn
+>key	n
+=		hnuhnn	0	0	0	1	0	3	0	0	囸	0	0	-1	0	0	-1	0	0
+c	hnuhnn	HNUHNN	hnuhnnhnuhnn
+?unblock	hnn	hnuhnn
+>select	0
+=	hnuhnn		0	0	0	1	0	0	0	0	囸	0	0	-1	0	0	-1	0	0
+>context	塇	-
+=			0	0	0	1	0	0	0	0	塇	0	0	-1	0	0	-1	0	0
+>key	u
+=		u	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	h
+=		u一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嗢	奆	岽	哸	儕
+h	wo	hao	wo	ni	de
+>key	h
+=		u一一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	削	噒	峢	嘦	以
+h	a	ba	ba	zhong	shi
+>step	-1
+=		u一一	0	0	1	1	0	-1	0	1		0	0	2	0	0	-1	0	0
+c	削	噒	峢	嘦	以
+h	a	ba	ba	zhong	shi
+?reading	2
+Q	-
+>next
+=		u一一	1	1	1	1	0	-1	5	1		0	0	2	0	0	-1	0	0
+c	儹	仪	儿	婶	妙
+h	wo	a	ba	ni	shi
+>select	4
+=	妙		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	u
+=		u	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	p
+=		u丿	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	剺	媠	喚	嗲	寯
+h	wo	zhong	de	wo	wo
+?last
+Q	-
+>cursor	0
+=		u丿	0	0	1	1	0	-1	0	1		0	0	1	0	0	-1	0	0
+c	剺	媠	喚	嗲	寯
+h	wo	zhong	de	wo	wo
+>bs
+=		u丿	0	0	1	1	0	-1	0	1		0	0	1	0	0	-1	0	0
+c	剺	媠	喚	嗲	寯
+h	wo	zhong	de	wo	wo
+>reset
+=			0	0	0	1	0	0	0	0	妙	0	0	-1	0	0	-1	0	0
+>key	u
+=		u	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	z
+=		u乛	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嘿	厉	壩	咗	喰
+h	de	zhong	a	ba	zhong
+>key	z
+=		u乛乛	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	壩	圔	僑	坆	唞
+h	a	shi	de	hao	ni
+>key	p
+=		u乛乛丿	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	唣	𫢐	凋	孚	境
+h	hao		de	hao	ba
+>key	h
+=		u乛乛丿一	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	唣	城
+h	hao	de
+>prev
+=		u乛乛丿一	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	唣	城
+h	hao	de
+?why	0
+Q	-
+>key	a
+=		uzzpha	0	0	0	1	0	3	0	0	妙	0	0	-1	0	0	-1	0	0
+c	uzzpha	UZZPHA	uzzphauzzpha
+@wrap	lookup
+@key	v
+@lookupblock	off
+@strokes	on
+@page	6
+@new
+>key	v
+=		v	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	h
+=		v一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嗢	奆	岽	哸	儕	価
+h	wo	hao	wo	ni	de	a
+>key	h
+=		v一一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	削	噒	峢	嘦	以	儹
+h	a	ba	ba	zhong	shi	wo
+>prev
+=		v一一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	削	噒	峢	嘦	以	儹
+h	a	ba	ba	zhong	shi	wo
+>next
+=		v一一	1	1	1	1	0	-1	6	1		0	0	-1	0	0	-1	0	0
+c	仪	儿	婶	妙	傎	坒
+h	a	ba	ni	shi	de	hao
+>bs
+=		v一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嗢	奆	岽	哸	儕	価
+h	wo	hao	wo	ni	de	a
+>select	4
+=	儕		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	v
+=		v	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	h
+=		v一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嗢	奆	岽	哸	儕	価
+h	wo	hao	wo	ni	de	a
+>key	n
+=		v一丶	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	哸	帀	姼	囸	嵷	孾
+h	ni	ni	ni	a	hao	ba
+?unblock	hn	哸
+?unblock	hn	哸
+>cursor	0
+=		v一丶	0	0	1	1	0	-1	0	1		0	0	1	0	0	-1	0	0
+c	哸	帀	姼	囸	嵷	孾
+h	ni	ni	ni	a	hao	ba
+>key	c
+=		vchn	0	0	0	1	0	3	0	0	儕	0	0	2	0	0	-1	0	0
+c	vchn	VCHN	vchnvchn
+?handback
+Q		vchn	-
+>key	v
+=		v	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	h
+=		v一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嗢	奆	岽	哸	儕	価
+h	wo	hao	wo	ni	de	a
+>prev
+=		v一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嗢	奆	岽	哸	儕	価
+h	wo	hao	wo	ni	de	a
+>select	0
+=	嗢		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+?handback
+Q			-
+>key	v
+=		v	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	h
+=		v一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嗢	奆	岽	哸	儕	価
+h	wo	hao	wo	ni	de	a
+>key	n
+=		v一丶	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	哸	帀	姼	囸	嵷	孾
+h	ni	ni	ni	a	hao	ba
+>key	p
+=		v一丶丿	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	姼	孾	匓	京	冦	娵
+h	ni	ba	hao	hao	ni	zhong
+>key	h
+=		v一丶丿一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	京	冦	娵	嗄	乙	善
+h	hao	ni	zhong	zhong	ba	hao
+>step	-1
+=		v一丶丿一	0	0	1	1	0	-1	0	1		0	0	4	0	0	-1	0	0
+c	京	冦	娵	嗄	乙	善
+h	hao	ni	zhong	zhong	ba	hao
+?habit	hnph	善
+Q	0	-	0	0
+>reset
+=			0	0	0	1	0	0	0	0	嗢	0	0	-1	0	0	-1	0	0
+>key	n
+=		n	0	0	0	1	0	3	0	0	嗢	0	0	-1	0	0	-1	0	0
+c	n	N	nn
+>key	a
+=		na	0	0	0	1	0	3	0	0	嗢	0	0	-1	0	0	-1	0	0
+c	na	NA	nana
+>key	o
+=		nao	0	0	0	1	0	3	0	0	嗢	0	0	-1	0	0	-1	0	0
+c	nao	NAO	naonao
+>key	v
+=		naov	0	0	0	1	0	3	0	0	嗢	0	0	-1	0	0	-1	0	0
+c	naov	NAOV	naovnaov
+>key	h
+=		naovh	0	0	0	1	0	3	0	0	嗢	0	0	-1	0	0	-1	0	0
+c	naovh	NAOVH	naovhnaovh
+>key	p
+=		naovhp	0	0	0	1	0	3	0	0	嗢	0	0	-1	0	0	-1	0	0
+c	naovhp	NAOVHP	naovhpnaovhp
+>key	h
+=		naovhph	0	0	0	1	0	3	0	0	嗢	0	0	-1	0	0	-1	0	0
+c	naovhph	NAOVHPH	naovhphnaovhph
+>key	h
+=		naovhphh	0	0	0	1	0	3	0	0	嗢	0	0	-1	0	0	-1	0	0
+c	naovhphh	NAOVHPHH	naovhphhnaovhphh
+>key	n
+=		naovhphhn	0	0	0	1	0	3	0	0	嗢	0	0	-1	0	0	-1	0	0
+c	naovhphhn	NAOVHPHHN	naovhphhnnaovhphhn
+>bs
+=		naovhphh	0	0	0	1	0	3	0	0	嗢	0	0	-1	0	0	-1	0	0
+c	naovhphh	NAOVHPHH	naovhphhnaovhphh
+>block	3
+=		naovhphh	0	0	0	1	0	3	0	0	嗢	0	0	-1	0	0	-1	0	0
+c	naovhphh	NAOVHPHH	naovhphhnaovhphh
+>key	 
+=	naovhphh		0	0	0	0	0	0	0	0	嗢	0	0	-1	0	0	-1	0	0
+?handback
+Q			-
+>key	h
+=		h	0	0	0	1	0	3	0	0	嗢	0	0	-1	0	0	-1	0	0
+c	h	H	hh
+>key	a
+=		ha	0	0	0	1	0	3	0	0	嗢	0	0	-1	0	0	-1	0	0
+c	ha	HA	haha
+>key	a
+=		haa	0	0	0	1	0	3	0	0	嗢	0	0	-1	0	0	-1	0	0
+c	haa	HAA	haahaa
+>key	v
+=		haav	0	0	0	1	0	3	0	0	嗢	0	0	-1	0	0	-1	0	0
+c	haav	HAAV	haavhaav
+>key	h
+=		haavh	0	0	0	1	0	3	0	0	嗢	0	0	-1	0	0	-1	0	0
+c	haavh	HAAVH	haavhhaavh
+>key	h
+=		haavhh	0	0	0	1	0	3	0	0	嗢	0	0	-1	0	0	-1	0	0
+c	haavhh	HAAVHH	haavhhhaavhh
+>key	p
+=		haavhhp	0	0	0	1	0	3	0	0	嗢	0	0	-1	0	0	-1	0	0
+c	haavhhp	HAAVHHP	haavhhphaavhhp
+>key	p
+=		haavhhpp	0	0	0	1	0	3	0	0	嗢	0	0	-1	0	0	-1	0	0
+c	haavhhpp	HAAVHHPP	haavhhpphaavhhpp
+>key	p
+=		haavhhppp	0	0	0	1	0	3	0	0	嗢	0	0	-1	0	0	-1	0	0
+c	haavhhppp	HAAVHHPPP	haavhhppphaavhhppp
+?cand	0	3
+Q	haavhhppp		
+Q	HAAVHHPPP		
+Q	haavhhppphaavhhppp		
+>step	-1
+=		haavhhppp	0	0	0	1	0	3	0	0	嗢	0	0	8	0	0	-1	0	0
+c	haavhhppp	HAAVHHPPP	haavhhppphaavhhppp
+>pick	1
+=	HAAVHHPPP		0	0	0	1	0	0	0	0	嗢	0	0	-1	0	0	-1	0	0
+?handback
+Q			-
+>key	v
+=		v	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	h
+=		v一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嗢	奆	岽	哸	儕	価
+h	wo	hao	wo	ni	de	a
+>key	n
+=		v一丶	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	哸	帀	姼	囸	嵷	孾
+h	ni	ni	ni	a	hao	ba
+>key	p
+=		v一丶丿	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	姼	孾	匓	京	冦	娵
+h	ni	ba	hao	hao	ni	zhong
+>key	p
+=		v一丶丿丿	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	儦	喞	匂	屖	党	哫
+h	shi	a	ni	wo	shi	a
+>key	p
+=		v一丶丿丿丿	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	哫	娻	僭	埕
+h	a	ba	shi	
+>key	;
+=	哫		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	v
+=		v	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	h
+=		v一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嗢	奆	岽	哸	儕	価
+h	wo	hao	wo	ni	de	a
+>key	z
+=		v一乛	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	巸	咻	嬃	巠	剺	剛
+h	ni	de	zhong	zhong	wo	a
+>key	z
+=		v一乛乛	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	剺	促	垝	嶵	卑	乏
+h	wo	ba	wo	de	zhong	zhong
+>bs
+=		v一乛	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	巸	咻	嬃	巠	剺	剛
+h	ni	de	zhong	zhong	wo	a
+>next
+=		v一乛	1	1	1	1	0	-1	6	1		0	0	-1	0	0	-1	0	0
+c	帓	佚	促	垝	娂	嶵
+h	ni	wo	ba	wo	zhong	de
+>bs
+=		v一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嗢	奆	岽	哸	儕	価
+h	wo	hao	wo	ni	de	a
+>select	0
+=	嗢		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	o
+=		o	0	0	0	1	0	3	0	0	嗢	0	0	-1	0	0	-1	0	0
+c	o	O	oo
+>key	v
+=		ov	0	0	0	1	0	3	0	0	嗢	0	0	-1	0	0	-1	0	0
+c	ov	OV	ovov
+>key	p
+=		ovp	0	0	0	1	0	3	0	0	嗢	0	0	-1	0	0	-1	0	0
+c	ovp	OVP	ovpovp
+>reset
+=			0	0	0	1	0	0	0	0	嗢	0	0	-1	0	0	-1	0	0
+>key	v
+=		v	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	z
+=		v乛	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嘿	厉	壩	咗	喰	司
+h	de	zhong	a	ba	zhong	ni
+>key	s
+=		v乛丨	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	噯	嗕	宯	奫	嚧	兇
+h	ba	ba	shi	de	ba	wo
+>block	6
+=		v乛丨	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	噯	嗕	宯	奫	嚧	兇
+h	ba	ba	shi	de	ba	wo
+>cursor	0
+=		v乛丨	0	0	1	1	0	-1	0	1		0	0	1	0	0	-1	0	0
+c	噯	嗕	宯	奫	嚧	兇
+h	ba	ba	shi	de	ba	wo
+?habit	zs	宯
+Q	0	-	0	0
+>raw
+=	vzs		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	v
+=		v	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	h
+=		v一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嗢	奆	岽	哸	儕	価
+h	wo	hao	wo	ni	de	a
+>key	s
+=		v一丨	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	価	冃	唒	噒	岶	妾
+h	a	wo	de	ba	ba	ba
+>key	s
+=		v一丨丨	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	哃	冲	哗	媺	嬘	夊
+h	zhong	de	hao	de	de	wo
+>select	2
+=	哗		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	v
+=		v	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	p
+=		v丿	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	剺	媠	喚	嗲	寯	唧
+h	wo	zhong	de	wo	wo	a
+>key	p
+=		v丿丿	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	喚	寯	吹	奔	夞	仏
+h	de	wo	wo	hao	ni	hao
+>key	s
+=		v丿丿丨	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	喚	奔	巿	堿	兺	咫
+h	de	hao	hao	de	de	ba
+>step	-1
+=		v丿丿丨	0	0	1	1	0	-1	0	1		0	0	3	0	0	-1	0	0
+c	喚	奔	巿	堿	兺	咫
+h	de	hao	hao	de	de	ba
+>bs
+=		v丿丨	0	0	1	1	0	-1	0	1		0	0	2	0	0	-1	0	0
+c	媠	唧	作	匨	决	威
+h	zhong	a	ba	de	ba	ni
+>select	4
+=	决		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	o
+=		o	0	0	0	1	0	3	0	0	决	0	0	-1	0	0	-1	0	0
+c	o	O	oo
+>key	n
+=		on	0	0	0	1	0	3	0	0	决	0	0	-1	0	0	-1	0	0
+c	on	ON	onon
+>key	i
+=		oni	0	0	0	1	0	3	0	0	决	0	0	-1	0	0	-1	0	0
+c	oni	ONI	onioni
+>key	v
+=		oniv	0	0	0	1	0	3	0	0	决	0	0	-1	0	0	-1	0	0
+c	oniv	ONIV	onivoniv
+>key	h
+=		onivh	0	0	0	1	0	3	0	0	决	0	0	-1	0	0	-1	0	0
+c	onivh	ONIVH	onivhonivh
+>key	s
+=		onivhs	0	0	0	1	0	3	0	0	决	0	0	-1	0	0	-1	0	0
+c	onivhs	ONIVHS	onivhsonivhs
+>key	s
+=		onivhss	0	0	0	1	0	3	0	0	决	0	0	-1	0	0	-1	0	0
+c	onivhss	ONIVHSS	onivhssonivhss
+>reset
+=			0	0	0	1	0	0	0	0	决	0	0	-1	0	0	-1	0	0
+>key	v
+=		v	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	h
+=		v一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嗢	奆	岽	哸	儕	価
+h	wo	hao	wo	ni	de	a
+>key	h
+=		v一一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	削	噒	峢	嘦	以	儹
+h	a	ba	ba	zhong	shi	wo
+>key	s
+=		v一一丨	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	峢	儹	儿	势	勒	喠
+h	ba	wo	ba	shi	hao	a
+>key	s
+=		v一一丨丨	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	喠	壛	來	布	媵	低
+h	a	ni	wo	hao	ni	de
+>key	p
+=		v一一丨丨丿	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	喠	壛	嶣	嵞	匐	刅
+h	a	ni	ni	hao	a	zhong
+?cand	0	6
+Q	喠	a	
+Q	壛	ni	
+Q	嶣	ni	
+Q	嵞	hao	
+Q	匐	a	
+Q	刅	zhong	
+>raw
+=	vhhssp		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+?handback
+Q			-
+>key	a
+=		a	0	0	0	1	0	3	0	0	决	0	0	-1	0	0	-1	0	0
+c	a	A	aa
+>key	a
+=		aa	0	0	0	1	0	3	0	0	决	0	0	-1	0	0	-1	0	0
+c	aa	AA	aaaa
+>key	v
+=		aav	0	0	0	1	0	3	0	0	决	0	0	-1	0	0	-1	0	0
+c	aav	AAV	aavaav
+>key	h
+=		aavh	0	0	0	1	0	3	0	0	决	0	0	-1	0	0	-1	0	0
+c	aavh	AAVH	aavhaavh
+>key	z
+=		aavhz	0	0	0	1	0	3	0	0	决	0	0	-1	0	0	-1	0	0
+c	aavhz	AAVHZ	aavhzaavhz
+>next
+=		aavhz	0	0	0	1	0	3	0	0	决	0	0	-1	0	0	-1	0	0
+c	aavhz	AAVHZ	aavhzaavhz
+>select	2
+=	aavhzaavhz		0	0	0	1	0	0	0	0	决	0	0	-1	0	0	-1	0	0
+>context	崐	-
+=			0	0	0	1	0	0	0	0	崐	0	0	-1	0	0	-1	0	0
+>key	n
+=		n	0	0	0	1	0	3	0	0	崐	0	0	-1	0	0	-1	0	0
+c	n	N	nn
+>key	a
+=		na	0	0	0	1	0	3	0	0	崐	0	0	-1	0	0	-1	0	0
+c	na	NA	nana
+>key	a
+=		naa	0	0	0	1	0	3	0	0	崐	0	0	-1	0	0	-1	0	0
+c	naa	NAA	naanaa
+>key	v
+=		naav	0	0	0	1	0	3	0	0	崐	0	0	-1	0	0	-1	0	0
+c	naav	NAAV	naavnaav
+>key	n
+=		naavn	0	0	0	1	0	3	0	0	崐	0	0	-1	0	0	-1	0	0
+c	naavn	NAAVN	naavnnaavn
+>key	z
+=		naavnz	0	0	0	1	0	3	0	0	崐	0	0	-1	0	0	-1	0	0
+c	naavnz	NAAVNZ	naavnznaavnz
+>key	s
+=		naavnzs	0	0	0	1	0	3	0	0	崐	0	0	-1	0	0	-1	0	0
+c	naavnzs	NAAVNZS	naavnzsnaavnzs
+>key	n
+=		naavnzsn	0	0	0	1	0	3	0	0	崐	0	0	-1	0	0	-1	0	0
+c	naavnzsn	NAAVNZSN	naavnzsnnaavnzsn
+>cursor	1
+=		naavnzsn	0	0	0	1	0	3	0	0	崐	0	0	-1	0	0	-1	0	0
+c	naavnzsn	NAAVNZSN	naavnzsnnaavnzsn
+>bs
+=		naavnzs	0	0	0	1	0	3	0	0	崐	0	0	-1	0	0	-1	0	0
+c	naavnzs	NAAVNZS	naavnzsnaavnzs
+?unblock	nzsn	naavnzs
+>key	;
+=		naavnzs;	0	0	0	1	0	3	0	0	崐	0	0	-1	0	0	-1	0	0
+c	naavnzs;	NAAVNZS;	naavnzs;naavnzs;
+>key	v
+=		naavnzs;v	0	0	0	1	0	3	0	0	崐	0	0	-1	0	0	-1	0	0
+c	naavnzs;v	NAAVNZS;V	naavnzs;vnaavnzs;v
+>key	h
+=		naavnzs;vh	0	0	0	1	0	3	0	0	崐	0	0	-1	0	0	-1	0	0
+c	naavnzs;vh	NAAVNZS;VH	naavnzs;vhnaavnzs;vh
+>key	n
+=		naavnzs;vhn	0	0	0	1	0	3	0	0	崐	0	0	-1	0	0	-1	0	0
+c	naavnzs;vhn	NAAVNZS;VHN	naavnzs;vhnnaavnzs;vhn
+>key	z
+=		naavnzs;vhnz	0	0	0	1	0	3	0	0	崐	0	0	-1	0	0	-1	0	0
+c	naavnzs;vhnz	NAAVNZS;VHNZ	naavnzs;vhnznaavnzs;vhnz
+>key	z
+=		naavnzs;vhnzz	0	0	0	1	0	3	0	0	崐	0	0	-1	0	0	-1	0	0
+c	naavnzs;vhnzz	NAAVNZS;VHNZZ	naavnzs;vhnzznaavnzs;vhnzz
+>pick	3
+=		naavnzs;vhnzz	0	0	0	1	0	3	0	0	崐	0	0	-1	0	0	-1	0	0
+c	naavnzs;vhnzz	NAAVNZS;VHNZZ	naavnzs;vhnzznaavnzs;vhnzz
+>context	冡	-
+=			0	0	0	1	0	0	0	0	冡	0	0	-1	0	0	-1	0	0
+>key	i
+=		i	0	0	0	1	0	3	0	0	冡	0	0	-1	0	0	-1	0	0
+c	i	I	ii
+>key	v
+=		iv	0	0	0	1	0	3	0	0	冡	0	0	-1	0	0	-1	0	0
+c	iv	IV	iviv
+>key	h
+=		ivh	0	0	0	1	0	3	0	0	冡	0	0	-1	0	0	-1	0	0
+c	ivh	IVH	ivhivh
+>key	n
+=		ivhn	0	0	0	1	0	3	0	0	冡	0	0	-1	0	0	-1	0	0
+c	ivhn	IVHN	ivhnivhn
+>key	h
+=		ivhnh	0	0	0	1	0	3	0	0	冡	0	0	-1	0	0	-1	0	0
+c	ivhnh	IVHNH	ivhnhivhnh
+?reads	h
+Q	1
+>select	3
+=		ivhnh	0	0	0	1	0	3	0	0	冡	0	0	-1	0	0	-1	0	0
+c	ivhnh	IVHNH	ivhnhivhnh
+?handback
+Q		ivhnh	-
+>key	v
+=		v	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	h
+=		v一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嗢	奆	岽	哸	儕	価
+h	wo	hao	wo	ni	de	a
+>key	h
+=		v一一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	削	噒	峢	嘦	以	儹
+h	a	ba	ba	zhong	shi	wo
+>key	n
+=		v一一丶	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	咧	嵗	偮	崍	國	嬉
+h	hao	hao	de	hao	zhong	ba
+>bs
+=		v一一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	削	噒	峢	嘦	以	儹
+h	a	ba	ba	zhong	shi	wo
+>block	0
+=		v一一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	削	噒	峢	嘦	以	儹
+h	a	ba	ba	zhong	shi	wo
+?last
+Q	-
+>select	3
+=	嘦		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	a
+=		a	0	0	0	1	0	3	0	0	嘦	0	0	-1	0	0	-1	0	0
+c	a	A	aa
+>key	a
+=		aa	0	0	0	1	0	3	0	0	嘦	0	0	-1	0	0	-1	0	0
+c	aa	AA	aaaa
+>key	v
+=		aav	0	0	0	1	0	3	0	0	嘦	0	0	-1	0	0	-1	0	0
+c	aav	AAV	aavaav
+>key	h
+=		aavh	0	0	0	1	0	3	0	0	嘦	0	0	-1	0	0	-1	0	0
+c	aavh	AAVH	aavhaavh
+>key	n
+=		aavhn	0	0	0	1	0	3	0	0	嘦	0	0	-1	0	0	-1	0	0
+c	aavhn	AAVHN	aavhnaavhn
+>key	p
+=		aavhnp	0	0	0	1	0	3	0	0	嘦	0	0	-1	0	0	-1	0	0
+c	aavhnp	AAVHNP	aavhnpaavhnp
+>prev
+=		aavhnp	0	0	0	1	0	3	0	0	嘦	0	0	-1	0	0	-1	0	0
+c	aavhnp	AAVHNP	aavhnpaavhnp
+>prev
+=		aavhnp	0	0	0	1	0	3	0	0	嘦	0	0	-1	0	0	-1	0	0
+c	aavhnp	AAVHNP	aavhnpaavhnp
+>raw
+=	aavhnp		0	0	0	1	0	0	0	0	嘦	0	0	-1	0	0	-1	0	0
+>context	佁	-
+=			0	0	0	1	0	0	0	0	佁	0	0	-1	0	0	-1	0	0
+>key	v
+=		v	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	h
+=		v一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嗢	奆	岽	哸	儕	価
+h	wo	hao	wo	ni	de	a
+>key	z
+=		v一乛	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	巸	咻	嬃	巠	剺	剛
+h	ni	de	zhong	zhong	wo	a
+>key	p
+=		v一乛丿	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	巠	佚	娂	儵	伟	崞
+h	zhong	wo	zhong	ba	wo	shi
+>key	h
+=		v一乛丿一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	崞	嗣	亱	峕	圿	啫
+h	shi	ni	zhong	hao	a	ba
+?unblock	hzph	崞
+>key	 
+=	崞		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	v
+=		v	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	h
+=		v一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嗢	奆	岽	哸	儕	価
+h	wo	hao	wo	ni	de	a
+>key	z
+=		v一乛	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	巸	咻	嬃	巠	剺	剛
+h	ni	de	zhong	zhong	wo	a
+>key	s
+=		v一乛丨	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	帓	乏	冲	塦	娾	孴
+h	ni	zhong	de	wo	ni	de
+>bs
+=		v一乛	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	巸	咻	嬃	巠	剺	剛
+h	ni	de	zhong	zhong	wo	a
+>block	4
+=		v一乛	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	巸	咻	嬃	巠	剺	剛
+h	ni	de	zhong	zhong	wo	a
+>select	1
+=	咻		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+?handback
+Q			-
+>key	n
+=		n	0	0	0	1	0	3	0	0	咻	0	0	-1	0	0	-1	0	0
+c	n	N	nn
+>key	v
+=		nv	0	0	0	1	0	3	0	0	咻	0	0	-1	0	0	-1	0	0
+c	nv	NV	nvnv
+>key	h
+=		nvh	0	0	0	1	0	3	0	0	咻	0	0	-1	0	0	-1	0	0
+c	nvh	NVH	nvhnvh
+>key	s
+=		nvhs	0	0	0	1	0	3	0	0	咻	0	0	-1	0	0	-1	0	0
+c	nvhs	NVHS	nvhsnvhs
+>key	p
+=		nvhsp	0	0	0	1	0	3	0	0	咻	0	0	-1	0	0	-1	0	0
+c	nvhsp	NVHSP	nvhspnvhsp
+>key	s
+=		nvhsps	0	0	0	1	0	3	0	0	咻	0	0	-1	0	0	-1	0	0
+c	nvhsps	NVHSPS	nvhspsnvhsps
+?ends	，
+Q	1
+>raw
+=	nvhsps		0	0	0	1	0	0	0	0	咻	0	0	-1	0	0	-1	0	0
+>key	v
+=		v	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	h
+=		v一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嗢	奆	岽	哸	儕	価
+h	wo	hao	wo	ni	de	a
+>key	h
+=		v一一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	削	噒	峢	嘦	以	儹
+h	a	ba	ba	zhong	shi	wo
+>cursor	2
+=		v一一	0	0	1	1	0	-1	0	1		0	0	2	0	0	-1	0	0
+c	削	噒	峢	嘦	以	儹
+h	a	ba	ba	zhong	shi	wo
+?lookedup	0
+Q	
+?reads	'
+Q	0
+>pick	5
+=	儹		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+?handback
+Q			-
+>key	v
+=		v	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	h
+=		v一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嗢	奆	岽	哸	儕	価
+h	wo	hao	wo	ni	de	a
+>key	z
+=		v一乛	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	巸	咻	嬃	巠	剺	剛
+h	ni	de	zhong	zhong	wo	a
+?ends	，
+Q	1
+>pick	4
+=	剺		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+?handback
+Q			-
+>key	i
+=		i	0	0	0	1	0	3	0	0	剺	0	0	-1	0	0	-1	0	0
+c	i	I	ii
+>key	h
+=		ih	0	0	0	1	0	3	0	0	剺	0	0	-1	0	0	-1	0	0
+c	ih	IH	ihih
+>key	v
+=		ihv	0	0	0	1	0	3	0	0	剺	0	0	-1	0	0	-1	0	0
+c	ihv	IHV	ihvihv
+>key	h
+=		ihvh	0	0	0	1	0	3	0	0	剺	0	0	-1	0	0	-1	0	0
+c	ihvh	IHVH	ihvhihvh
+>next
+=		ihvh	0	0	0	1	0	3	0	0	剺	0	0	-1	0	0	-1	0	0
+c	ihvh	IHVH	ihvhihvh
+>prev
+=		ihvh	0	0	0	1	0	3	0	0	剺	0	0	-1	0	0	-1	0	0
+c	ihvh	IHVH	ihvhihvh
+>key	 
+=	ihvh		0	0	0	0	0	0	0	0	剺	0	0	-1	0	0	-1	0	0
+>context	佲	-
+=			0	0	0	1	0	0	0	0	佲	0	0	-1	0	0	-1	0	0
+>key	a
+=		a	0	0	0	1	0	3	0	0	佲	0	0	-1	0	0	-1	0	0
+c	a	A	aa
+>key	n
+=		an	0	0	0	1	0	3	0	0	佲	0	0	-1	0	0	-1	0	0
+c	an	AN	anan
+>key	a
+=		ana	0	0	0	1	0	3	0	0	佲	0	0	-1	0	0	-1	0	0
+c	ana	ANA	anaana
+>key	v
+=		anav	0	0	0	1	0	3	0	0	佲	0	0	-1	0	0	-1	0	0
+c	anav	ANAV	anavanav
+>key	p
+=		anavp	0	0	0	1	0	3	0	0	佲	0	0	-1	0	0	-1	0	0
+c	anavp	ANAVP	anavpanavp
+>key	p
+=		anavpp	0	0	0	1	0	3	0	0	佲	0	0	-1	0	0	-1	0	0
+c	anavpp	ANAVPP	anavppanavpp
+>key	h
+=		anavpph	0	0	0	1	0	3	0	0	佲	0	0	-1	0	0	-1	0	0
+c	anavpph	ANAVPPH	anavpphanavpph
+>key	h
+=		anavpphh	0	0	0	1	0	3	0	0	佲	0	0	-1	0	0	-1	0	0
+c	anavpphh	ANAVPPHH	anavpphhanavpphh
+>key	z
+=		anavpphhz	0	0	0	1	0	3	0	0	佲	0	0	-1	0	0	-1	0	0
+c	anavpphhz	ANAVPPHHZ	anavpphhzanavpphhz
+>cursor	2
+=		anavpphhz	0	0	0	1	0	3	0	0	佲	0	0	-1	0	0	-1	0	0
+c	anavpphhz	ANAVPPHHZ	anavpphhzanavpphhz
+>prev
+=		anavpphhz	0	0	0	1	0	3	0	0	佲	0	0	-1	0	0	-1	0	0
+c	anavpphhz	ANAVPPHHZ	anavpphhzanavpphhz
+>select	0
+=	anavpphhz		0	0	0	1	0	0	0	0	佲	0	0	-1	0	0	-1	0	0
+>context	坤	-
+=			0	0	0	1	0	0	0	0	坤	0	0	-1	0	0	-1	0	0
+>key	v
+=		v	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	h
+=		v一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嗢	奆	岽	哸	儕	価
+h	wo	hao	wo	ni	de	a
+?unblock	h	嗢
+>raw
+=	vh		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>context	傍	-
+=			0	0	0	1	0	0	0	0	傍	0	0	-1	0	0	-1	0	0
+>key	v
+=		v	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	h
+=		v一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嗢	奆	岽	哸	儕	価
+h	wo	hao	wo	ni	de	a
+?reads	 
+Q	0
+?cand	0	10
+Q	嗢	wo	
+Q	奆	hao	
+Q	岽	wo	
+Q	哸	ni	
+Q	儕	de	
+Q	価	a	
+Q	冃	wo	
+Q	唒	de	
+Q	巸	ni	
+Q	峢	ba	
+?props
+Q	0	0	0	1
+>raw
+=	vh		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+?handback
+Q			-
+>key	i
+=		i	0	0	0	1	0	3	0	0	傍	0	0	-1	0	0	-1	0	0
+c	i	I	ii
+>key	v
+=		iv	0	0	0	1	0	3	0	0	傍	0	0	-1	0	0	-1	0	0
+c	iv	IV	iviv
+>key	s
+=		ivs	0	0	0	1	0	3	0	0	傍	0	0	-1	0	0	-1	0	0
+c	ivs	IVS	ivsivs
+>key	h
+=		ivsh	0	0	0	1	0	3	0	0	傍	0	0	-1	0	0	-1	0	0
+c	ivsh	IVSH	ivshivsh
+?reads	'
+Q	0
+>bs
+=		ivs	0	0	0	1	0	3	0	0	傍	0	0	-1	0	0	-1	0	0
+c	ivs	IVS	ivsivs
+>prev
+=		ivs	0	0	0	1	0	3	0	0	傍	0	0	-1	0	0	-1	0	0
+c	ivs	IVS	ivsivs
+>key	a
+=		ivsa	0	0	0	1	0	3	0	0	傍	0	0	-1	0	0	-1	0	0
+c	ivsa	IVSA	ivsaivsa
+?handback
+Q		ivsa	-
+>context	婦	-
+=			0	0	0	1	0	0	0	0	婦	0	0	-1	0	0	-1	0	0
+>key	v
+=		v	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	h
+=		v一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嗢	奆	岽	哸	儕	価
+h	wo	hao	wo	ni	de	a
+?habit	h	哸
+Q	0	-	0	0
+?lookedup	6
+Q	
+?scope	6
+Q	UNDER_CODE
+>key	;
+=	嗢		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	n
+=		n	0	0	0	1	0	3	0	0	婦	0	0	-1	0	0	-1	0	0
+c	n	N	nn
+>key	v
+=		nv	0	0	0	1	0	3	0	0	婦	0	0	-1	0	0	-1	0	0
+c	nv	NV	nvnv
+>key	h
+=		nvh	0	0	0	1	0	3	0	0	婦	0	0	-1	0	0	-1	0	0
+c	nvh	NVH	nvhnvh
+>key	n
+=		nvhn	0	0	0	1	0	3	0	0	婦	0	0	-1	0	0	-1	0	0
+c	nvhn	NVHN	nvhnnvhn
+>key	s
+=		nvhns	0	0	0	1	0	3	0	0	婦	0	0	-1	0	0	-1	0	0
+c	nvhns	NVHNS	nvhnsnvhns
+>key	h
+=		nvhnsh	0	0	0	1	0	3	0	0	婦	0	0	-1	0	0	-1	0	0
+c	nvhnsh	NVHNSH	nvhnshnvhnsh
+>pick	2
+=	nvhnshnvhnsh		0	0	0	1	0	0	0	0	婦	0	0	-1	0	0	-1	0	0
+>context	媍	-
+=			0	0	0	1	0	0	0	0	媍	0	0	-1	0	0	-1	0	0
+>key	v
+=		v	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	h
+=		v一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嗢	奆	岽	哸	儕	価
+h	wo	hao	wo	ni	de	a
+>key	s
+=		v一丨	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	価	冃	唒	噒	岶	妾
+h	a	wo	de	ba	ba	ba
+?unblock	hs	価
+>block	5
+=		v一丨	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	価	冃	唒	噒	岶	妾
+h	a	wo	de	ba	ba	ba
+?unblock	hs	価
+>key	 
+=	価		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>context	娜	-
+=			0	0	0	1	0	0	0	0	娜	0	0	-1	0	0	-1	0	0
+>key	a
+=		a	0	0	0	1	0	3	0	0	娜	0	0	-1	0	0	-1	0	0
+c	a	A	aa
+>key	v
+=		av	0	0	0	1	0	3	0	0	娜	0	0	-1	0	0	-1	0	0
+c	av	AV	avav
+>key	h
+=		avh	0	0	0	1	0	3	0	0	娜	0	0	-1	0	0	-1	0	0
+c	avh	AVH	avhavh
+>select	4
+=		avh	0	0	0	1	0	3	0	0	娜	0	0	-1	0	0	-1	0	0
+c	avh	AVH	avhavh
+>context	尗	-
+=			0	0	0	1	0	0	0	0	尗	0	0	-1	0	0	-1	0	0
+>key	v
+=		v	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	h
+=		v一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嗢	奆	岽	哸	儕	価
+h	wo	hao	wo	ni	de	a
+>key	s
+=		v一丨	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	価	冃	唒	噒	岶	妾
+h	a	wo	de	ba	ba	ba
+>block	6
+=		v一丨	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	価	冃	唒	噒	岶	妾
+h	a	wo	de	ba	ba	ba
+>pick	6
+=	巼		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	v
+=		v	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	h
+=		v一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嗢	奆	岽	哸	儕	価
+h	wo	hao	wo	ni	de	a
+>key	h
+=		v一一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	削	噒	峢	嘦	以	儹
+h	a	ba	ba	zhong	shi	wo
+>key	n
+=		v一一丶	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	咧	嵗	偮	崍	國	嬉
+h	hao	hao	de	hao	zhong	ba
+>key	p
+=		v一一丶丿	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	國	幙	囆	奒	嫕	噶
+h	zhong	zhong	wo	hao	ba	hao
+>cursor	1
+=		v一一丶丿	0	0	1	1	0	-1	0	1		0	0	1	0	0	-1	0	0
+c	國	幙	囆	奒	嫕	噶
+h	zhong	zhong	wo	hao	ba	hao
+>next
+=		v一一丶丿	1	1	1	1	0	-1	6	1		0	0	1	0	0	-1	0	0
+c	叺	帝	媜	俛	俖	媋
+h	de	de	shi	ni	wo	wo
+>pick	6
+=	叺		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	v
+=		v	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	h
+=		v一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嗢	奆	岽	哸	儕	価
+h	wo	hao	wo	ni	de	a
+>key	p
+=		v一丿	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	儕	哸	巬	妴	厉	儩
+h	de	ni	wo	wo	zhong	hao
+>next
+=		v一丿	1	1	1	1	0	-1	6	1		0	0	-1	0	0	-1	0	0
+c	嬹	呋	倸	娧	哌	哩
+h	ba	ni	ba	a	hao	zhong
+>key	 
+=	儕		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	v
+=		v	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	h
+=		v一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嗢	奆	岽	哸	儕	価
+h	wo	hao	wo	ni	de	a
+>key	h
+=		v一一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	削	噒	峢	嘦	以	儹
+h	a	ba	ba	zhong	shi	wo
+>key	;
+=	削		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+?handback
+Q			-
+>key	v
+=		v	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	z
+=		v乛	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嘿	厉	壩	咗	喰	司
+h	de	zhong	a	ba	zhong	ni
+>key	z
+=		v乛乛	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	壩	圔	僑	坆	唞	嚬
+h	a	shi	de	hao	ni	shi
+>block	1
+=		v乛乛	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	壩	圔	僑	坆	唞	嚬
+h	a	shi	de	hao	ni	shi
+>select	1
+=	圔		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	v
+=		v	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	h
+=		v一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嗢	奆	岽	哸	儕	価
+h	wo	hao	wo	ni	de	a
+>block	1
+=		v一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嗢	奆	岽	哸	儕	価
+h	wo	hao	wo	ni	de	a
+?habit	h	奆
+Q	0	-	0	0
+>key	b
+=		vhb	0	0	0	1	0	3	0	0	圔	0	0	-1	0	0	-1	0	0
+c	vhb	VHB	vhbvhb
+>key	v
+=		vhbv	0	0	0	1	0	3	0	0	圔	0	0	-1	0	0	-1	0	0
+c	vhbv	VHBV	vhbvvhbv
+>key	h
+=		vhbvh	0	0	0	1	0	3	0	0	圔	0	0	-1	0	0	-1	0	0
+c	vhbvh	VHBVH	vhbvhvhbvh
+>bs
+=		vhbv	0	0	0	1	0	3	0	0	圔	0	0	-1	0	0	-1	0	0
+c	vhbv	VHBV	vhbvvhbv
+?reads	a
+Q	1
+?last
+Q	-
+>reset
+=			0	0	0	1	0	0	0	0	圔	0	0	-1	0	0	-1	0	0
+?handback
+Q			-
+>context	啫	-
+=			0	0	0	1	0	0	0	0	啫	0	0	-1	0	0	-1	0	0
+>key	o
+=		o	0	0	0	1	0	3	0	0	啫	0	0	-1	0	0	-1	0	0
+c	o	O	oo
+>key	a
+=		oa	0	0	0	1	0	3	0	0	啫	0	0	-1	0	0	-1	0	0
+c	oa	OA	oaoa
+>key	v
+=		oav	0	0	0	1	0	3	0	0	啫	0	0	-1	0	0	-1	0	0
+c	oav	OAV	oavoav
+>key	z
+=		oavz	0	0	0	1	0	3	0	0	啫	0	0	-1	0	0	-1	0	0
+c	oavz	OAVZ	oavzoavz
+>key	z
+=		oavzz	0	0	0	1	0	3	0	0	啫	0	0	-1	0	0	-1	0	0
+c	oavzz	OAVZZ	oavzzoavzz
+?offers	0
+Q	FORGET
+>raw
+=	oavzz		0	0	0	1	0	0	0	0	啫	0	0	-1	0	0	-1	0	0
+>key	v
+=		v	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	h
+=		v一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嗢	奆	岽	哸	儕	価
+h	wo	hao	wo	ni	de	a
+>key	z
+=		v一乛	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	巸	咻	嬃	巠	剺	剛
+h	ni	de	zhong	zhong	wo	a
+?unblock	hz	巸
+?lookedup	4
+Q	
+>select	0
+=	巸		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+?handback
+Q			-
+>key	v
+=		v	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	h
+=		v一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嗢	奆	岽	哸	儕	価
+h	wo	hao	wo	ni	de	a
+>key	s
+=		v一丨	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	価	冃	唒	噒	岶	妾
+h	a	wo	de	ba	ba	ba
+?why	5
+Q	-
+>select	4
+=	岶		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>context	坯	-
+=			0	0	0	1	0	0	0	0	坯	0	0	-1	0	0	-1	0	0
+>key	v
+=		v	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	h
+=		v一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嗢	奆	岽	哸	儕	価
+h	wo	hao	wo	ni	de	a
+>key	p
+=		v一丿	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	儕	哸	巬	妴	厉	儩
+h	de	ni	wo	wo	zhong	hao
+>key	z
+=		v一丿乛	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	哌	哩	峖	嬀	嫭	媻
+h	hao	zhong	ba	ni	ni	shi
+?cand	0	12
+Q	哌	hao	
+Q	哩	zhong	
+Q	峖	ba	
+Q	嬀	ni	
+Q	嫭	ni	
+Q	媻	shi	
+Q	堭	shi	
+Q	倷	ni	
+Q	囓	ba	
+Q	希	wo	
+Q	刍	ba	
+Q	坳	de	
+?offers	3
+Q	
+>reset
+=			0	0	0	1	0	0	0	0	坯	0	0	-1	0	0	-1	0	0
+>key	v
+=		v	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	h
+=		v一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嗢	奆	岽	哸	儕	価
+h	wo	hao	wo	ni	de	a
+>key	a
+=		vha	0	0	0	1	0	3	0	0	坯	0	0	-1	0	0	-1	0	0
+c	vha	VHA	vhavha
+>key	v
+=		vhav	0	0	0	1	0	3	0	0	坯	0	0	-1	0	0	-1	0	0
+c	vhav	VHAV	vhavvhav
+>key	h
+=		vhavh	0	0	0	1	0	3	0	0	坯	0	0	-1	0	0	-1	0	0
+c	vhavh	VHAVH	vhavhvhavh
+>prev
+=		vhavh	0	0	0	1	0	3	0	0	坯	0	0	-1	0	0	-1	0	0
+c	vhavh	VHAVH	vhavhvhavh
+>step	-1
+=		vhavh	0	0	0	1	0	3	0	0	坯	0	0	4	0	0	-1	0	0
+c	vhavh	VHAVH	vhavhvhavh
+>prev
+=		vhavh	0	0	0	1	0	3	0	0	坯	0	0	4	0	0	-1	0	0
+c	vhavh	VHAVH	vhavhvhavh
+>key	 
+=	vhavh		0	0	0	0	0	0	0	0	坯	0	0	-1	0	0	-1	0	0
+?handback
+Q			-
+>key	n
+=		n	0	0	0	1	0	3	0	0	坯	0	0	-1	0	0	-1	0	0
+c	n	N	nn
+>key	o
+=		no	0	0	0	1	0	3	0	0	坯	0	0	-1	0	0	-1	0	0
+c	no	NO	nono
+>key	h
+=		noh	0	0	0	1	0	3	0	0	坯	0	0	-1	0	0	-1	0	0
+c	noh	NOH	nohnoh
+>key	v
+=		nohv	0	0	0	1	0	3	0	0	坯	0	0	-1	0	0	-1	0	0
+c	nohv	NOHV	nohvnohv
+>key	h
+=		nohvh	0	0	0	1	0	3	0	0	坯	0	0	-1	0	0	-1	0	0
+c	nohvh	NOHVH	nohvhnohvh
+>key	n
+=		nohvhn	0	0	0	1	0	3	0	0	坯	0	0	-1	0	0	-1	0	0
+c	nohvhn	NOHVHN	nohvhnnohvhn
+>key	n
+=		nohvhnn	0	0	0	1	0	3	0	0	坯	0	0	-1	0	0	-1	0	0
+c	nohvhnn	NOHVHNN	nohvhnnnohvhnn
+>select	3
+=		nohvhnn	0	0	0	1	0	3	0	0	坯	0	0	-1	0	0	-1	0	0
+c	nohvhnn	NOHVHNN	nohvhnnnohvhnn
+?handback
+Q		nohvhnn	-
+>key	i
+=		i	0	0	0	1	0	3	0	0	坯	0	0	-1	0	0	-1	0	0
+c	i	I	ii
+>key	v
+=		iv	0	0	0	1	0	3	0	0	坯	0	0	-1	0	0	-1	0	0
+c	iv	IV	iviv
+>key	h
+=		ivh	0	0	0	1	0	3	0	0	坯	0	0	-1	0	0	-1	0	0
+c	ivh	IVH	ivhivh
+>key	p
+=		ivhp	0	0	0	1	0	3	0	0	坯	0	0	-1	0	0	-1	0	0
+c	ivhp	IVHP	ivhpivhp
+>key	n
+=		ivhpn	0	0	0	1	0	3	0	0	坯	0	0	-1	0	0	-1	0	0
+c	ivhpn	IVHPN	ivhpnivhpn
+>select	2
+=	ivhpnivhpn		0	0	0	1	0	0	0	0	坯	0	0	-1	0	0	-1	0	0
+>key	v
+=		v	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	h
+=		v一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嗢	奆	岽	哸	儕	価
+h	wo	hao	wo	ni	de	a
+>key	p
+=		v一丿	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	儕	哸	巬	妴	厉	儩
+h	de	ni	wo	wo	zhong	hao
+>key	s
+=		v一丿丨	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	儩	呋	婾	埚	嗂	奙
+h	hao	ni	wo	zhong	shi	shi
+>key	h
+=		v一丿丨一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	婾	嗂	尚	址	傆	坻
+h	wo	shi	a	shi	de	zhong
+>key	p
+=		v一丿丨一丿	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	嗂	尚	偎	倗	壑	丗
+h	shi	a	ba	shi	ba	zhong
+>next
+=		v一丿丨一丿	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	嗂	尚	偎	倗	壑	丗
+h	shi	a	ba	shi	ba	zhong
+?unblock	hpshp	嗂
+>block	1
+=		v一丿丨一丿	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	嗂	尚	偎	倗	壑	丗
+h	shi	a	ba	shi	ba	zhong
+>select	2
+=	偎		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+?handback
+Q			-
+>key	v
+=		v	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	h
+=		v一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嗢	奆	岽	哸	儕	価
+h	wo	hao	wo	ni	de	a
+>key	 
+=	嗢		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	v
+=		v	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	s
+=		v丨	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	夃	崵	婤	垵	处	圙
+h	ba	ba	ba	ni	a	shi
+?unblock	s	夃
+>next
+=		v丨	1	1	1	1	0	-1	6	1		0	0	-1	0	0	-1	0	0
+c	勶	嶝	哤	卤	呐	奀
+h	a	zhong	hao	wo	wo	ni
+>next
+=		v丨	2	1	1	1	0	-1	12	1		0	0	-1	0	0	-1	0	0
+c	帐	岵	唔	妳	屽	侚
+h	hao	ni	shi	zhong	zhong	shi
+>raw
+=	vs		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+?handback
+Q			-
+>key	n
+=		n	0	0	0	1	0	3	0	0	偎	0	0	-1	0	0	-1	0	0
+c	n	N	nn
+>key	a
+=		na	0	0	0	1	0	3	0	0	偎	0	0	-1	0	0	-1	0	0
+c	na	NA	nana
+>key	n
+=		nan	0	0	0	1	0	3	0	0	偎	0	0	-1	0	0	-1	0	0
+c	nan	NAN	nannan
+>key	v
+=		nanv	0	0	0	1	0	3	0	0	偎	0	0	-1	0	0	-1	0	0
+c	nanv	NANV	nanvnanv
+>key	h
+=		nanvh	0	0	0	1	0	3	0	0	偎	0	0	-1	0	0	-1	0	0
+c	nanvh	NANVH	nanvhnanvh
+>block	3
+=		nanvh	0	0	0	1	0	3	0	0	偎	0	0	-1	0	0	-1	0	0
+c	nanvh	NANVH	nanvhnanvh
+?scope	1
+Q	EVERYWHERE
+>step	-1
+=		nanvh	0	0	0	1	0	3	0	0	偎	0	0	4	0	0	-1	0	0
+c	nanvh	NANVH	nanvhnanvh
+>key	b
+=		nanvhb	0	0	0	1	0	3	0	0	偎	0	0	-1	0	0	-1	0	0
+c	nanvhb	NANVHB	nanvhbnanvhb
+>context	崐	-
+=			0	0	0	1	0	0	0	0	崐	0	0	-1	0	0	-1	0	0
+>key	o
+=		o	0	0	0	1	0	3	0	0	崐	0	0	-1	0	0	-1	0	0
+c	o	O	oo
+>key	a
+=		oa	0	0	0	1	0	3	0	0	崐	0	0	-1	0	0	-1	0	0
+c	oa	OA	oaoa
+>key	v
+=		oav	0	0	0	1	0	3	0	0	崐	0	0	-1	0	0	-1	0	0
+c	oav	OAV	oavoav
+>key	h
+=		oavh	0	0	0	1	0	3	0	0	崐	0	0	-1	0	0	-1	0	0
+c	oavh	OAVH	oavhoavh
+>key	p
+=		oavhp	0	0	0	1	0	3	0	0	崐	0	0	-1	0	0	-1	0	0
+c	oavhp	OAVHP	oavhpoavhp
+>key	s
+=		oavhps	0	0	0	1	0	3	0	0	崐	0	0	-1	0	0	-1	0	0
+c	oavhps	OAVHPS	oavhpsoavhps
+>key	n
+=		oavhpsn	0	0	0	1	0	3	0	0	崐	0	0	-1	0	0	-1	0	0
+c	oavhpsn	OAVHPSN	oavhpsnoavhpsn
+>key	p
+=		oavhpsnp	0	0	0	1	0	3	0	0	崐	0	0	-1	0	0	-1	0	0
+c	oavhpsnp	OAVHPSNP	oavhpsnpoavhpsnp
+>key	 
+=	oavhpsnp		0	0	0	0	0	0	0	0	崐	0	0	-1	0	0	-1	0	0
+>key	v
+=		v	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	z
+=		v乛	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嘿	厉	壩	咗	喰	司
+h	de	zhong	a	ba	zhong	ni
+>reset
+=			0	0	0	1	0	0	0	0	崐	0	0	-1	0	0	-1	0	0
+>key	h
+=		h	0	0	0	1	0	3	0	0	崐	0	0	-1	0	0	-1	0	0
+c	h	H	hh
+>key	a
+=		ha	0	0	0	1	0	3	0	0	崐	0	0	-1	0	0	-1	0	0
+c	ha	HA	haha
+>key	v
+=		hav	0	0	0	1	0	3	0	0	崐	0	0	-1	0	0	-1	0	0
+c	hav	HAV	havhav
+>key	h
+=		havh	0	0	0	1	0	3	0	0	崐	0	0	-1	0	0	-1	0	0
+c	havh	HAVH	havhhavh
+>key	h
+=		havhh	0	0	0	1	0	3	0	0	崐	0	0	-1	0	0	-1	0	0
+c	havhh	HAVHH	havhhhavhh
+>key	s
+=		havhhs	0	0	0	1	0	3	0	0	崐	0	0	-1	0	0	-1	0	0
+c	havhhs	HAVHHS	havhhshavhhs
+>key	 
+=	havhhs		0	0	0	0	0	0	0	0	崐	0	0	-1	0	0	-1	0	0
+>key	v
+=		v	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	z
+=		v乛	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嘿	厉	壩	咗	喰	司
+h	de	zhong	a	ba	zhong	ni
+>key	 
+=	嘿		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+?handback
+Q			-
+>key	a
+=		a	0	0	0	1	0	3	0	0	崐	0	0	-1	0	0	-1	0	0
+c	a	A	aa
+>key	a
+=		aa	0	0	0	1	0	3	0	0	崐	0	0	-1	0	0	-1	0	0
+c	aa	AA	aaaa
+>key	o
+=		aao	0	0	0	1	0	3	0	0	崐	0	0	-1	0	0	-1	0	0
+c	aao	AAO	aaoaao
+>key	v
+=		aaov	0	0	0	1	0	3	0	0	崐	0	0	-1	0	0	-1	0	0
+c	aaov	AAOV	aaovaaov
+>key	h
+=		aaovh	0	0	0	1	0	3	0	0	崐	0	0	-1	0	0	-1	0	0
+c	aaovh	AAOVH	aaovhaaovh
+>key	s
+=		aaovhs	0	0	0	1	0	3	0	0	崐	0	0	-1	0	0	-1	0	0
+c	aaovhs	AAOVHS	aaovhsaaovhs
+>key	s
+=		aaovhss	0	0	0	1	0	3	0	0	崐	0	0	-1	0	0	-1	0	0
+c	aaovhss	AAOVHSS	aaovhssaaovhss
+>block	1
+=		aaovhss	0	0	0	1	0	3	0	0	崐	0	0	-1	0	0	-1	0	0
+c	aaovhss	AAOVHSS	aaovhssaaovhss
+>key	;
+=		aaovhss;	0	0	0	1	0	3	0	0	崐	0	0	-1	0	0	-1	0	0
+c	aaovhss;	AAOVHSS;	aaovhss;aaovhss;
+>key	v
+=		aaovhss;v	0	0	0	1	0	3	0	0	崐	0	0	-1	0	0	-1	0	0
+c	aaovhss;v	AAOVHSS;V	aaovhss;vaaovhss;v
+>key	h
+=		aaovhss;vh	0	0	0	1	0	3	0	0	崐	0	0	-1	0	0	-1	0	0
+c	aaovhss;vh	AAOVHSS;VH	aaovhss;vhaaovhss;vh
+>key	h
+=		aaovhss;vhh	0	0	0	1	0	3	0	0	崐	0	0	-1	0	0	-1	0	0
+c	aaovhss;vhh	AAOVHSS;VHH	aaovhss;vhhaaovhss;vhh
+>key	s
+=		aaovhss;vhhs	0	0	0	1	0	3	0	0	崐	0	0	-1	0	0	-1	0	0
+c	aaovhss;vhhs	AAOVHSS;VHHS	aaovhss;vhhsaaovhss;vhhs
+>key	p
+=		aaovhss;vhhsp	0	0	0	1	0	3	0	0	崐	0	0	-1	0	0	-1	0	0
+c	aaovhss;vhhsp	AAOVHSS;VHHSP	aaovhss;vhhspaaovhss;vhhsp
+>reset
+=			0	0	0	1	0	0	0	0	崐	0	0	-1	0	0	-1	0	0
+>key	v
+=		v	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	h
+=		v一	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	嗢	奆	岽	哸	儕	価
+h	wo	hao	wo	ni	de	a
+>key	p
+=		v一丿	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	儕	哸	巬	妴	厉	儩
+h	de	ni	wo	wo	zhong	hao
+>key	p
+=		v一丿丿	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	厉	孡	仦	丑	嗂	他
+h	zhong	de	a	shi	shi	hao
+>key	p
+=		v一丿丿丿	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
+c	埼	儼	奖	囻	嬒	册
+h	a	a	zhong	de	de	a
+>key	p
+=		v一丿丿丿丿	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	埼	儼	册	婁	嗤	媨
+h	a	a	a	shi	wo	de
+>cursor	0
+=		v一丿丿丿丿	0	0	0	1	0	6	0	1		0	0	1	0	0	-1	0	0
+c	埼	儼	册	婁	嗤	媨
+h	a	a	a	shi	wo	de
+>cursor	0
+=		v一丿丿丿丿	0	0	0	1	0	6	0	1		0	0	1	0	0	-1	0	0
+c	埼	儼	册	婁	嗤	媨
+h	a	a	a	shi	wo	de
+>key	c
+=		vchpppp	0	0	0	1	0	3	0	0	崐	0	0	2	0	0	-1	0	0
+c	vchpppp	VCHPPPP	vchppppvchpppp
+@wrap	lookup
+@key	u
+@lookupblock	on
+@strokes	off
+@page	7
+@new
+>context	壦	-
+=			0	0	0	1	0	0	0	0	壦	0	0	-1	0	0	-1	0	0
+>key	u
+=		u	0	0	0	1	0	3	0	0	壦	0	0	-1	0	0	-1	0	0
+c	u	U	uu
+>key	z
+=		uz	0	0	0	1	0	3	0	0	壦	0	0	-1	0	0	-1	0	0
+c	uz	UZ	uzuz
+>reset
+=			0	0	0	1	0	0	0	0	壦	0	0	-1	0	0	-1	0	0
+?handback
+Q			-
+>key	a
+=		a	0	0	0	1	0	3	0	0	壦	0	0	-1	0	0	-1	0	0
+c	a	A	aa
+>key	o
+=		ao	0	0	0	1	0	3	0	0	壦	0	0	-1	0	0	-1	0	0
+c	ao	AO	aoao
+>key	u
+=		aou	0	0	0	1	0	3	0	0	壦	0	0	-1	0	0	-1	0	0
+c	aou	AOU	aouaou
+>key	h
+=		aouh	0	0	0	1	0	3	0	0	壦	0	0	-1	0	0	-1	0	0
+c	aouh	AOUH	aouhaouh
+?props
+Q	0	0	0	1
+>select	3
+=		aouh	0	0	0	1	0	3	0	0	壦	0	0	-1	0	0	-1	0	0
+c	aouh	AOUH	aouhaouh
+>key	a
+=		aouha	0	0	0	1	0	3	0	0	壦	0	0	-1	0	0	-1	0	0
+c	aouha	AOUHA	aouhaaouha
+>key	i
+=		aouhai	0	0	0	1	0	3	0	0	壦	0	0	-1	0	0	-1	0	0
+c	aouhai	AOUHAI	aouhaiaouhai
+>key	u
+=		aouhaiu	0	0	0	1	0	3	0	0	壦	0	0	-1	0	0	-1	0	0
+c	aouhaiu	AOUHAIU	aouhaiuaouhaiu
+>key	h
+=		aouhaiuh	0	0	0	1	0	3	0	0	壦	0	0	-1	0	0	-1	0	0
+c	aouhaiuh	AOUHAIUH	aouhaiuhaouhaiuh
+>key	n
+=		aouhaiuhn	0	0	0	1	0	3	0	0	壦	0	0	-1	0	0	-1	0	0
+c	aouhaiuhn	AOUHAIUHN	aouhaiuhnaouhaiuhn
+>key	s
+=		aouhaiuhns	0	0	0	1	0	3	0	0	壦	0	0	-1	0	0	-1	0	0
+c	aouhaiuhns	AOUHAIUHNS	aouhaiuhnsaouhaiuhns
+>key	z
+=		aouhaiuhnsz	0	0	0	1	0	3	0	0	壦	0	0	-1	0	0	-1	0	0
+c	aouhaiuhnsz	AOUHAIUHNSZ	aouhaiuhnszaouhaiuhnsz
+>raw
+=	aouhaiuhnsz		0	0	0	1	0	0	0	0	壦	0	0	-1	0	0	-1	0	0
+?handback
+Q			-
+>key	o
+=		o	0	0	0	1	0	3	0	0	壦	0	0	-1	0	0	-1	0	0
+c	o	O	oo
+>key	h
+=		oh	0	0	0	1	0	3	0	0	壦	0	0	-1	0	0	-1	0	0
+c	oh	OH	ohoh
+>key	o
+=		oho	0	0	0	1	0	3	0	0	壦	0	0	-1	0	0	-1	0	0
+c	oho	OHO	ohooho
+>key	u
+=		ohou	0	0	0	1	0	3	0	0	壦	0	0	-1	0	0	-1	0	0
+c	ohou	OHOU	ohouohou
+>key	h
+=		ohouh	0	0	0	1	0	3	0	0	壦	0	0	-1	0	0	-1	0	0
+c	ohouh	OHOUH	ohouhohouh
+>key	 
+=	ohouh		0	0	0	0	0	0	0	0	壦	0	0	-1	0	0	-1	0	0
+>key	o
+=		o	0	0	0	1	0	3	0	0	壦	0	0	-1	0	0	-1	0	0
+c	o	O	oo
+>key	n
+=		on	0	0	0	1	0	3	0	0	壦	0	0	-1	0	0	-1	0	0
+c	on	ON	onon
+>key	o
+=		ono	0	0	0	1	0	3	0	0	壦	0	0	-1	0	0	-1	0	0
+c	ono	ONO	onoono
+>key	u
+=		onou	0	0	0	1	0	3	0	0	壦	0	0	-1	0	0	-1	0	0
+c	onou	ONOU	onouonou
+>key	h
+=		onouh	0	0	0	1	0	3	0	0	壦	0	0	-1	0	0	-1	0	0
+c	onouh	ONOUH	onouhonouh
+>bs
+=		onou	0	0	0	1	0	3	0	0	壦	0	0	-1	0	0	-1	0	0
+c	onou	ONOU	onouonou
+?lookedup	1
+Q	-
+>prev
+=		onou	0	0	0	1	0	3	0	0	壦	0	0	-1	0	0	-1	0	0
+c	onou	ONOU	onouonou
+>select	3
+=		onou	0	0	0	1	0	3	0	0	壦	0	0	-1	0	0	-1	0	0
+c	onou	ONOU	onouonou
+>key	u
+=		onouu	0	0	0	1	0	3	0	0	壦	0	0	-1	0	0	-1	0	0
+c	onouu	ONOUU	onouuonouu
+>key	h
+=		onouuh	0	0	0	1	0	3	0	0	壦	0	0	-1	0	0	-1	0	0
+c	onouuh	ONOUUH	onouuhonouuh
+>reset
+=			0	0	0	1	0	0	0	0	壦	0	0	-1	0	0	-1	0	0
+>key	u
+=		u	0	0	0	1	0	3	0	0	壦	0	0	-1	0	0	-1	0	0
+c	u	U	uu
+>key	z
+=		uz	0	0	0	1	0	3	0	0	壦	0	0	-1	0	0	-1	0	0
+c	uz	UZ	uzuz
+>key	p
+=		uzp	0	0	0	1	0	3	0	0	壦	0	0	-1	0	0	-1	0	0
+c	uzp	UZP	uzpuzp
+>key	p
+=		uzpp	0	0	0	1	0	3	0	0	壦	0	0	-1	0	0	-1	0	0
+c	uzpp	UZPP	uzppuzpp
+>next
+=		uzpp	0	0	0	1	0	3	0	0	壦	0	0	-1	0	0	-1	0	0
+c	uzpp	UZPP	uzppuzpp
+>step	-1
+=		uzpp	0	0	0	1	0	3	0	0	壦	0	0	3	0	0	-1	0	0
+c	uzpp	UZPP	uzppuzpp
+>bs
+=		uzp	0	0	0	1	0	3	0	0	壦	0	0	-1	0	0	-1	0	0
+c	uzp	UZP	uzpuzp
+>key	;
+=		uzp;	0	0	0	1	0	3	0	0	壦	0	0	-1	0	0	-1	0	0
+c	uzp;	UZP;	uzp;uzp;
+>context	喈	-
+=			0	0	0	1	0	0	0	0	喈	0	0	-1	0	0	-1	0	0
+>key	u
+=		u	0	0	0	1	0	3	0	0	喈	0	0	-1	0	0	-1	0	0
+c	u	U	uu
+>key	h
+=		uh	0	0	0	1	0	3	0	0	喈	0	0	-1	0	0	-1	0	0
+c	uh	UH	uhuh
+>key	h
+=		uhh	0	0	0	1	0	3	0	0	喈	0	0	-1	0	0	-1	0	0
+c	uhh	UHH	uhhuhh
+>key	;
+=		uhh;	0	0	0	1	0	3	0	0	喈	0	0	-1	0	0	-1	0	0
+c	uhh;	UHH;	uhh;uhh;
+>key	u
+=		uhh;u	0	0	0	1	0	3	0	0	喈	0	0	-1	0	0	-1	0	0
+c	uhh;u	UHH;U	uhh;uuhh;u
+>key	h
+=		uhh;uh	0	0	0	1	0	3	0	0	喈	0	0	-1	0	0	-1	0	0
+c	uhh;uh	UHH;UH	uhh;uhuhh;uh
+>key	s
+=		uhh;uhs	0	0	0	1	0	3	0	0	喈	0	0	-1	0	0	-1	0	0
+c	uhh;uhs	UHH;UHS	uhh;uhsuhh;uhs
+>key	;
+=		uhh;uhs;	0	0	0	1	0	3	0	0	喈	0	0	-1	0	0	-1	0	0
+c	uhh;uhs;	UHH;UHS;	uhh;uhs;uhh;uhs;
+>key	u
+=		uhh;uhs;u	0	0	0	1	0	3	0	0	喈	0	0	-1	0	0	-1	0	0
+c	uhh;uhs;u	UHH;UHS;U	uhh;uhs;uuhh;uhs;u
+>key	p
+=		uhh;uhs;up	0	0	0	1	0	3	0	0	喈	0	0	-1	0	0	-1	0	0
+c	uhh;uhs;up	UHH;UHS;UP	uhh;uhs;upuhh;uhs;up
+>key	z
+=		uhh;uhs;upz	0	0	0	1	0	3	0	0	喈	0	0	-1	0	0	-1	0	0
+c	uhh;uhs;upz	UHH;UHS;UPZ	uhh;uhs;upzuhh;uhs;upz
+>key	h
+=		uhh;uhs;upzh	0	0	0	1	0	3	0	0	喈	0	0	-1	0	0	-1	0	0
+c	uhh;uhs;upzh	UHH;UHS;UPZH	uhh;uhs;upzhuhh;uhs;upzh
+>bs
+=		uhh;uhs;upz	0	0	0	1	0	3	0	0	喈	0	0	-1	0	0	-1	0	0
+c	uhh;uhs;upz	UHH;UHS;UPZ	uhh;uhs;upzuhh;uhs;upz
+>select	1
+=	UHH;UHS;UPZ		0	0	0	1	0	0	0	0	喈	0	0	-1	0	0	-1	0	0
+>context	勸	-
+=			0	0	0	1	0	0	0	0	勸	0	0	-1	0	0	-1	0	0
+>key	a
+=		a	0	0	0	1	0	3	0	0	勸	0	0	-1	0	0	-1	0	0
+c	a	A	aa
+>key	u
+=		au	0	0	0	1	0	3	0	0	勸	0	0	-1	0	0	-1	0	0
+c	au	AU	auau
+>key	h
+=		auh	0	0	0	1	0	3	0	0	勸	0	0	-1	0	0	-1	0	0
+c	auh	AUH	auhauh
+>key	n
+=		auhn	0	0	0	1	0	3	0	0	勸	0	0	-1	0	0	-1	0	0
+c	auhn	AUHN	auhnauhn
+>key	p
+=		auhnp	0	0	0	1	0	3	0	0	勸	0	0	-1	0	0	-1	0	0
+c	auhnp	AUHNP	auhnpauhnp
+>next
+=		auhnp	0	0	0	1	0	3	0	0	勸	0	0	-1	0	0	-1	0	0
+c	auhnp	AUHNP	auhnpauhnp
+>block	2
+=		auhnp	0	0	0	1	0	3	0	0	勸	0	0	-1	0	0	-1	0	0
+c	auhnp	AUHNP	auhnpauhnp
+>key	a
+=		auhnpa	0	0	0	1	0	3	0	0	勸	0	0	-1	0	0	-1	0	0
+c	auhnpa	AUHNPA	auhnpaauhnpa
+>context	囷	-
+=			0	0	0	1	0	0	0	0	囷	0	0	-1	0	0	-1	0	0
+>key	u
+=		u	0	0	0	1	0	3	0	0	囷	0	0	-1	0	0	-1	0	0
+c	u	U	uu
+>key	h
+=		uh	0	0	0	1	0	3	0	0	囷	0	0	-1	0	0	-1	0	0
+c	uh	UH	uhuh
+?props
+Q	0	0	0	1
+>raw
+=	uh		0	0	0	1	0	0	0	0	囷	0	0	-1	0	0	-1	0	0
+>context	囶	-
+=			0	0	0	1	0	0	0	0	囶	0	0	-1	0	0	-1	0	0
+>key	u
+=		u	0	0	0	1	0	3	0	0	囶	0	0	-1	0	0	-1	0	0
+c	u	U	uu
+>key	p
+=		up	0	0	0	1	0	3	0	0	囶	0	0	-1	0	0	-1	0	0
+c	up	UP	upup
+>key	h
+=		uph	0	0	0	1	0	3	0	0	囶	0	0	-1	0	0	-1	0	0
+c	uph	UPH	uphuph
+?unblock	ph	uph
+>bs
+=		up	0	0	0	1	0	3	0	0	囶	0	0	-1	0	0	-1	0	0
+c	up	UP	upup
+>cursor	1
+=		up	0	0	0	1	0	3	0	0	囶	0	0	-1	0	0	-1	0	0
+c	up	UP	upup
+>pick	0
+=	up		0	0	0	1	0	0	0	0	囶	0	0	-1	0	0	-1	0	0
+>key	u
+=		u	0	0	0	1	0	3	0	0	囶	0	0	-1	0	0	-1	0	0
+c	u	U	uu
+>key	h
+=		uh	0	0	0	1	0	3	0	0	囶	0	0	-1	0	0	-1	0	0
+c	uh	UH	uhuh
+>key	s
+=		uhs	0	0	0	1	0	3	0	0	囶	0	0	-1	0	0	-1	0	0
+c	uhs	UHS	uhsuhs
+>key	p
+=		uhsp	0	0	0	1	0	3	0	0	囶	0	0	-1	0	0	-1	0	0
+c	uhsp	UHSP	uhspuhsp
+>prev
+=		uhsp	0	0	0	1	0	3	0	0	囶	0	0	-1	0	0	-1	0	0
+c	uhsp	UHSP	uhspuhsp
+?habit	hsp	uhsp
+Q	0	-	0	0
+>step	-1
+=		uhsp	0	0	0	1	0	3	0	0	囶	0	0	3	0	0	-1	0	0
+c	uhsp	UHSP	uhspuhsp
+>key	 
+=	uhsp		0	0	0	0	0	0	0	0	囶	0	0	-1	0	0	-1	0	0
+>key	u
+=		u	0	0	0	1	0	3	0	0	囶	0	0	-1	0	0	-1	0	0
+c	u	U	uu
+>key	h
+=		uh	0	0	0	1	0	3	0	0	囶	0	0	-1	0	0	-1	0	0
+c	uh	UH	uhuh
+>key	z
+=		uhz	0	0	0	1	0	3	0	0	囶	0	0	-1	0	0	-1	0	0
+c	uhz	UHZ	uhzuhz
+>prev
+=		uhz	0	0	0	1	0	3	0	0	囶	0	0	-1	0	0	-1	0	0
+c	uhz	UHZ	uhzuhz
+>step	-1
+=		uhz	0	0	0	1	0	3	0	0	囶	0	0	2	0	0	-1	0	0
+c	uhz	UHZ	uhzuhz
+>key	b
+=		uhzb	0	0	0	1	0	3	0	0	囶	0	0	-1	0	0	-1	0	0
+c	uhzb	UHZB	uhzbuhzb

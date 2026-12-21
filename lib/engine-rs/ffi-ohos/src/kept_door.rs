@@ -1,0 +1,389 @@
+//! 快速输入 and the clipboard for ArkTS: `youmo-kept` through N-API. A failure's message is the system's, with nothing of
+//! the user's in it.
+
+use crate::backup::BackupFavorite;
+use crate::ohos::{Engine, KeyReply, failed};
+use napi_derive_ohos::napi;
+use napi_ohos::bindgen_prelude::{AsyncTask, Uint8Array, Utf16String};
+use napi_ohos::{Env, Result, Task};
+use std::io;
+use std::panic::{AssertUnwindSafe, catch_unwind};
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Arc, PoisonError, RwLock};
+use youmo_board::clipboard_pages as pages;
+use youmo_host::quickphrase_book::files;
+use youmo_kept::clips::{self, Clip, ClipCard, ClipUndo, UnfavoredClip};
+use youmo_kept::panel::{self, GivenPhrases, page};
+use youmo_kept::phrases::{self, ImportedPhrases, QuickPhrase, QuickPhraseList, RemovedPhrase};
+
+fn told<T>(done: io::Result<T>) -> Result<T> {
+    done.map_err(|e| failed(e.to_string()))
+}
+
+/// The user's quick phrases under the data group's host directory; in the keyboard one for each engine.
+#[napi]
+pub struct QuickPhrases(pub(crate) GivenPhrases);
+
+#[napi]
+impl QuickPhrases {
+    #[napi(constructor, catch_unwind)]
+    pub fn new(host: String) -> Self {
+        Self(GivenPhrases::new(&host))
+    }
+
+    #[napi(catch_unwind)]
+    pub fn list(&self) -> Result<QuickPhraseList> {
+        told(self.0.files.list())
+    }
+
+    /// Whether 快速输入 last opened with none of the user's, as they did not read.
+    #[napi(catch_unwind)]
+    pub fn unread(&self) -> bool {
+        self.0.unread
+    }
+
+    /// False for one whose key and content are another's.
+    #[napi(catch_unwind)]
+    pub fn put(&self, old: Option<QuickPhrase>, phrase: QuickPhrase, now: i64) -> Result<bool> {
+        told(self.0.files.put(old, phrase, now))
+    }
+
+    #[napi(catch_unwind)]
+    pub fn remove(&self, phrase: QuickPhrase) -> Result<Option<RemovedPhrase>> {
+        told(self.0.files.remove(phrase))
+    }
+
+    #[napi(catch_unwind)]
+    pub fn restore(&self, removed: RemovedPhrase) -> Result<bool> {
+        told(self.0.files.restore(removed))
+    }
+
+    #[napi(catch_unwind)]
+    pub fn add_folder(&self, name: String) -> Result<bool> {
+        told(self.0.files.add_folder(&name))
+    }
+
+    #[napi(catch_unwind)]
+    pub fn rename_folder(&self, old: String, name: String) -> Result<bool> {
+        told(self.0.files.rename_folder(&old, &name))
+    }
+
+    #[napi(catch_unwind)]
+    pub fn delete_folder(&self, name: String) -> Result<bool> {
+        told(self.0.files.delete_folder(&name))
+    }
+
+    #[napi(catch_unwind)]
+    pub fn import_file(&self, bytes: Uint8Array) -> Result<ImportedPhrases> {
+        told(self.0.files.import(&bytes))
+    }
+
+    #[napi(catch_unwind)]
+    pub fn export_file(&self) -> Result<String> {
+        told(self.0.files.export())
+    }
+
+    #[napi(catch_unwind)]
+    pub fn set_built_in(&self, name: String, on: bool) -> Result<()> {
+        told(self.0.files.set_built_in(&name, on))
+    }
+}
+
+/// What of it cannot be saved: `key`, `content` or `note`.
+#[napi(catch_unwind)]
+pub fn wrong_phrase(phrase: QuickPhrase) -> Option<String> {
+    phrases::wrong(&phrase).map(Into::into)
+}
+
+/// A note as the file keeps it: one line, no spaces around it.
+#[napi(catch_unwind)]
+pub fn phrase_note(text: String) -> String {
+    files::note(&text)
+}
+
+/// `reserved` or `invalid` for a name a folder cannot have.
+#[napi(catch_unwind)]
+pub fn wrong_folder(name: String) -> Option<String> {
+    let why = if files::reserved_folder(&name) { "reserved" } else { "invalid" };
+    (!files::valid_folder(&name)).then(|| why.into())
+}
+
+#[napi]
+impl Engine {
+    /// 快速输入 opened with the files as they are now; those it was last given where they do not read.
+    #[napi(catch_unwind)]
+    pub fn quick_phrase(&mut self, phrases: &mut QuickPhrases, learning: bool) -> Result<KeyReply> {
+        phrases.0.open(&mut self.typist, learning).map(Into::into).map_err(failed)
+    }
+
+    /// After a pick in 快速输入 or 简繁: when its phrase was last used, and the settings file the toggle changed, written.
+    #[napi(catch_unwind)]
+    pub fn keep_phrases(&self, phrases: &QuickPhrases) -> Result<()> {
+        told(phrases.0.keep(&self.typist))
+    }
+
+    /// 切词 of a clip: its first `most` units, at the model's words.
+    #[napi(catch_unwind)]
+    pub fn clip_pieces(&self, text: Utf16String, most: u32) -> ClipPieces {
+        ClipPieces(panel::ClipPieces::of(&text, most as usize, Some(&self.typist)))
+    }
+
+    /// The readings a search matches by; none, and Latin letters still match.
+    #[napi(catch_unwind)]
+    pub fn clip_search(&self) -> ClipSearch {
+        ClipSearch::of(panel::ClipSearch::of(Some(&self.typist)))
+    }
+}
+
+/// [Engine::clip_pieces] with no engine: 汉字 one by one.
+#[napi(catch_unwind)]
+pub fn plain_clip_pieces(text: Utf16String, most: u32) -> ClipPieces {
+    ClipPieces(panel::ClipPieces::of(&text, most as usize, None))
+}
+
+/// [Engine::clip_search] with no engine: by letters, no pinyin.
+#[napi(catch_unwind)]
+pub fn plain_clip_search() -> ClipSearch {
+    ClipSearch::of(panel::ClipSearch::of(None))
+}
+
+#[napi]
+pub struct ClipPieces(panel::ClipPieces);
+
+#[napi]
+impl ClipPieces {
+    #[napi(catch_unwind)]
+    pub fn texts(&self) -> Vec<Utf16String> {
+        self.0.texts().map(Into::into).collect()
+    }
+
+    /// Whether the text goes on past the pieces.
+    #[napi(catch_unwind)]
+    pub fn cut(&self) -> bool {
+        self.0.cut
+    }
+
+    /// The pieces picked, in their order, as one text.
+    #[napi(catch_unwind)]
+    pub fn join(&self, picked: Vec<u32>) -> String {
+        self.0.join(&picked)
+    }
+
+    /// The pieces picked once a sweep from [anchor] is at [at], [before] picked already.
+    #[napi(catch_unwind)]
+    pub fn swept(&self, before: Vec<u32>, anchor: u32, at: i32) -> Vec<u32> {
+        self.0.swept(&before, anchor, at)
+    }
+}
+
+/// A finger moved [dx], [dy] from where it went down over the pieces: none under [slop], true sideways (a sweep that
+/// picks), false a scroll.
+#[napi(catch_unwind)]
+pub fn sweep_starts(dx: f64, dy: f64, slop: f64) -> Option<bool> {
+    youmo_board::clipboard_chunks::starts_swipe(dx as f32, dy as f32, slop as f32)
+}
+
+/// `shown`: the text around the match, which is from `start` to `end` of it.
+#[napi(object)]
+pub struct ClipHit {
+    pub id: i64,
+    pub shown: Utf16String,
+    pub start: u32,
+    pub end: u32,
+    pub favorite: bool,
+}
+
+// shared with the searches on libuv's threads: a begin waits for those running to end
+type Shared = Arc<RwLock<panel::ClipSearch>>;
+
+// the last find_later asked: one queued behind it is answered by none, not a scan ArkTS throws away
+#[napi]
+pub struct ClipSearch(Shared, Arc<AtomicU64>);
+
+impl ClipSearch {
+    fn of(search: panel::ClipSearch) -> Self {
+        ClipSearch(Arc::new(RwLock::new(search)), Arc::new(AtomicU64::new(0)))
+    }
+}
+
+fn found(search: &Shared, typed: &str, before: u32, chars: u32) -> Vec<ClipHit> {
+    let hit = |h: panel::Hit| ClipHit {
+        id: h.id,
+        shown: String::from_utf16_lossy(&h.shown).into(),
+        start: h.at.start as u32,
+        end: h.at.end as u32,
+        favorite: h.favorite,
+    };
+    let search = search.read().unwrap_or_else(PoisonError::into_inner);
+    search.find(typed, before as usize, chars as usize).into_iter().map(hit).collect()
+}
+
+#[napi]
+impl ClipSearch {
+    /// The clips as they are now, those of the page it is opened on first; 最近 only while the history is on.
+    #[napi(catch_unwind)]
+    pub fn begin(&mut self, clips: &Clips, favorites: bool, listening: bool) -> Result<()> {
+        told(self.0.write().unwrap_or_else(PoisonError::into_inner).begin(&clips.0, favorites, listening))
+    }
+
+    #[napi(catch_unwind)]
+    pub fn find(&self, typed: String, before: u32, chars: u32) -> Vec<ClipHit> {
+        found(&self.0, &typed, before, chars)
+    }
+
+    /// [find] on libuv's thread: a history with no limit is searched off the UI thread, as Android and iOS do.
+    #[napi(catch_unwind)]
+    pub fn find_later(&self, typed: String, before: u32, chars: u32) -> AsyncTask<ClipFinding> {
+        let (last, n) = (self.1.clone(), self.1.fetch_add(1, Ordering::Relaxed) + 1);
+        AsyncTask::new(ClipFinding { search: self.0.clone(), last, n, typed, before, chars })
+    }
+}
+
+pub struct ClipFinding {
+    search: Shared,
+    last: Arc<AtomicU64>,
+    n: u64,
+    typed: String,
+    before: u32,
+    chars: u32,
+}
+
+impl Task for ClipFinding {
+    type Output = Vec<ClipHit>;
+    type JsValue = Vec<ClipHit>;
+
+    fn compute(&mut self) -> Result<Vec<ClipHit>> {
+        if self.last.load(Ordering::Relaxed) != self.n {
+            return Ok(Vec::new());
+        }
+        // a panic here would end the app: on libuv's thread nothing catches it
+        catch_unwind(AssertUnwindSafe(|| found(&self.search, &self.typed, self.before, self.chars)))
+            .map_err(|_| failed("the clipboard search panicked".into()))
+    }
+
+    fn resolve(&mut self, _env: Env, hits: Vec<ClipHit>) -> Result<Vec<ClipHit>> {
+        Ok(hits)
+    }
+}
+
+/// A clip's long-press menu, Android's names for its lines (`Favorite`, `MoveFirst`, …); none of them sensitive here,
+/// as HarmonyOS marks no copy so.
+#[napi(catch_unwind)]
+pub fn clip_actions(favorites: bool, first: bool) -> Vec<String> {
+    pages::actions(page(favorites), false, false, first).into_iter().map(|a| format!("{a:?}")).collect()
+}
+
+/// What the panel's page shows: `List`, `Empty` or `EnableListening`.
+#[napi(catch_unwind)]
+pub fn clip_page_shows(favorites: bool, listening: bool, empty: bool) -> String {
+    format!("{:?}", pages::shows(page(favorites), listening, empty))
+}
+
+/// Whether the panel's ⏎ shows: a paste stays (`locked`, or `returns` off), in any field.
+#[napi(catch_unwind)]
+pub fn clip_shows_enter(locked: bool, returns: bool) -> bool {
+    pages::shows_enter(locked, returns)
+}
+
+/// Whether 快速输入's list opens: the list chosen, 快速输入 just `entered`, nothing typed.
+#[napi(catch_unwind)]
+pub fn quick_list_opens(list: bool, entered: bool, typed_empty: bool) -> bool {
+    youmo_board::quick_list::opens(list, entered, typed_empty)
+}
+
+/// Whether 快速输入's list gives the keys back: `quick` over, or letters typed.
+#[napi(catch_unwind)]
+pub fn quick_list_closes(quick: bool, typed_empty: bool) -> bool {
+    youmo_board::quick_list::closes(quick, typed_empty)
+}
+
+/// Why there are no favourites: `LongPressARecent`, `TurnOnHistory` or `LimitIsZero`.
+#[napi(catch_unwind)]
+pub fn clip_favorites_empty(listening: bool, limit: i32) -> String {
+    format!("{:?}", pages::favorites_empty(listening, limit))
+}
+
+/// The clipboard's history and favourites in the data group's clipboard directory.
+#[napi]
+pub struct Clips(clips::Clips);
+
+#[napi]
+impl Clips {
+    #[napi(constructor, catch_unwind)]
+    pub fn new(dir: String) -> Self {
+        Self(clips::Clips::new(&dir))
+    }
+
+    /// For a backup: 收藏 alone, nothing of 最近.
+    #[napi(catch_unwind)]
+    pub fn favorites(&self) -> Result<Vec<BackupFavorite>> {
+        let of = |c: Clip| BackupFavorite { text: c.text, time: c.time, sensitive: false };
+        told(self.0.list(true)).map(|all| all.into_iter().map(of).collect())
+    }
+
+    #[napi(catch_unwind)]
+    pub fn list(&self, favorites: bool) -> Result<Vec<ClipCard>> {
+        told(self.0.cards(favorites))
+    }
+
+    #[napi(catch_unwind)]
+    pub fn get(&self, id: i64) -> Result<Option<Clip>> {
+        told(self.0.get(id))
+    }
+
+    /// False for one not kept: blank, too long or no room for any.
+    #[napi(catch_unwind)]
+    pub fn add(&self, text: String, now: i64, limit: i32) -> Result<bool> {
+        told(self.0.add(text, now, limit))
+    }
+
+    #[napi(catch_unwind)]
+    pub fn trim(&self, limit: i32) -> Result<u32> {
+        told(self.0.trim(limit))
+    }
+
+    /// `added`, `already` or `gone`.
+    #[napi(catch_unwind)]
+    pub fn favorite(&self, id: i64, now: i64) -> Result<String> {
+        told(self.0.favorite(id, now)).map(Into::into)
+    }
+
+    /// None where it is no favourite now; `keeps`: 最近 would keep it.
+    #[napi(catch_unwind)]
+    pub fn unfavorite(&self, id: i64, now: i64, keeps: bool) -> Result<Option<UnfavoredClip>> {
+        told(self.0.unfavorite(id, now, keeps))
+    }
+
+    #[napi(catch_unwind)]
+    pub fn move_first(&self, id: i64, now: i64) -> Result<()> {
+        told(self.0.move_first(id, now))
+    }
+
+    #[napi(catch_unwind)]
+    pub fn used(&self, ids: Vec<i64>, now: i64) -> Result<()> {
+        told(self.0.used(&ids, now))
+    }
+
+    /// False where it is gone, or the text cannot be kept.
+    #[napi(catch_unwind)]
+    pub fn set_text(&self, id: i64, text: String) -> Result<bool> {
+        told(self.0.set_text(id, text)).map(|done| matches!(done, "saved" | "trimmed"))
+    }
+
+    /// One of 最近, or with no id all of it.
+    #[napi(catch_unwind)]
+    pub fn delete_recent(&self, id: Option<i64>) -> Result<ClipUndo> {
+        told(self.0.delete(id))
+    }
+
+    #[napi(catch_unwind)]
+    pub fn undo(&self, undo: ClipUndo) -> Result<()> {
+        told(self.0.undo(undo)).map(|_| ())
+    }
+
+    /// The favourites too, and a file that does not read.
+    #[napi(catch_unwind)]
+    pub fn clear(&self, now: i64) -> Result<()> {
+        told(self.0.clear(now))
+    }
+}

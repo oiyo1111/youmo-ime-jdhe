@@ -1,0 +1,90 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2021-2023 Fcitx5 for Android Contributors
+ */
+package org.fcitx.fcitx5.android.input.popup
+
+import android.content.Context
+import android.graphics.Rect
+import android.view.View
+import org.fcitx.fcitx5.android.data.theme.Theme
+import org.fcitx.fcitx5.android.engine.rs.RustPopupMenu
+import org.fcitx.fcitx5.android.input.keyboard.KeyDef
+import org.fcitx.fcitx5.android.input.keyboard.canvas.PopupScenes
+import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneIcons
+import org.fcitx.fcitx5.android.scene.engine.MenuCell
+import org.fcitx.fcitx5.android.scene.engine.Popups
+import org.fcitx.fcitx5.android.input.shortcut.EditMenuLayout
+import splitties.dimensions.dp
+
+class PopupMenuUi(
+    override val ctx: Context,
+    theme: Theme,
+    outerBounds: Rect,
+    triggerBounds: Rect,
+    onDismissSelf: PopupContainerUi.() -> Unit = {},
+    private val items: Array<KeyDef.Popup.Menu.Item>,
+    private val onFocusMoved: (View) -> Unit = {},
+    /** [Fixed.start] over the finger: the edit menu's, 选输入法's. */
+    private val fixed: Fixed? = null,
+    private val scenes: PopupScenes,
+    /** Faded, picking nothing. */
+    private val disabled: Set<Int> = emptySet(),
+) : PopupContainerUi(ctx, theme, outerBounds, triggerBounds, onDismissSelf) {
+
+    // made again as the focus moves
+    private val builder = scenes.builder()
+    private val cells = items.map { MenuCell(it.label, if (it.icon == 0) null else SceneIcons.nameOf(it.icon)) }
+    private val sceneKeys = scenes.made("menu's size", builder?.menuKeys(cells))
+
+    /**
+     * Cells that stay where they are. Opened by a swipe up, the finger
+     * already above the key: back down onto the key cancels it; opened by a swipe [down], back up onto it does.
+     * [at]: window pixels; null just over the key.
+     */
+    class Fixed(val start: Int, val at: EditMenuLayout.Spot? = null, val down: Boolean = false)
+
+    private val keySize = sceneKeys?.height?.toInt() ?: ctx.dp(CELL_DP)
+
+    private val itemWidth = sceneKeys?.width?.toInt() ?: keySize
+
+    private val placed = RustPopupMenu.place(
+        outerBounds.box, triggerBounds.box, itemWidth, keySize, items.size, Popups.px(Popups.MENU_LIFT_DP, scenes.density).toInt(),
+        fixed?.start, fixed?.at, fixed?.down == true,
+    )
+
+    override val offsetX get() = placed.x
+
+    override val offsetY get() = placed.y
+
+    private var focusedIndex = placed.first
+
+    private val sceneView = sceneKeys?.let { made(focusedIndex) }?.let { first -> scenes.view(ctx).also { it.scene = first } }
+
+    /** Logged: the long press as one with no menu, never cells not drawn that a lift would still pick. */
+    val unmade: Boolean get() = sceneView == null
+
+    // never shown (PopupComponent)
+    override val root: View = sceneView ?: View(ctx)
+
+    private fun made(focus: Int) = scenes.made("menu", builder?.menu(cells, placed.rows.single().toList(), focus, disabled))
+
+    // false where it could not be: the one before kept with the focus, so a lift picks the cell drawn selected
+    private fun drawScene(focus: Int): Boolean {
+        val view = sceneView ?: return true
+        view.scene = made(focus) ?: return false
+        return true
+    }
+
+    override fun onChangeFocus(x: Float, y: Float) = moveFocus(placed, x, y, focusedIndex, ::drawScene) {
+        focusedIndex = it
+        onFocusMoved(root)
+    }
+
+    override fun onTrigger() = items.getOrNull(focusedIndex)?.takeIf { focusedIndex !in disabled }?.action
+
+    companion object {
+        /** In dp: a key's. */
+        const val CELL_DP = 48
+    }
+}

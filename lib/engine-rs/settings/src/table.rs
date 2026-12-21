@@ -1,0 +1,252 @@
+//! The table itself: the settings whose rows are enabled or shown by a condition and those the conditions read; the
+//! others are in `plain` and `engine`.
+
+use crate::schema::{Check, Cond, EVERY, Kind, SettingDef, Store, TextRule, Value};
+
+const FEEDBACK: &[&str] = &["FollowingSystem", "Enabled", "Disabled"];
+const NOT_IOS: &[&str] = &["android", "ohos"];
+
+fn def(
+    key: &'static str,
+    store: Store,
+    kind: Kind,
+    default: Value,
+    page: &'static str,
+    section: &'static str,
+) -> SettingDef {
+    SettingDef {
+        key,
+        store,
+        kind,
+        default: Some(default),
+        page,
+        section,
+        enabled_when: None,
+        disabled_note: "",
+        shown_when: None,
+        via: "",
+        renamed_from: &[],
+        local: false,
+        platforms: EVERY,
+    }
+}
+
+fn section(key: &'static str, page: &'static str) -> SettingDef {
+    SettingDef {
+        default: None,
+        ..def(key, Store::Row, Kind::Text(TextRule::Free), Value::Bool(false), page, "keyboard_nine")
+    }
+}
+
+fn int(min: i64, max: i64) -> Kind {
+    Kind::Int { min, max, step: 1 }
+}
+
+fn text(s: &str) -> Value {
+    Value::Text(s.to_string())
+}
+
+fn is(key: &'static str, value: &str) -> Cond {
+    Cond::Is(key, text(value))
+}
+
+fn not(c: Cond) -> Cond {
+    Cond::Not(Box::new(c))
+}
+
+fn when(mut d: SettingDef, enabled: Cond) -> SettingDef {
+    d.enabled_when = Some(enabled);
+    d
+}
+
+fn shown(mut d: SettingDef, cond: Cond, via: &'static str) -> SettingDef {
+    d.shown_when = Some(cond);
+    d.via = via;
+    d
+}
+
+fn on(mut d: SettingDef, platforms: &'static [&'static str]) -> SettingDef {
+    d.platforms = platforms;
+    d
+}
+
+pub(crate) fn all() -> Vec<SettingDef> {
+    let mut all = conditioned();
+    all.extend(crate::plain::all());
+    all.extend(crate::engine::all());
+    all
+}
+
+fn conditioned() -> Vec<SettingDef> {
+    const KEYBOARD: &str = "virtual_keyboard";
+    const SOUND: &str = "section_sound_and_vibration";
+    const CLIPBOARD: &str = "clipboard";
+    const THEME: &str = "theme";
+    const SHARED: &str = "shared_input";
+    let haptic = || not(is("haptic_on_keypress", "Disabled"));
+    let sound = || not(is("sound_on_keypress", "Disabled"));
+    let listening = || Cond::Is("clipboard_enable", Value::Bool(true));
+    let follow = || Cond::Is("follow_system_dark_mode", Value::Bool(true));
+    let strokes = || is("key_drawing", "StrokeFilter");
+    let haptic_row = |key, max| when(def(key, Store::App, int(0, max), Value::Int(0), "", ""), haptic());
+    let amplitude = || {
+        Cond::All(vec![
+            haptic(),
+            Cond::Any(vec![
+                not(Cond::Is("button_vibration_press_milliseconds", Value::Int(0))),
+                not(Cond::Is("button_vibration_long_press_milliseconds", Value::Int(0))),
+            ]),
+            Cond::Fact("amplitude_control"),
+        ])
+    };
+    let clipboard_switch =
+        |key| on(when(def(key, Store::App, Kind::Bool, Value::Bool(true), CLIPBOARD, ""), listening()), NOT_IOS);
+    let mut volume = def("button_sound_volume", Store::App, int(0, 100), Value::Int(0), KEYBOARD, SOUND);
+    volume.enabled_when = Some(sound());
+    let mut unpaired = def(
+        "ShuangpinUnpairedSlips",
+        Store::Engine,
+        Kind::Bool,
+        Value::Bool(false),
+        "im:shuangpin",
+        "im_section_typing",
+    );
+    unpaired.enabled_when = Some(not(Cond::Is("Abbreviations", Value::Bool(true))));
+    unpaired.disabled_note = "im_shuangpin_unpaired_slips_off";
+    vec![
+        def(
+            "haptic_on_keypress",
+            Store::App,
+            Kind::Choice(FEEDBACK.to_vec()),
+            text("FollowingSystem"),
+            KEYBOARD,
+            SOUND,
+        ),
+        haptic_row("button_vibration_press_milliseconds", 100),
+        haptic_row("button_vibration_long_press_milliseconds", 100),
+        when(def("button_vibration_press_amplitude", Store::App, int(0, 255), Value::Int(0), "", ""), amplitude()),
+        when(def("button_vibration_long_press_amplitude", Store::App, int(0, 255), Value::Int(0), "", ""), amplitude()),
+        SettingDef {
+            default: None,
+            ..when(def("vibration_strength_level", Store::Row, int(0, 0), Value::Int(0), KEYBOARD, SOUND), haptic())
+        },
+        def("sound_on_keypress", Store::App, Kind::Choice(FEEDBACK.to_vec()), text("FollowingSystem"), KEYBOARD, SOUND),
+        when(
+            def(
+                "key_sound_source",
+                Store::App,
+                Kind::Choice(vec!["FollowTheme", "System"]),
+                text("FollowTheme"),
+                KEYBOARD,
+                SOUND,
+            ),
+            sound(),
+        ),
+        volume,
+        def("clipboard_enable", Store::App, Kind::Bool, Value::Bool(true), CLIPBOARD, ""),
+        when(def("clipboard_limit", Store::App, int(0, i32::MAX as i64), Value::Int(10), CLIPBOARD, ""), listening()),
+        when(def("clipboard_move_used_first", Store::App, Kind::Bool, Value::Bool(true), CLIPBOARD, ""), listening()),
+        clipboard_switch("clipboard_suggestion"),
+        clipboard_switch("clipboard_clear_urls"),
+        when(
+            def("split_dock", Store::Theme, Kind::Choice(vec!["Right", "Left", "Full"]), text("Right"), THEME, ""),
+            Cond::Fact("split_dock_offered"),
+        ),
+        on(
+            when(
+                def("wide_side", Store::Theme, Kind::Choice(vec!["Pad", "Columns", "None"]), text("Pad"), THEME, ""),
+                // wide_side_offered: a split's dock to a side; the large screen itself is not kept, so not asked
+                Cond::All(vec![
+                    Cond::Fact("split_dock_offered"),
+                    Cond::Not(Box::new(Cond::Is("split_dock", text("Full")))),
+                ]),
+            ),
+            NOT_IOS,
+        ),
+        def("follow_system_dark_mode", Store::Theme, Kind::Bool, Value::Bool(true), THEME, "section_day_night"),
+        when(
+            def(
+                "light_mode_theme",
+                Store::Theme,
+                Kind::Text(TextRule::Checked(Check::ThemeRef)),
+                text("pixel#light"),
+                THEME,
+                "section_day_night",
+            ),
+            follow(),
+        ),
+        when(
+            def(
+                "dark_mode_theme",
+                Store::Theme,
+                Kind::Text(TextRule::Checked(Check::ThemeRef)),
+                text("pixel#dark"),
+                THEME,
+                "section_day_night",
+            ),
+            follow(),
+        ),
+        def(
+            "key_drawing",
+            Store::App,
+            Kind::Choice(vec!["Glide", "StrokeFilter", "Off"]),
+            text("Off"),
+            SHARED,
+            "shared_section_all",
+        ),
+        shown(
+            def(
+                "stroke_lift",
+                Store::App,
+                Kind::Choice(vec!["High", "Medium", "Low"]),
+                text("Medium"),
+                SHARED,
+                "shared_section_all",
+            ),
+            strokes(),
+            "key_drawing",
+        ),
+        shown(
+            def("stroke_plain_keys", Store::App, Kind::Bool, Value::Bool(false), SHARED, "shared_section_all"),
+            strokes(),
+            "key_drawing",
+        ),
+        // always shown: 展开候选's bar's stroke filter orders by it too, with no 笔画筛选 chosen
+        def("StrokeSingles", Store::Engine, int(0, 5), Value::Int(2), SHARED, "shared_section_all"),
+        // always shown: 展开候选's bar filters by strokes with no 笔画筛选 chosen
+        def(
+            "StrokeMode",
+            Store::Engine,
+            Kind::Choice(vec!["Head", "PerChar"]),
+            text("Head"),
+            SHARED,
+            "shared_section_all",
+        ),
+        def("Abbreviations", Store::Engine, Kind::Bool, Value::Bool(true), SHARED, "shared_section_pinyin"),
+        def(
+            "AuxCode",
+            Store::Engine,
+            Kind::Choice(vec!["Off", "Ziranma", "Imported"]),
+            text("Off"),
+            SHARED,
+            "shared_section_pinyin",
+        ),
+        unpaired,
+        def(
+            "t9_multi_tap",
+            Store::App,
+            Kind::Choice(vec!["Off", "Fast", "Medium", "Slow"]),
+            text("Off"),
+            "im:pinyin",
+            "keyboard_nine",
+        ),
+        // the nine keys' section of pinyin's and English's pages, shown while that keyboard draws as the nine keys
+        shown(section("pinyin_nine_keys", "im:pinyin"), Cond::Fact("pinyin_nine_drawn"), "pinyin_keyboard"),
+        shown(section("english_nine_keys", "im:english"), Cond::Fact("english_nine_drawn"), "english_keyboard"),
+        shown(
+            def("table_keyboard_layout", Store::App, Kind::Text(TextRule::Free), text(""), "im:table", ""),
+            Cond::Fact("user_letter_layouts"),
+            "",
+        ),
+    ]
+}

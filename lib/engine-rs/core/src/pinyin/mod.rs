@@ -1,0 +1,101 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+
+//! Keys into syllables (`engine/pinyin`): the syllable table, the spelling index, and the segmenters, which
+//! cut what is typed into a [`SyllableGraph`] of every reading.
+
+mod fuzzy;
+mod graph;
+mod grouped_shuangpin;
+mod keyed;
+#[cfg(test)]
+mod keyed_reading_tests;
+mod keys;
+mod latin;
+#[cfg(test)]
+mod neighbour_slip_tests;
+mod nine_keys;
+mod segmenter;
+mod settings_memo;
+mod shuangpin;
+mod spelling_index;
+mod syllables;
+mod t9;
+mod zhuyin;
+
+pub use fuzzy::Fuzzy;
+pub use graph::{Kind, SEPARATOR, SyllableGraph, is_separator, tone_of};
+pub use grouped_shuangpin::GroupedShuangpinSegmenter;
+pub use keyed::Keyed;
+pub use keys::{Near, SlipCost, Slips, Touch, key_neighbours};
+pub use latin::{LatinSource, LatinWords, UserLatinWords, is_letter, letter_syllable, marked_on_keys};
+pub use nine_keys::{CHAIZI, NineKeyLetters, place};
+pub use segmenter::{PinyinSegmenter, SLIP};
+pub use shuangpin::{CAPITAL_U, SHUANGPIN_SLIP, ShuangpinScheme, ShuangpinSegmenter};
+pub(crate) use spelling_index::split;
+pub use spelling_index::{SpellingIndex, SyllableMatches, split as split_spelling};
+pub use syllables::{Syllables, syllables};
+pub use t9::{KeySpelling, T9Segmenter};
+pub use zhuyin::{GROUP_SYMBOLS, Zhuyin, ZhuyinKeys};
+
+/// Turns typed input into the syllables it may stand for, for every pinyin input style (`Segmenter.kt`).
+pub trait Segmenter {
+    /// [taps]: where across its key each place was tapped (NaN none), weighed on two-letter grouped keys;
+    /// [touches]: each place's tapped key and neighbours, for reading slips.
+    fn segment_touched(&self, input: &[u16], taps: Option<&[f32]>, touches: Option<&[Option<Touch>]>) -> SyllableGraph;
+
+    fn segment(&self, input: &str) -> SyllableGraph {
+        self.segment_touched(&input.encode_utf16().collect::<Vec<_>>(), None, None)
+    }
+
+    /// What a keyboard hands to the engine for this style.
+    fn reads(&self, c: u16) -> bool {
+        (b'a' as u16..=b'z' as u16).contains(&c)
+    }
+
+    /// False where [c] can only be punctuation after [before] (双拼's `;` final with no initial).
+    fn reads_after(&self, _before: &[u16], _c: u16) -> bool {
+        true
+    }
+
+    /// False for grouped keys, whose input is codes with syllables taken off a bar.
+    fn types_letters(&self) -> bool {
+        true
+    }
+
+    /// False in 双拼, where built-in phrase keys (`sj`, `xq`) spell syllables whose words they would push down.
+    fn spells_full_pinyin(&self) -> bool {
+        true
+    }
+
+    /// How [syllable] is typed in letters, for common-word keys: pinyin, or 双拼's taught keys; None if it cannot be.
+    fn typed_as(&self, syllable: i32) -> Option<String> {
+        Some(syllables().spelling(syllable).to_string())
+    }
+
+    /// [text] as shown or committed: grouped keys' codes as letters; letters typed elsewhere as they are.
+    fn as_typed(&self, text: &[u16]) -> Vec<u16> {
+        text.to_vec()
+    }
+
+    /// 简拼 (the settings' switch): false, a key read as an initial alone only at the end, as a syllable still being
+    /// typed.
+    fn initials_alone(&self) -> bool {
+        true
+    }
+
+    /// `phraseWays`: the letters a typed character may be in a phrase key (zhuyin's pinyin, 乱序17's initials); None:
+    /// itself.
+    fn phrase_ways(&self, _c: u16) -> Option<Vec<String>> {
+        None
+    }
+}
+
+/// [SyllableMatches] flags: how a syllable is reached.
+pub mod flags {
+    pub const FUZZY: i32 = 1;
+    pub const TYPO: i32 = 2;
+    pub const COMPLETION: i32 = 4;
+    pub const NEIGHBOUR: i32 = 8;
+    pub const ABBREV: i32 = 16;
+}

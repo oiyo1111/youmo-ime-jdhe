@@ -1,0 +1,205 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+ */
+package org.fcitx.fcitx5.android.uat
+
+import android.view.View
+import android.view.inputmethod.BaseInputConnection
+import android.widget.TextView
+import org.fcitx.fcitx5.android.FcitxApplication
+import org.fcitx.fcitx5.android.Uat
+import org.fcitx.fcitx5.android.core.KotlinHost
+import org.fcitx.fcitx5.android.core.TinyEngine
+import org.fcitx.fcitx5.android.core.keyboardOn
+import org.fcitx.fcitx5.android.core.startedHost
+import org.fcitx.fcitx5.android.data.prefs.AppPrefs
+import org.fcitx.fcitx5.android.data.prefs.PinyinKeyboard
+import org.fcitx.fcitx5.android.data.theme.TestThemes
+import org.fcitx.fcitx5.android.data.theme.ThemeManager
+import org.fcitx.fcitx5.android.engine.InputMethodCatalog
+import org.fcitx.fcitx5.android.input.KeyboardHarness
+import org.fcitx.fcitx5.android.input.inLandscape
+import org.fcitx.fcitx5.android.until as waitUntil
+import org.fcitx.fcitx5.android.utils.appContext
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyle
+
+/**
+ * The code row and candidates while pinyin is half typed and the keyboard is made anew or put away: a setting that
+ * remakes it ends what was typed as leaving the field does; a view made anew otherwise shows the engine's whole
+ * state. On a real [KotlinHost] over an engine of small data.
+ */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(application = FcitxApplication::class, qualifiers = "w393dp-h851dp-port-440dpi")
+class StuckBarUatTest {
+
+    // startedHost's firstRun, the keyboard and the style put back whatever fails: what this class's flake at SDK 29 left behind
+    @get:Rule
+    val prefs = PrefsRule()
+
+    private lateinit var home: File
+    private lateinit var fcitx: KotlinHost
+    private lateinit var engine: TinyEngine
+    private lateinit var h: KeyboardHarness
+
+    private val keyboard get() = AppPrefs.getInstance().keyboard
+
+    private fun start() {
+        home = File(appContext.filesDir, "kotlin-host").apply { deleteRecursively() }
+        engine = TinyEngine(home)
+        fcitx = startedHost(engine)
+        h = keyboardOn(fcitx)
+        h.start()
+    }
+
+    @After
+    fun tearDown() {
+        if (::h.isInitialized) h.close()
+        if (::fcitx.isInitialized) fcitx.stop()
+        if (::home.isInitialized) home.deleteRecursively()
+        ThemeManager.setNormalModeTheme(TestThemes.PixelLight)
+    }
+
+    private fun until(what: String, state: () -> String = { "" }, done: () -> Boolean) {
+        waitUntil(what, state, step = { h.idle() }, done = done)
+        h.relayout()
+    }
+
+    private fun shown(text: String): View? =
+        KeyboardHarness.all(h.inputView).firstOrNull { it is TextView && it.text.toString() == text && h.shown(it) }
+
+    private fun state() = "preedit [${fcitx.inputPanelCached.preedit}] field [${h.field.text}] shown ${h.texts().take(12)}"
+
+    private fun ni() {
+        "ni".forEach { h.tap(h.key(it.toString())) }
+        until("ni typed", ::state) { fcitx.inputPanelCached.preedit.toString() == "ni" && shown("你") != null }
+        assertTrue(state(), shown("ni") != null)
+    }
+
+    private fun nothingLeft() {
+        until("ni dropped", ::state) { fcitx.inputPanelCached.preedit.isEmpty() && shown("你") == null }
+        assertEquals(state(), "", h.field.text.toString())
+        assertTrue(state(), shown("ni") == null)
+    }
+
+    private fun haoFollows() {
+        "hao".forEach { h.tap(h.key(it.toString())) }
+        until("hao typed", ::state) { fcitx.inputPanelCached.preedit.toString() == "hao" && shown("好") != null }
+        assertTrue(state(), shown("hao") != null)
+        assertEquals(state(), "", h.field.text.toString())
+    }
+
+    @Test
+    @Uat("LC-14")
+    fun aKeyboardSettingChangedMidPinyinDropsIt() {
+        start()
+        ni()
+        prefs.set(keyboard.pinyinKeyboard, PinyinKeyboard.Keys14)
+        h.idle()
+        nothingLeft()
+        prefs.set(keyboard.pinyinKeyboard, PinyinKeyboard.Full)
+        h.idle()
+        h.relayout()
+        haoFollows()
+    }
+
+    @Test
+    @Uat("LC-15")
+    fun aThemeChangedMidPinyinDropsIt() {
+        start()
+        ni()
+        ThemeManager.setNormalModeTheme(TestThemes.PixelDark)
+        h.idle()
+        nothingLeft()
+        haoFollows()
+    }
+
+    @Test
+    @Uat("LC-16")
+    fun aViewMadeAnewMidPinyinShowsTheEnginesState() {
+        start()
+        ni()
+        // the system makes the views anew (initViews) with the field still started: no setting changed
+        h.service.onCreateInputView()
+        h.service.onStartInputView(h.service.currentInputEditorInfo, true)
+        h.idle()
+        h.relayout()
+        assertEquals(state(), "ni", fcitx.inputPanelCached.preedit.toString())
+        assertTrue("the code row: ${state()}", shown("ni") != null)
+        assertTrue("the candidates: ${state()}", shown("你") != null)
+    }
+
+    @Test
+    @Uat("LC-17")
+    fun aThemeChangedMidEnglishWordCommitsIt() {
+        start()
+        h.service.postFcitxJob {
+            setEnabledIme(arrayOf(InputMethodCatalog.PINYIN, InputMethodCatalog.ENGLISH))
+            activateIme(InputMethodCatalog.ENGLISH)
+        }
+        until("English", ::state) { fcitx.inputMethodEntryCached.uniqueName == InputMethodCatalog.ENGLISH }
+        "he".forEach { h.tap(h.key(it.toString())) }
+        until("he composing", ::state) { BaseInputConnection.getComposingSpanStart(h.field.text) >= 0 && h.field.text.toString() == "he" }
+        ThemeManager.setNormalModeTheme(TestThemes.PixelDark)
+        h.idle()
+        until("he committed", ::state) { BaseInputConnection.getComposingSpanStart(h.field.text) < 0 }
+        assertEquals(state(), "he", h.field.text.toString())
+        h.tap(h.key("x"))
+        until("x composing", ::state) { h.field.text.toString() == "hex" }
+        assertEquals(state(), 2, BaseInputConnection.getComposingSpanStart(h.field.text))
+    }
+
+    @Test
+    @Uat("LC-18")
+    fun floatingAndDockedMidPinyinKeepIt() {
+        start()
+        ni()
+        for (floating in listOf(true, false)) {
+            if (floating) prefs.setStyle(KeyboardStyle.FLOATING) else prefs.setStyleDefault()
+            h.idle()
+            h.relayout()
+            until("ni kept ${if (floating) "floating" else "docked"}", ::state) { shown("ni") != null && shown("你") != null }
+            assertEquals(state(), "ni", fcitx.inputPanelCached.preedit.toString())
+            assertEquals(state(), "", h.field.text.toString())
+        }
+    }
+
+    @Test
+    @Uat("LC-03")
+    fun pinyinLeftForAnotherAppAndBackLeavesNothing() {
+        start()
+        ni()
+        h.service.onFinishInputView(true)
+        h.service.onFinishInput()
+        h.idle()
+        h.start()
+        until("ni dropped", ::state) { fcitx.inputPanelCached.preedit.isEmpty() && shown("你") == null }
+        assertTrue(state(), shown("ni") == null)
+        haoFollows()
+    }
+
+    @Test
+    @Uat("LC-01")
+    fun theScreenTurnedMidPinyinKeepsIt() {
+        start()
+        ni()
+        h.inLandscape(relayout = true) {
+            until("ni kept turned", ::state) { shown("ni") != null && shown("你") != null }
+            assertEquals(state(), "ni", fcitx.inputPanelCached.preedit.toString())
+            assertEquals(state(), "", h.field.text.toString())
+        }
+        h.tap(h.entry("你") ?: error("no 你 to pick: ${state()}"))
+        until("你 picked", ::state) { h.field.text.toString() == "你" }
+    }
+}

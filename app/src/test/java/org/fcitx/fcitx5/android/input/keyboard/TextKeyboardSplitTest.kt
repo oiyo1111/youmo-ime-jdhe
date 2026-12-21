@@ -1,0 +1,46 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+ */
+package org.fcitx.fcitx5.android.input.keyboard
+
+import org.fcitx.fcitx5.android.FcitxApplication
+import org.fcitx.fcitx5.android.data.theme.TestThemes
+import org.fcitx.fcitx5.android.data.theme.ThemeManager
+import org.fcitx.fcitx5.android.uat.TestStyles
+import org.fcitx.fcitx5.android.ui.main.settings.PlaceholderStrings
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(application = FcitxApplication::class)
+class TextKeyboardSplitTest {
+
+    private fun letters() = TextKeyboard(PlaceholderStrings(RuntimeEnvironment.getApplication()), TestThemes.PixelDark).laidOut()
+        .shownKeys().filter { it.id!!.length == 1 && it.id!![0] in 'a'..'z' }.sortedWith(compareBy({ it.bounds.top }, { it.bounds.left }))
+        .joinToString("") { it.label }.lowercase()
+
+    @After
+    fun auto() = TestStyles.clear()
+
+    @Test
+    @Config(qualifiers = "w800dp-h360dp-land")
+    fun aPhoneOnItsSideHasTheMiddleKeysOnBothHalves() {
+        assertEquals("qwertyuiopasdfgghjklzxcvvbnm", letters())
+        TestStyles.set(KeyboardStyle.NORMAL)
+        assertEquals("qwertyuiopasdfghjklzxcvbnm", letters())
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h800dp-port")
+    fun uprightItIsOneUnlessAlwaysSplit() {
+        assertEquals("qwertyuiopasdfghjklzxcvbnm", letters())
+        TestStyles.set(KeyboardStyle.SPLIT)
+        assertEquals("qwertyuiopasdfgghjklzxcvvbnm", letters())
+    }
+}

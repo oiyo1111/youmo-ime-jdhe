@@ -1,0 +1,98 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2021-2026 Fcitx5 for Android Contributors
+ */
+package org.fcitx.fcitx5.android.input.keyboard
+
+import android.annotation.SuppressLint
+import android.content.Context
+import android.view.MotionEvent
+import android.view.View
+import android.view.ViewConfiguration
+import android.widget.FrameLayout
+import androidx.lifecycle.findViewTreeLifecycleOwner
+import androidx.lifecycle.lifecycleScope
+import org.fcitx.fcitx5.android.engine.rs.RustKeyGesture
+import org.fcitx.fcitx5.android.input.keyboard.KeyGesture.Event
+
+open class CustomGestureView(ctx: Context) : FrameLayout(ctx), KeyGesture.Key {
+
+    fun interface OnGestureListener {
+        fun onGesture(view: View, event: Event): Boolean
+
+        companion object {
+            val Empty = OnGestureListener { _, _ -> false }
+        }
+    }
+
+    private val timer = KeyWakeTimer({ this }, { findViewTreeLifecycleOwner()!!.lifecycleScope }) { keyGesture.wake(it) }
+
+    val keyGesture: RustKeyGesture = RustKeyGesture(this, timer, ViewConfiguration.get(ctx).scaledTouchSlop.toFloat())
+
+    val touchPointer get() = keyGesture.touchPointer
+
+    /** For the click listener alone. */
+    val clickAt get() = keyGesture.clickAt
+
+    var longPressEnabled by keyGesture::longPressEnabled
+    var longPressFeedbackEnabled by keyGesture::longPressFeedbackEnabled
+    var repeatEnabled by keyGesture::repeatEnabled
+    var swipeEnabled by keyGesture::swipeEnabled
+    var swipeRepeatEnabled by keyGesture::swipeRepeatEnabled
+    var swipeThresholdX by keyGesture::swipeThresholdX
+    var swipeThresholdY by keyGesture::swipeThresholdY
+
+    var axisLock by keyGesture::axisLock
+    var doubleTapEnabled by keyGesture::doubleTapEnabled
+    var soundEffect by keyGesture::soundEffect
+    var systemSound by keyGesture::systemSound
+
+    var onDoubleTapListener: ((View) -> Unit)? = null
+    var onRepeatListener: ((View) -> Unit)? = null
+    var onGestureListener: OnGestureListener? = null
+
+    init {
+        // disable system sound effect and haptic feedback
+        isSoundEffectsEnabled = false
+        isHapticFeedbackEnabled = false
+    }
+
+    override fun setEnabled(enabled: Boolean) {
+        super.setEnabled(enabled)
+        if (!enabled) {
+            isPressed = false
+        }
+    }
+
+    fun cancelGestures() = keyGesture.cancelGestures()
+
+    @SuppressLint("ClickableViewAccessibility")
+    override fun onTouchEvent(event: MotionEvent): Boolean =
+        keyGesture.onTouch(event.actionMasked, event.x, event.y, event.getPointerId(0), event.eventTime)
+
+    override fun setOnLongClickListener(l: OnLongClickListener?) {
+        longPressEnabled = l != null
+        super.setOnLongClickListener(l)
+    }
+
+    final override val keyWidth get() = width
+    final override val keyHeight get() = height
+    final override val keyEnabled get() = isEnabled
+
+    final override fun showPressed(pressed: Boolean) {
+        isPressed = pressed
+    }
+
+    final override fun hotspot(x: Float, y: Float) = drawableHotspotChanged(x, y)
+    final override fun click() = performClick()
+    final override fun longClick() = performLongClick()
+    final override fun doubleTap() {
+        onDoubleTapListener?.invoke(this)
+    }
+
+    final override fun repeat() {
+        onRepeatListener?.invoke(this)
+    }
+
+    final override fun onGesture(event: Event): Boolean? = onGestureListener?.onGesture(this, event)
+}

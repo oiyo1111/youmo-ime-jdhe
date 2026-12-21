@@ -1,0 +1,278 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+ */
+package org.fcitx.fcitx5.android.uat
+
+import org.fcitx.fcitx5.android.FcitxApplication
+import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.Uat
+import org.fcitx.fcitx5.android.core.EngineState
+import org.fcitx.fcitx5.android.core.FormattedText
+import org.fcitx.fcitx5.android.core.InputMethodEntry
+import org.fcitx.fcitx5.android.core.UNICODE
+import org.fcitx.fcitx5.android.data.prefs.AppPrefs
+import org.fcitx.fcitx5.android.engine.InputMethodCatalog
+import org.fcitx.fcitx5.android.engine.assertRows
+import org.fcitx.fcitx5.android.engine.rs.RustTables
+import org.fcitx.fcitx5.android.engine.runtime.Keyboard
+import org.fcitx.fcitx5.android.engine.table.KeyLabels
+import org.fcitx.fcitx5.android.engine.table.TableKeyboard
+import org.fcitx.fcitx5.android.host.HostEvent
+import org.fcitx.fcitx5.android.input.KeyboardHarness
+import org.fcitx.fcitx5.android.input.ShownKey
+import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyle
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/** What a table's letters keyboard shows as the engine tells it (EngineState.tableKeyboard): its roots, 拼, 确定. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(application = FcitxApplication::class, qualifiers = "w393dp-h851dp-port-440dpi")
+class TablesKeysUatTest {
+
+    private var h: KeyboardHarness? = null
+
+    private fun entry(im: String, name: String) = InputMethodEntry(im, name, "", name.take(1), "zh_CN")
+
+    private fun harness(im: String, name: String, state: TableKeyboard?): KeyboardHarness =
+        KeyboardHarness(im = entry(im, name)).also { h = it }.start().apply { told(state) }
+
+    private fun letterKey(h: KeyboardHarness, letter: String) = h.keys().first { it.alt == letter }
+
+    private fun KeyboardHarness.shortcutIcons(letter: String) = letterKey(this, letter).drawnIcons
+
+    @get:Rule
+    val prefs = PrefsRule()
+
+    private fun KeyboardHarness.told(state: TableKeyboard?) {
+        EngineState.tableKeyboardState.value = state
+        idle()
+        relayout()
+    }
+
+    @After
+    fun close() {
+        h?.close()
+        EngineState.tableKeyboardState.value = null
+    }
+
+    private fun KeyboardHarness.switchTo(im: InputMethodEntry) {
+        api.inputMethodEntryCached = im
+        emit(HostEvent.InputMethodChanged(im))
+    }
+
+    private fun KeyboardHarness.typed(code: String, auxUp: String = "") {
+        emit(HostEvent.InputPanel(FormattedText(arrayOf(code), intArrayOf(0), code.length), FormattedText(arrayOf(auxUp), intArrayOf(0), -1), FormattedText.Empty))
+    }
+
+    private fun KeyboardHarness.sentSyms() = api.calls.filter { it.startsWith("sendKey(sym=") && "up=false" in it }
+
+    private val cangjie = TableKeyboard(InputMethodCatalog.CANGJIE, setOf('*'), false, KeyLabels.NAMES, RustTables.roots(InputMethodCatalog.CANGJIE))
+
+    private fun wubi(labels: KeyLabels = KeyLabels.NONE, on: Boolean = false) =
+        TableKeyboard(InputMethodCatalog.WUBI, emptySet(), on, labels, RustTables.roots(InputMethodCatalog.WUBI), lookUpKey = false)
+
+    private fun erbi(on: Boolean = false) = TableKeyboard(InputMethodCatalog.ERBI, setOf(';'), on, KeyLabels.NONE, null)
+
+    @Test
+    @Uat("TBL-46")
+    fun cangjieKeysShowItsRoots() {
+        val h = harness(InputMethodCatalog.CANGJIE, "仓颉", cangjie)
+        val labels = h.texts()
+        for (root in listOf("日", "月", "金", "難", "重")) assertTrue("$root in $labels", root in labels)
+        assertFalse("no capital: $labels", labels.any { it.length == 1 && it[0] in 'A'..'Z' })
+        assertTrue(labels.toString(), "a" in labels && "z" in labels)
+        assertNotNull(h.keyWithId(R.id.button_star))
+        assertNull(h.keyWithId(R.id.button_caps))
+        h.capture("TablesKeysUatTest/cangjie_roots", h.inputView)
+        h.told(cangjie.copy(labels = KeyLabels.NONE))
+        assertTrue(h.texts().toString(), "a" in h.texts() && "日" !in h.texts())
+        assertNull(h.keyWithId(R.id.button_star))
+    }
+
+    @Test
+    @Uat("TBL-47")
+    fun theLookUpKeyIsInShiftsPlaceAndDarkWhileOn() {
+        val h = harness(InputMethodCatalog.ERBI, "二笔", erbi())
+        assertNull(h.keyWithId(R.id.button_caps))
+        assertNotNull(h.keyWithId(R.id.button_lookup))
+        assertNull(h.keyWithId(R.id.button_lookup_on))
+        h.tap(h.keyWithId(R.id.button_lookup)!!)
+        assertEquals(h.api.calls.toString(), "sym=${UNICODE + Keyboard.LOOKUP}", h.sentSyms().last().substringAfter('(').substringBefore(','))
+        h.told(erbi(on = true))
+        assertNull(h.keyWithId(R.id.button_lookup))
+        assertNotNull(h.keyWithId(R.id.button_lookup_on))
+        h.typed("hao", auxUp = "拼")
+        h.capture("TablesKeysUatTest/erbi_lookup_on", h.inputView)
+        h.tap(h.keyWithId(R.id.button_lookup_on)!!)
+        assertEquals(2, h.sentSyms().count { "${UNICODE + Keyboard.LOOKUP}" in it })
+        h.switchTo(entry(InputMethodCatalog.PINYIN, "拼音"))
+        assertNotNull(h.keyWithId(R.id.button_caps))
+        assertTrue(h.keyWithId(R.id.button_lookup) == null && h.keyWithId(R.id.button_lookup_on) == null)
+    }
+
+    @Test
+    fun beforeTheEngineTellsTheTableItsOwnLookUpKeyIsShown() {
+        val rows = listOf(
+            Triple("仓颉: 拼, no ⇧ first", InputMethodCatalog.CANGJIE, true),
+            Triple("五笔: ⇧, it looks up with z", InputMethodCatalog.WUBI, false),
+        )
+        assertRows(rows, { it.first }) { (why, im, lookUp) ->
+            h?.close()
+            val h = harness(im, why.take(2), null)
+            assertEquals(why, lookUp, h.keyWithId(R.id.button_lookup) != null)
+            assertEquals(why, !lookUp, h.keyWithId(R.id.button_caps) != null)
+        }
+    }
+
+    // 五笔 looks up with z: ⇧ where 拼 was, while a code is typed too, and shifted the keys show the letters
+    @Test
+    @Uat("TBL-47a")
+    fun wubiHasShiftWhereTheLookUpKeyWas() {
+        val h = harness(InputMethodCatalog.WUBI, "五笔", wubi(KeyLabels.NAMES))
+        assertNull(h.keyWithId(R.id.button_lookup))
+        assertNotNull(h.keyWithId(R.id.button_caps))
+        h.typed("ig")
+        assertNotNull(h.keyWithId(R.id.button_caps))
+        assertNull(h.keyWithId(R.id.button_lookup))
+        h.tap(h.keyWithId(R.id.button_caps)!!)
+        assertEquals("A", letterKey(h, "a").label)
+        h.capture("TablesKeysUatTest/wubi_shifted", h.inputView)
+    }
+
+    @Test
+    @Uat("TBL-48")
+    fun returnSaysConfirmWhileATableHasACode() {
+        val h = harness(InputMethodCatalog.WUBI, "五笔", wubi())
+        assertNotNull(h.keyWithId(R.id.button_return))
+        assertNull(h.keyWithId(R.id.button_confirm))
+        h.typed("ggg")
+        assertNotNull(h.keyWithId(R.id.button_confirm))
+        assertNull(h.keyWithId(R.id.button_return))
+        // in the app's words, key_confirm, not the layout's Chinese
+        assertEquals(h.service.getString(R.string.key_confirm), h.keyWithId(R.id.button_confirm)!!.label)
+        h.capture("TablesKeysUatTest/wubi_confirm", h.inputView)
+        h.tap(h.keyWithId(R.id.button_confirm)!!)
+        assertTrue(h.api.calls.toString(), h.sentSyms().last().startsWith("sendKey(sym=${0xff0d},"))
+        h.typed("")
+        assertNotNull(h.keyWithId(R.id.button_return))
+    }
+
+    @Test
+    @Uat("TBL-49")
+    fun wubiKeysShowNamesOrAllRoots() {
+        val h = harness(InputMethodCatalog.WUBI, "五笔", wubi())
+        assertTrue(h.texts().toString(), "g" in h.texts())
+        h.told(wubi(KeyLabels.NAMES))
+        val names = h.texts()
+        for (n in listOf("王", "土", "大", "木", "工", "纟", "z")) assertTrue("$n in $names", n in names)
+        assertEquals("a's select all marked beside its name", 1, h.shortcutIcons("a"))
+        h.capture("TablesKeysUatTest/wubi_names", h.inputView)
+        h.told(wubi(KeyLabels.ROOTS))
+        assertTrue(h.texts().toString(), "王龶戋\n五一" in h.texts())
+        assertEquals(0, h.shortcutIcons("a"))
+        h.capture("TablesKeysUatTest/wubi_roots", h.inputView)
+        h.field.setText("你好")
+        val a = letterKey(h, "a")
+        h.swipe(a, 0f, a.height.toFloat())
+        assertEquals(0 to 2, h.field.selectionStart to h.field.selectionEnd)
+        val before = h.api.calls.size
+        val shown = h.longPress(h.key("王龶戋\n五一"))
+        assertTrue(shown.toString(), "王 龶 戋 五 一" in shown)
+        assertTrue(h.api.calls.drop(before).toString(), h.api.calls.drop(before).none { it.startsWith("sendKey") && "up=false" in it })
+    }
+
+    @Test
+    @Uat("TBL-51")
+    fun wubisAllRootsAreItsNamesAtCompact() {
+        val keyboard = AppPrefs.getInstance().keyboard
+        fun level(portrait: Int, landscape: Int) {
+            prefs.set(keyboard.keyboardHeightPercent, portrait)
+            prefs.set(keyboard.keyboardHeightPercentLandscape, landscape)
+        }
+        val h = harness(InputMethodCatalog.WUBI, "五笔", wubi(KeyLabels.NAMES))
+        level(20, 34)
+        h.idle()
+        h.relayout()
+        val names = h.texts()
+        val namesMarks = h.shortcutIcons("a")
+        h.told(wubi(KeyLabels.ROOTS))
+        assertEquals(names, h.texts())
+        assertTrue(names.toString(), "王" in names && "王龶戋\n五一" !in names)
+        assertEquals(namesMarks, h.shortcutIcons("a"))
+        h.capture("TablesKeysUatTest/wubi_roots_compact", h.inputView)
+        val shown = h.longPress(h.key("王"))
+        assertFalse(shown.toString(), "王 龶 戋 五 一" in shown)
+        h.idle()
+        level(38, 60)
+        h.idle()
+        h.relayout()
+        assertTrue(h.texts().toString(), "王龶戋\n五一" in h.texts())
+        assertEquals(0, h.shortcutIcons("a"))
+    }
+
+    @Test
+    @Uat("TBL-50")
+    fun erbisSemicolonHasAKey() {
+        val erbi = TableKeyboard(InputMethodCatalog.ERBI, setOf(';', '\'', ',', '.', '/', '*'), false, KeyLabels.NONE, null)
+        val h = harness(InputMethodCatalog.ERBI, "二笔", erbi)
+        val semicolon = h.keyWithId(R.id.button_semicolon)!!
+        assertNull(h.keyWithId(R.id.button_star))
+        h.capture("TablesKeysUatTest/erbi_semicolon", h.inputView)
+        h.tap(semicolon)
+        assertTrue(h.api.calls.toString(), h.api.calls.any { it.startsWith("sendKey") && ";" in it })
+        h.switchTo(entry(InputMethodCatalog.WUBI, "五笔"))
+        h.told(wubi())
+        assertNull(h.keyWithId(R.id.button_semicolon))
+    }
+
+    // the key after L in the right half, the room between the halves giving way, the keyboard no wider
+    @Test
+    @Config(qualifiers = "w800dp-h360dp-land")
+    fun theSplitHalvesHaveTheKeyAfterLToo() {
+        TestStyles.set(KeyboardStyle.SPLIT)
+        try {
+            val erbi = TableKeyboard(InputMethodCatalog.ERBI, setOf(';', '\'', ',', '.', '/', '*'), false, KeyLabels.NONE, null)
+            val h = harness(InputMethodCatalog.ERBI, "二笔", erbi)
+            fun left(k: ShownKey) = k.bounds.left
+            val semicolon = h.keyWithId(R.id.button_semicolon)!!
+            val l = h.key("l")
+            assertTrue("${left(semicolon)} after ${left(l)}", left(semicolon) >= left(l) + l.width - 1)
+            assertTrue(left(semicolon) + semicolon.width <= h.service.resources.displayMetrics.widthPixels + 1)
+            val p = h.key("p")
+            assertEquals((left(p) + p.width).toFloat(), (left(semicolon) + semicolon.width).toFloat(), 2f)
+            h.capture("TablesKeysUatTest/erbi_split", h.inputView)
+            h.switchTo(entry(InputMethodCatalog.CANGJIE, "仓颉"))
+            h.told(cangjie)
+            assertNotNull(h.keyWithId(R.id.button_star))
+            assertNull(h.keyWithId(R.id.button_semicolon))
+        } finally {
+            TestStyles.clear()
+        }
+    }
+
+    // 五笔's 键名, then 仓颉 told before the switch shows: 仓颉's roots, not 五笔's names
+    @Test
+    @Uat("TBL-49")
+    fun anotherTablesRootsRelabelTheKeys() {
+        val h = harness(InputMethodCatalog.WUBI, "五笔", wubi(KeyLabels.NAMES))
+        assertTrue(h.texts().toString(), "王" in h.texts())
+        EngineState.tableKeyboardState.value = cangjie
+        h.switchTo(entry(InputMethodCatalog.CANGJIE, "仓颉"))
+        h.idle()
+        h.relayout()
+        val labels = h.texts()
+        assertTrue(labels.toString(), "日" in labels && "王" !in labels)
+    }
+}

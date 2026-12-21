@@ -1,0 +1,102 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+ */
+package org.fcitx.fcitx5.android.ui.main.settings.im
+
+import android.net.Uri
+import android.os.Bundle
+import androidx.activity.result.ActivityResultLauncher
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.lifecycle.lifecycleScope
+import androidx.preference.Preference
+import androidx.preference.PreferenceScreen
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.core.HostApi
+import org.fcitx.fcitx5.android.data.prefs.AppPrefs
+import org.fcitx.fcitx5.android.data.restoreDirectory
+import org.fcitx.fcitx5.android.engine.InputMethodCatalog
+import org.fcitx.fcitx5.android.engine.rs.RustAuxCode
+import org.fcitx.fcitx5.android.ui.main.settings.HostPreferenceFragment
+import org.fcitx.fcitx5.android.ui.main.settings.openInputStreamOrThrow
+import org.fcitx.fcitx5.android.ui.main.settings.readAtMost
+import org.fcitx.fcitx5.android.ui.main.settings.showingFileErrors
+import org.fcitx.fcitx5.android.utils.navigateWithAnim
+import org.fcitx.fcitx5.android.utils.toast
+import java.io.File
+
+/** Over pinyin's config: the addon keeps one value of each; pinyin need not be among the input methods turned on. */
+class SharedInputFragment : HostPreferenceFragment() {
+
+    private lateinit var auxCodeLauncher: ActivityResultLauncher<String>
+
+    // EngineBridge.userDir: where the keyboard's engine reads the imported table
+    private val userDir get() = File(requireContext().filesDir, "engine")
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        auxCodeLauncher = registerForActivityResult(ActivityResultContracts.GetContent()) { it?.let(::importAuxCode) }
+    }
+
+    override fun getPageTitle(): String = getString(R.string.shared_input)
+
+    override fun createScreen(options: MutableMap<String, String>, save: () -> Unit): PreferenceScreen =
+        InputMethodSettings.create(preferenceManager, InputMethodSettings.SHARED, options, save, pick = { auxCodeLauncher.launch("*/*") }) { route ->
+            navigateWithAnim(route)
+        }.also { sayAuxCode() }
+
+    private fun sayAuxCode() {
+        val dir = userDir
+        lifecycleScope.launch {
+            val chars = withContext(Dispatchers.IO) { RustAuxCode.imported(dir) }
+            findPreference<Preference>(AUX_CODE_IMPORT)?.summary =
+                if (chars == 0) getString(R.string.aux_code_import_none) else getString(R.string.aux_code_import_count, chars)
+        }
+    }
+
+    private fun importAuxCode(uri: Uri) {
+        val ctx = requireContext()
+        val dir = userDir
+        lifecycleScope.launch {
+            ctx.showingFileErrors("aux code import") {
+                val done = withContext(Dispatchers.IO) {
+                    // a user-data import cut between its renames left the learning aside: back first, else the table's
+                    // new directory hides it
+                    restoreDirectory(dir)
+                    // a byte past the table's most, so Rust says too_large rather than a bare read error
+                    val bytes = ctx.contentResolver.openInputStreamOrThrow(uri).use { it.readAtMost(AUX_MOST_BYTES + 1) }
+                    RustAuxCode.import(dir, bytes)
+                }
+                ctx.toast(
+                    when (done.failure) {
+                        null -> ctx.getString(R.string.aux_code_import_done, done.chars, done.codes, done.skipped)
+                        "too_large" -> ctx.getString(R.string.aux_code_import_too_large)
+                        "empty" -> ctx.getString(R.string.aux_code_import_empty)
+                        "not_text" -> ctx.getString(R.string.aux_code_import_not_text)
+                        else -> ctx.getString(R.string.aux_code_import_failed)
+                    },
+                )
+                sayAuxCode()
+            }
+        }
+    }
+
+    override suspend fun obtainConfig(fcitx: HostApi) = fcitx.imOptions(InputMethodCatalog.PINYIN)
+
+    override suspend fun saveConfig(fcitx: HostApi, newConfig: Map<String, String>) {
+        // the shared options alone: pinyin's own on its page, which may be open behind this one
+        fcitx.setImOptions(InputMethodCatalog.PINYIN, InputMethodSettings.only(InputMethodSettings.SHARED, newConfig))
+    }
+
+    override fun onStop() {
+        // before the first unlock the keyboard reads them from device-protected storage
+        AppPrefs.getInstance().syncToDeviceEncryptedStorage()
+        super.onStop()
+    }
+}
+
+// the Rust table's own most (aux_code::MOST_BYTES)
+private const val AUX_MOST_BYTES = 8 shl 20

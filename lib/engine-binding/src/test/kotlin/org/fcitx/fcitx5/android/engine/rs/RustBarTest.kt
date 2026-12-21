@@ -1,0 +1,213 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+ */
+package org.fcitx.fcitx5.android.engine.rs
+
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.random.Random
+import org.fcitx.fcitx5.android.engine.InputMethodCatalog
+import org.fcitx.fcitx5.android.engine.reading.ReadingStyle
+import org.fcitx.fcitx5.android.input.bar.Calculation
+import org.fcitx.fcitx5.android.input.bar.HideSwipe
+import org.fcitx.fcitx5.android.input.bar.ToolbarButton
+import org.fcitx.fcitx5.android.input.bar.ToolbarConfig
+import org.fcitx.fcitx5.android.input.keyboard.KeyGesture
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+
+/** bar_door.rs's doors; `parity/bar/` holds the row, the cut and the grid against the real views. */
+class RustBarTest {
+    @get:Rule
+    val t = Told()
+
+    private val random = Random(9)
+
+    private fun one() = random.nextBoolean()
+
+    // expanded_layout.rs' FilterBar codes and the bar's height through the door
+    @Test
+    fun theFilterBarByInputMethodAndItsHeight() {
+        assertEquals(
+            listOf(RustBar.FILTER_TONES, RustBar.FILTER_STROKES, RustBar.FILTER_SINGLES, RustBar.FILTER_NONE),
+            listOf(InputMethodCatalog.PINYIN, InputMethodCatalog.WUBI, InputMethodCatalog.STROKE, InputMethodCatalog.ENGLISH).map(RustBar::filterBar),
+        )
+        assertEquals(80, RustBar.filterBarHeight(100))
+    }
+
+    @Test
+    fun theBarsMeasures() {
+        for (sp in 14..28) {
+            t += RustBar.paddingDp(sp)
+            for (style in ReadingStyle.entries) for (percent in listOf(80.0, 92.5, 100.0, 140.0)) {
+                t += RustBar.heightDp(sp, style, percent)
+            }
+        }
+        assertEquals(listOf(8, 6), listOf(RustBar.columns(landscape = true), RustBar.columns(landscape = false)))
+    }
+
+    @Test
+    fun theWordsShareTheBar() = repeat(RUNS) {
+        val width = random.nextInt(100, 1500)
+        val trailing = random.nextInt(1, 12)
+        val english = random.nextInt(3) == 0
+        val least = if (english) (if (random.nextInt(9) == 0) 0 else width) / 3 - trailing else 0
+        if (english && least > 0) t += RustBar.englishSlot(width, trailing)
+        val wanted = List(random.nextInt(1, 17)) { random.nextInt(1, if (random.nextInt(9) == 0) width + 99 else 200) }
+        val total = listOf(-1, wanted.size, wanted.size + 5).random(random)
+        val fills = random.nextInt(5) > 0
+        // as the layout manager measures: up to the first past the bar
+        var used = 0
+        val measured = wanted.takeWhile { w -> (used <= width).also { used += max(w, least) + trailing } }
+        val sizes = measured.toIntArray()
+        val shown = RustBar.row(sizes, measured.size, wanted.size, total, width, trailing, least, english, fills)
+        t += sizes.take(shown)
+    }
+
+    @Test
+    fun aLongWordIsCut() = repeat(RUNS) {
+        val word = List(random.nextInt(1, 30)) { LETTERS.random(random) }.joinToString("")
+        val em = random.nextInt(5, 40) + random.nextFloat()
+        val widths = object : RustBar.Word() {
+            override fun start(end: Int) = if (end < 0) em else end * em
+        }
+        val bar = random.nextInt(0, 1500)
+        val aside = random.nextInt(3) * em
+        t += RustBar.cut(widths, word, bar, word.length * em, aside)
+    }
+
+    @Test
+    fun whatMeasuringAWordThrowsIsThrown() {
+        val widths = object : RustBar.Word() {
+            override fun start(end: Int): Float = error("no font")
+        }
+        assertEquals("no font", runCatching { RustBar.cut(widths, "a".repeat(20), 100, 900f, 0f) }.exceptionOrNull()?.message)
+    }
+
+    @Test
+    fun theExpandedPagesCells() = repeat(RUNS) {
+        val columns = listOf(6, 8).random(random)
+        val ems = List(random.nextInt(1, 60)) { if (one()) random.nextInt(0, 8) * 0.75f else random.nextFloat() * 15 }
+        val found = mutableListOf<Int>()
+        // a part at a time, as the page scrolls
+        while (found.size < ems.size) {
+            val until = min(ems.size, found.size + random.nextInt(1, 20))
+            val part = ems.subList(found.size, min(ems.size, until + 1)).toFloatArray()
+            val into = IntArray(part.size)
+            RustBar.cells(columns, found.sum() % columns, part, part.size, until == ems.size, into)
+            found += into.take(until - found.size)
+        }
+        t += found
+    }
+
+    @Test
+    fun theBarsFacesTurn() {
+        val told = mutableListOf<Any>()
+        val face = RustBarState { told += it }
+        val button = RustExpandButton { told += it }
+        repeat(RUNS) {
+            val empty = one()
+            when (random.nextInt(7)) {
+                0 -> face.preedit(empty)
+                1 -> face.candidates(empty)
+                2 -> face.panelOpened()
+                3 -> face.windowClosed()
+                4 -> button.updated(empty)
+                5 -> button.attached()
+                else -> button.detached(empty)
+            }
+            t += told
+            told.clear()
+        }
+    }
+
+    @Test
+    fun theIdleBar() {
+        val rust = RustIdleBar()
+        var now = 1000L
+        repeat(RUNS * 2) {
+            now += random.nextInt(40_000)
+            val on = one()
+            val (a, b) = random.nextInt(4) to random.nextInt(4)
+            val worked = Calculation.Worked("$a", "$b=")
+            val told = when (random.nextInt(13)) {
+                0, 1 -> rust.decide(on)
+                2, 3 -> rust.menuTapped(now)
+                4 -> rust.copied(on, now)
+                5 -> rust.dropClip()
+                6 -> rust.fieldStarted(on)
+                7 -> rust.layoutSwitched(on)
+                8 -> rust.askNumberRow(on)
+                9 -> rust.inlineSuggestions(on)
+                10 -> rust.offer(worked, a)
+                11 -> if (on) rust.dropCalculation() else rust.keyboardsRemade()
+                else -> (if (on) a else b).let { rust.cursorMoved(a, it) }
+            }
+            t += told
+            t += listOf(rust.wakeAt, rust.calculation, rust.offersNumberRow)
+        }
+    }
+
+    private fun gesture() = KeyGesture.Event(
+        KeyGesture.GestureType.entries.random(random), consumed = one(), x = random.nextFloat() * 300 - 100, y = random.nextFloat() * 300 - 100,
+        countX = 0, countY = 0, totalX = random.nextInt(-9, 9), totalY = random.nextInt(-9, 9), cancelled = random.nextInt(5) == 0,
+    )
+
+    @Test
+    fun theHideKeysSwipes() = repeat(RUNS) {
+        val (e, offers, rtl) = Triple(gesture(), one(), one())
+        val button = HideSwipe.Button(random.nextInt(50, 150), random.nextInt(50, 150), random.nextFloat() * 90, random.nextFloat() * 90)
+        val rust = RustBarRules.hideSwipe(e, button, offers, rtl)
+        t += rust.does
+        // atan2 is each platform's: its last bit may differ
+        t += floatArrayOf(rust.turn ?: -999f)
+        t += RustBarRules.hides(e)
+    }
+
+    @Test
+    fun theClipAndTheSum() = repeat(RUNS) {
+        val clip = List(random.nextInt(0, 99)) { LETTERS.random(random) }.joinToString("")
+        for (masked in listOf(true, false)) t += RustBarRules.clipPreview(clip, masked)
+        val age = listOf(0L, 29_999, 30_000, 30_001).random(random)
+        t += RustBarRules.clipRecent(5, 5 + age)
+        val sum = List(random.nextInt(0, 9)) { SUM.random(random) }.joinToString("") + "="
+        val (sensitive, notText) = (random.nextInt(9) == 0) to (random.nextInt(9) == 0)
+        val chars = if (random.nextInt(4) == 0) sum.length else 64
+        t += RustBarRules.calculation(sensitive, notText, chars) { sum }
+    }
+
+    @Test
+    fun theToolbar() = repeat(RUNS) {
+        val tokens = ToolbarButton.entries.map { (if (one()) "-" else "") + it.key } + "|" + "gone"
+        val stored = if (random.nextInt(9) == 0) "" else tokens.shuffled(random).take(random.nextInt(1, tokens.size)).joinToString(",")
+        val situation = ToolbarConfig.Situation(one(), one(), one(), one(), one(), one(), one(), one(), one())
+        val layout = RustBarRules.toolbar(stored, situation)
+        t += layout
+        val (row, preferred, reserved) = Triple(listOf(0, random.nextInt(100, 1500)).random(random), random.nextInt(1, 150), random.nextInt(3))
+        t += RustBarRules.slots(layout, row, preferred, reserved)
+        val (im, capabilities) = listOf("pinyin", "keyboard-us").random(random) to (1L shl random.nextInt(40))
+        t += RustBarRules.wordHintOffered(im, capabilities)
+    }
+
+    @Test
+    fun soundAndVibrationFlipWhatTheKeysDoNow() {
+        assertEquals("Disabled", RustBarRules.feedbackFlipped("FollowingSystem", systemOn = true))
+        assertEquals("Enabled", RustBarRules.feedbackFlipped("FollowingSystem", systemOn = false))
+        assertEquals("Disabled", RustBarRules.feedbackFlipped("Enabled", systemOn = false))
+        assertEquals("Enabled", RustBarRules.feedbackFlipped("Disabled", systemOn = true))
+        assertTrue(RustBarRules.feedbackOn("FollowingSystem", systemOn = true))
+        assertFalse(RustBarRules.feedbackOn("FollowingSystem", systemOn = false))
+        assertTrue(RustBarRules.feedbackOn("Enabled", systemOn = false))
+        assertFalse(RustBarRules.feedbackOn("Disabled", systemOn = true))
+    }
+
+    private companion object {
+        const val RUNS = 4000
+        val LETTERS = listOf("你", "好", "a", "W", "😀", "é", "，")
+        val SUM = listOf("1", "2", "30", "4.5", "1,000", "+", "-", "×", "/", "(", ")", "%", "^", " ", "a")
+    }
+}

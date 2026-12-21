@@ -1,0 +1,18 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:CapabilityFlag.kt:CapabilityFlags.Companion$fun fromEditorInfo: CapabilityFlags</ID>
+    <ID>CyclomaticComplexMethod:EditingSessionOverRealEditorTest.kt:EditingSessionOverRealEditorTest$@Test fun randomSessions</ID>
+    <ID>CyclomaticComplexMethod:FcitxInputMethodService.kt:FcitxInputMethodService$private fun handleFcitxEvent</ID>
+    <ID>LargeClass:FcitxInputMethodService.kt:FcitxInputMethodService : LifecycleInputMethodService</ID>
+    <ID>LongMethod:CapabilityFlag.kt:CapabilityFlags.Companion$fun fromEditorInfo: CapabilityFlags</ID>
+    <ID>LoopWithTooManyJumpStatements:GridDecoration.kt:GridDecoration$for</ID>
+    <ID>NestedBlockDepth:FcitxInputMethodService.kt:FcitxInputMethodService$private fun handleFcitxEvent</ID>
+    <ID>TooGenericExceptionCaught:ClipboardManager.kt:ClipboardManager$exception: Exception</ID>
+    <ID>TooGenericExceptionCaught:DeveloperFragment.kt:DeveloperFragment$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:PinyinDictionaryFragment.kt:PinyinDictionaryFragment$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:RecentlyUsed.kt:RecentlyUsed$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:ThemeListFragment.kt:ThemeListFragment$e: Exception</ID>
+  </CurrentIssues>
+</SmellBaseline>

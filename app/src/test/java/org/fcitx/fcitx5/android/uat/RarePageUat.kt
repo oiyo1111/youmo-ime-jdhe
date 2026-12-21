@@ -1,0 +1,219 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+ */
+package org.fcitx.fcitx5.android.uat
+
+import android.os.Looper
+import android.view.MenuItem
+import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityNodeInfo
+import android.widget.EditText
+import android.widget.TextView
+import androidx.preference.Preference
+import androidx.preference.PreferenceFragmentCompat
+import androidx.preference.PreferenceGroup
+import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.card.MaterialCardView
+import com.google.android.material.materialswitch.MaterialSwitch
+import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.core.FakeHostApi
+import org.fcitx.fcitx5.android.core.phoneStorage
+import org.fcitx.fcitx5.android.data.pinyin.RareCharsManager
+import org.fcitx.fcitx5.android.engine.data.CharLevel
+import org.fcitx.fcitx5.android.engine.data.TestCharLevels
+import org.fcitx.fcitx5.android.engine.data.levels
+import org.fcitx.fcitx5.android.engine.user.GridChar
+import org.fcitx.fcitx5.android.engine.user.RareGrid
+import org.fcitx.fcitx5.android.engine.user.rareGridOf
+import org.fcitx.fcitx5.android.input.KeyboardHarness
+import org.fcitx.fcitx5.android.ui.main.settings.RareCharCell
+import org.fcitx.fcitx5.android.ui.main.settings.RareCharsFragment
+import org.fcitx.fcitx5.android.ui.main.settings.RareCharsViewModel
+import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
+import org.fcitx.fcitx5.android.ui.main.settings.cards.CheckStrip
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.robolectric.Shadows.shadowOf
+import java.time.Duration
+import org.fcitx.fcitx5.android.until as waitUntil
+
+/** The page over a grid of a few characters of each group, read as the real levels' table has them. */
+abstract class RarePageUat {
+
+    protected val api = FakeHostApi()
+    protected val st = SettingsHarness(api)
+    protected val activity get() = st.activity
+    protected val glyph = RareCharsViewModel.hasGlyph
+
+    @Before
+    fun setUp() {
+        phoneStorage()
+        RareCharsManager.useLevels(TestCharLevels.levels)
+        api.rareGridAnswer = grid
+        // 龗 not drawn here: no cell, counted all the same
+        RareCharsViewModel.hasGlyph = { it != "龗" }
+    }
+
+    @After
+    fun close() {
+        RareCharsManager.useLevels(null)
+        RareCharsViewModel.hasGlyph = glyph
+        RareCharsViewModel.saving = null
+        st.close()
+    }
+
+    protected fun idle() = st.idle()
+
+    protected fun until(what: String, test: () -> Boolean) =
+        waitUntil(what, { "; shown ${shown()}" }, step = { shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100)) }, done = test)
+
+    /**
+     * One step of a walk, done on what the step before left: the first to fail stops the test. Not a row of
+     * assertRows, which runs every row and so fails each one after a real failure. Any failure is named, a wait run out
+     * or a view not found too.
+     */
+    protected fun step(why: String, body: () -> Unit) {
+        try {
+            body()
+        } catch (e: AssertionError) {
+            throw AssertionError("$why: ${e.message}", e)
+        } catch (e: Exception) {
+            throw AssertionError("$why: $e", e)
+        }
+    }
+
+    protected fun s(id: Int, vararg args: Any) = st.s(id, *args)
+
+    protected fun views() = KeyboardHarness.all(activity.window.decorView).filter { it.isShown }
+
+    protected fun shown(): List<String> = views().filterIsInstance<TextView>().map { it.text.toString() }.toList()
+
+    protected fun cells() = views().filterIsInstance<RareCharCell>().associateBy { it.char }
+
+    // scrolled to where it is not shown: on a phone's height the last group's cells are below the groups above
+    protected fun cell(c: String): RareCharCell {
+        for (way in intArrayOf(1, -1)) {
+            while (c !in cells()) {
+                // till the list moves no more: at its end, or held still (a drag under way)
+                val was = list().computeVerticalScrollOffset()
+                list().scrollBy(0, way * list().height / 4)
+                idle()
+                if (list().computeVerticalScrollOffset() == was) break
+            }
+        }
+        return cells()[c] ?: error("no cell $c in ${cells().keys}")
+    }
+
+    protected fun said(cell: RareCharCell): String {
+        val info = AccessibilityNodeInfo.obtain()
+        cell.onInitializeAccessibilityNodeInfo(info)
+        val event = AccessibilityEvent.obtain(AccessibilityEvent.TYPE_VIEW_CLICKED)
+        cell.onInitializeAccessibilityEvent(event)
+        assertEquals("an event says what the node does", info.contentDescription?.toString(), event.contentDescription?.toString())
+        return info.contentDescription.toString()
+    }
+
+    protected fun list() = views().filterIsInstance<RecyclerView>().first()
+
+    protected fun switch() = views().filterIsInstance<MaterialSwitch>().single()
+
+    protected fun fragment() = st.page as RareCharsFragment
+
+    protected fun strip(group: Int) = views().filterIsInstance<CheckStrip>().first { it.contentDescription.toString().startsWith(s(group)) }
+
+    protected fun body(group: Int) = views().first { it !is CheckStrip && it.isClickable && it.contentDescription?.toString()?.startsWith(s(group)) == true }
+
+    protected fun cards() = views().filterIsInstance<MaterialCardView>().filter { it.tag?.toString()?.startsWith("view:rare/group/") == true }.toList()
+
+    protected fun openGroup(group: Int) {
+        body(group).performClick()
+        // laid out anew: the last group's cells stay the list's children till then
+        idle()
+        until("the group's grid") { !list().isLayoutRequested && cells().isNotEmpty() }
+    }
+
+    protected fun back() {
+        activity.onBackPressedDispatcher.onBackPressed()
+        idle()
+    }
+
+    protected fun title() = activity.supportActionBar!!.title.toString()
+
+    protected fun menuItem(title: Int): MenuItem {
+        idle()
+        val menu = shadowOf(activity).optionsMenu
+        return (0 until menu.size()).map { menu.getItem(it) }.first { it.title.toString() == s(title) }
+    }
+
+    protected fun tapUndo() {
+        val item = menuItem(R.string.undo)
+        assertTrue("↶ enabled", item.isEnabled)
+        item.javaClass.getMethod("invoke").invoke(item)
+        idle()
+    }
+
+    protected fun note() = shown().first { s(R.string.rare_chars_note_off).substringAfter(" · ") in it }
+
+    protected fun search(text: String) {
+        views().filterIsInstance<EditText>().single().setText(text)
+        idle()
+    }
+
+    protected fun file() = RareCharsManager.load()
+
+    protected fun leave() {
+        st.open(SettingsRoute.About)
+        until("saved") { "reloadEngine()" in api.calls }
+        api.calls.clear()
+    }
+
+    protected fun openPage() {
+        st.open(SettingsRoute.RareChars)
+        until("the cards") { cards().size == 4 }
+    }
+
+    protected fun snackbarUndo() = views().filterIsInstance<TextView>().first { it.text.toString() == s(R.string.undo) && it.hasOnClickListeners() }
+
+    protected fun rareRow(): Preference? {
+        val page = st.page as? PreferenceFragmentCompat ?: return null
+        fun all(g: PreferenceGroup): List<Preference> = (0 until g.preferenceCount).flatMap { i ->
+            val p = g.getPreference(i)
+            listOf(p) + ((p as? PreferenceGroup)?.let(::all) ?: emptyList())
+        }
+        return all(page.preferenceScreen).firstOrNull { it.title == s(R.string.rare_chars) }
+    }
+
+    companion object {
+        const val NO_READING = "𠀁" // U+20001: 扩展 B's, in the dictionary with no reading
+
+        fun cp(c: String) = c.codePointAt(0)
+
+        // past the table in the basic block (TestCharLevels; the JVM tests have no APK assets)
+        val grid: RareGrid by lazy {
+            fun read(c: String, level: CharLevel, vararg readings: Pair<String, Int>) = GridChar(cp(c), level, *readings)
+            rareGridOf(
+                listOf(
+                    read("炟", CharLevel.OUT, "da" to 2),
+                    read("犇", CharLevel.L3, "ben" to 1),
+                    read("㑇", CharLevel.L3, "zhou" to 4),
+                    read("髮", CharLevel.TRAD, "fa" to 4),
+                    read("荅", CharLevel.OUT, "da" to 1, "da" to 2),
+                    read("畣", CharLevel.OUT, "da" to 2),
+                    read("鎉", CharLevel.OUT, "da" to 2, "ta" to 4),
+                    read("龘", CharLevel.OUT, "da" to 2),
+                    read("龗", CharLevel.OUT, "ling" to 2),
+                    read("𤝰", CharLevel.EXT, "da" to 2),
+                ),
+                unread = mapOf(CharLevel.EXT to 1),
+            )
+        }
+
+        val many: RareGrid by lazy {
+            val syllables = listOf("ba", "ca", "da", "fa", "ga", "ha", "ka", "la", "ma", "na", "pa", "sa", "ta", "wa", "ya", "za")
+            rareGridOf((0 until 400).map { GridChar(0x9C00 + it, CharLevel.OUT, syllables[it % syllables.size] to 1) } + GridChar(cp("犇"), CharLevel.L3, "ben" to 1))
+        }
+    }
+}

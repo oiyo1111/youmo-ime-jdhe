@@ -1,0 +1,197 @@
+import { describe, expect, it } from '@ohos/hypium';
+import { FakeField } from './FakeField';
+import { KeyboardHarness } from './KeyboardHarness';
+import { harnessCase } from './Strict';
+import { Typing } from '../../../main/ets/ime/Typing';
+import { ImeEvents } from '../../../main/ets/ime/ImeEvents';
+import { inputMethodEngine } from '@kit.IMEKit';
+import { preferences } from '@kit.ArkData';
+
+// 连按两下空格打出 「。」
+const FULL_STOP: Map<string, preferences.ValueType> = new Map<string, preferences.ValueType>([['double_space', 'FullStop']]);
+
+// space tapped twice, [apartMs] between the taps
+function twoSpaces(h: KeyboardHarness, apartMs: number): void {
+  h.tap('space');
+  h.settle();
+  h.clock.advance(apartMs);
+  h.tap('space');
+  h.settle();
+}
+
+export default function typingHarnessTest() {
+  describe('TypingHarness', () => {
+    // the keys tapped through the scene, the real engine and text pack, the words into the field
+    it('nihaoTypesNiHao', 0, async () => harnessCase('TypingHarness/nihaoTypesNiHao', async () => {
+      const field = new FakeField();
+      const h = await KeyboardHarness.typing(field);
+      h.type('nihao');
+      h.tap('space');
+      h.settle();
+      const text = field.text;
+      h.close();
+      expect(text).assertEqual('你好');
+    }));
+    // the second case in the process: the engine opened again on its own files, the field the new one's
+    it('aSecondCaseTypesAnew', 0, async () => harnessCase('TypingHarness/aSecondCaseTypesAnew', async () => {
+      const field = new FakeField();
+      const h = await KeyboardHarness.typing(field);
+      h.type('women');
+      h.tap('space');
+      h.settle();
+      const text = field.text;
+      const preedit = Typing.shown.preedit;
+      h.close();
+      expect(text).assertEqual('我们');
+      expect(preedit).assertEqual('');
+    }));
+    // an app remaking its screen for a fold finishes and starts the same field again: the pinyin stays (Android's)
+    // @Uat("LS-73")
+    it('foldKeepsTheCodeForTheSameField', 0, async () => harnessCase('TypingHarness/foldKeepsTheCodeForTheSameField',
+      async () => {
+        const field = new FakeField();
+        const h = await KeyboardHarness.typing(field);
+        h.type('nihao');
+        Typing.resized();
+        h.clock.advance(300);
+        ImeEvents.inputStop();
+        h.switchField(field);
+        const kept = Typing.shown.preedit;
+        h.tap('space');
+        h.settle();
+        const text = field.text;
+        h.close();
+        expect(kept.length > 0).assertTrue();
+        expect(text).assertEqual('你好');
+      }));
+    // a fold tells more than one event: one after the app's stop, with no field, leaves the code for the field's return
+    // @Uat("LS-73")
+    it('aFoldsLaterEventKeepsTheCode', 0, async () => harnessCase('TypingHarness/aFoldsLaterEventKeepsTheCode',
+      async () => {
+        const field = new FakeField();
+        const h = await KeyboardHarness.typing(field);
+        h.type('nihao');
+        Typing.resized();
+        h.clock.advance(300);
+        ImeEvents.inputStop();
+        Typing.resized();
+        h.clock.advance(300);
+        h.switchField(field);
+        const kept = Typing.shown.preedit;
+        h.tap('space');
+        h.settle();
+        const text = field.text;
+        h.close();
+        expect(kept.length > 0).assertTrue();
+        expect(text).assertEqual('你好');
+      }));
+    // another field started after the fold (a web page's other box) takes the code away, as a finish would
+    // @Uat("LS-73")
+    it('foldThenAnotherFieldDropsTheCode', 0, async () => harnessCase('TypingHarness/foldThenAnotherFieldDropsTheCode',
+      async () => {
+        const field = new FakeField();
+        const h = await KeyboardHarness.typing(field);
+        h.type('nihao');
+        Typing.resized();
+        h.clock.advance(300);
+        ImeEvents.inputStop();
+        const other = new FakeField(inputMethodEngine.PATTERN_TEXT, inputMethodEngine.ENTER_KEY_TYPE_SEARCH);
+        h.switchField(other);
+        const preedit = Typing.shown.preedit;
+        h.close();
+        expect(preedit).assertEqual('');
+        expect(`${field.text}|${other.text}`).assertEqual('|');
+      }));
+    // a finish long after the fold is an ordinary one
+    it('aFinishLongAfterTheFoldDropsTheCode', 0, async () => harnessCase('TypingHarness/aFinishLongAfterTheFoldDropsTheCode',
+      async () => {
+        const field = new FakeField();
+        const h = await KeyboardHarness.typing(field);
+        h.type('nihao');
+        Typing.resized();
+        h.clock.advance(5000);
+        ImeEvents.inputStop();
+        h.switchField(field);
+        const preedit = Typing.shown.preedit;
+        h.close();
+        expect(preedit).assertEqual('');
+      }));
+    // the pair's second after a candidate committed: the mark after it
+    it('twoSpacesAfterPinyinTypeTheMark', 0, async () => harnessCase('TypingHarness/twoSpacesAfterPinyinTypeTheMark',
+      async () => {
+        const field = new FakeField();
+        const h = await KeyboardHarness.typing(field, FULL_STOP);
+        h.type('nihao');
+        twoSpaces(h, 0);
+        const text = field.text;
+        h.close();
+        expect(text).assertEqual('你好。');
+      }));
+    // the first typed a space: the mark in its place; a third is a space again, the pair used up
+    it('twoSpacesReplaceTheFirstAndAThirdIsASpace', 0, async () => harnessCase('TypingHarness/twoSpacesReplaceTheFirstAndAThirdIsASpace',
+      async () => {
+        const field = new FakeField();
+        const h = await KeyboardHarness.typing(field, FULL_STOP);
+        twoSpaces(h, 0);
+        const two = field.text;
+        h.tap('space');
+        h.settle();
+        const three = field.text;
+        h.close();
+        expect(two).assertEqual('。');
+        expect(three).assertEqual('。 ');
+      }));
+    // the first picked a part, the rest still typed: the second goes to the engine and uses the pair up all the same
+    it('aSecondSpaceStillTypingUsesThePairUp', 0, async () => harnessCase('TypingHarness/aSecondSpaceStillTypingUsesThePairUp',
+      async () => {
+        const field = new FakeField();
+        const h = await KeyboardHarness.typing(field, FULL_STOP);
+        h.type('nihao');
+        // the bar's list is the whole list; paged, as a hardware keyboard's window, it is the page Space picks from
+        Typing.hardwarePaging(true);
+        h.settle();
+        // a page that starts with a single character: Space picks it, hao left typed
+        for (let i = 0; i < 30 && (Typing.shown.candidates[0] ?? '').length !== 1; i++) {
+          Typing.key('pageDown', '');
+          h.settle();
+        }
+        const part = Typing.shown.candidates[0] ?? '';
+        h.tap('space');
+        h.settle();
+        const typing = Typing.composing();
+        h.tap('space');
+        h.settle();
+        h.tap('space');
+        h.settle();
+        const text = field.text;
+        h.close();
+        expect(part.length).assertEqual(1);
+        expect(typing).assertTrue();
+        expect(text.startsWith(part)).assertTrue();
+        expect(text.includes('。')).assertFalse();
+        expect(text.slice(-1)).assertEqual(' ');
+      }));
+    // too far apart: two spaces
+    it('twoSlowSpacesAreSpaces', 0, async () => harnessCase('TypingHarness/twoSlowSpacesAreSpaces', async () => {
+      const field = new FakeField();
+      const h = await KeyboardHarness.typing(field, FULL_STOP);
+      twoSpaces(h, 1000);
+      const text = field.text;
+      h.close();
+      expect(text).assertEqual('  ');
+    }));
+    // a field whose keys type themselves (a password's) keeps its spaces as typed
+    it('twoSpacesInAPasswordAreSpaces', 0, async () => harnessCase('TypingHarness/twoSpacesInAPasswordAreSpaces',
+      async () => {
+        // the engine opens in a field that types Chinese (a plain one opens none), as a password field is reached
+        const h = await KeyboardHarness.typing(new FakeField(), FULL_STOP);
+        const field = new FakeField(inputMethodEngine.PATTERN_PASSWORD);
+        h.switchField(field);
+        h.settle();
+        twoSpaces(h, 0);
+        const text = field.text;
+        h.close();
+        expect(text).assertEqual('  ');
+      }));
+  });
+}

@@ -1,0 +1,137 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+ */
+package org.fcitx.fcitx5.android.uat
+
+import org.fcitx.fcitx5.android.FcitxApplication
+import org.fcitx.fcitx5.android.data.prefs.AppPrefs
+import org.fcitx.fcitx5.android.data.theme.TestThemes
+import org.fcitx.fcitx5.android.input.KeyboardHarness
+import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneBoard
+import org.fcitx.fcitx5.android.input.keyboard.KeyMarkPosition
+import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyle
+import org.fcitx.fcitx5.android.input.keyboard.OneHanded
+import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
+import org.fcitx.fcitx5.android.input.shortcut.SwipeSlot
+import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
+import org.fcitx.fcitx5.android.scene.MarkFate
+import org.fcitx.fcitx5.android.scene.engine.FixedMeasurer
+import org.fcitx.fcitx5.android.ui.main.settings.SwipeFates
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/** What the settings page says of a way (SwipeFates) is what the keyboard draws of it, on every keyboard style. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(application = FcitxApplication::class, qualifiers = "w393dp-h851dp-port-440dpi")
+class SwipeFatesParityUatTest {
+    @get:Rule
+    val prefs = PrefsRule()
+
+    private val slotsPref get() = AppPrefs.getInstance().internal.keySwipes
+
+    private fun slots() = SwipeSlots.parse(slotsPref.getValue())
+
+    private fun setWays() {
+        val k = AppPrefs.getInstance().keyboard
+        prefs.set(k.swipeDownPosition, KeyMarkPosition.Bottom)
+        prefs.set(k.keyboardHeightPercent, 20)
+        prefs.set(k.keyboardHeightPercentLandscape, 34)
+        setSlots()
+    }
+
+    private fun setSlots() = prefs.set(
+            slotsPref,
+            SwipeSlots.Default
+                .with("full/j", false, SwipeSlot.Text("现在怎么样了"))
+                .with("full/q", true, SwipeSlot.Command(KeyCommand.Paste))
+                .with("fn/backspace", false, SwipeSlot.Text("删掉这一整句话")).serialize(),
+    )
+
+    private fun page(h: KeyboardHarness) = SwipeFates.Page(h.service, listOf(KeyboardHarness.PINYIN), emptyMap())
+
+    // Robolectric measures no text: every way would fit, as set
+    @Before
+    fun fixedWidths() {
+        SceneBoard.measurerFor = { FixedMeasurer }
+    }
+
+    @After
+    fun fontsWidths() {
+        SceneBoard.measurerFor = null
+    }
+
+    private fun parity(nine: Boolean = false, landscape: Boolean = false) {
+        if (landscape) RuntimeEnvironment.setQualifiers("w851dp-h393dp-land-440dpi")
+        setWays()
+        KeyboardHarness(TestThemes.PixelLight, keyboards = if (nine) KeyboardHarness.NINE_KEYS else null).start().use { h ->
+            val drawn = KeyboardHarness.boardCanvas(h.inputView)!!.scene!!.keys
+                .filter { it.copy == 0 && it.shortcut != null }.associate { it.shortcut!! to it.fates }
+            val seen = page(h).jobs(slots()).filter { it.landscape == landscape }.map(SwipeFates::made)
+            assertEquals(1, seen.size)
+            val said = seen.single().fates!!
+            assertTrue("no way set drawn", drawn.values.any { it.isNotEmpty() })
+            // not all as set: the comparison tells a way drawn otherwise (the nine keys' backspace is wide enough, so there
+            // both sides' as set is the check)
+            if (!nine) assertTrue("every way drawn as set: $drawn", drawn.values.flatMap { it.values }.any { it != MarkFate.AsSet })
+            assertEquals(drawn, said)
+        }
+    }
+
+    @Test
+    fun docked() = parity()
+
+    @Test
+    fun oneHanded() {
+        prefs.setStyle(KeyboardStyle.ONE_HANDED, side = OneHanded.Right)
+        parity()
+    }
+
+    @Test
+    fun floating() {
+        prefs.setStyle(KeyboardStyle.FLOATING)
+        parity()
+    }
+
+    @Test
+    fun splitLandscape() {
+        prefs.setStyle(KeyboardStyle.SPLIT)
+        parity(landscape = true)
+    }
+
+    @Test
+    fun nineKeysBackspace() = parity(nine = true)
+
+    private fun noNoteOfDown() {
+        setSlots()
+        KeyboardHarness(TestThemes.PixelLight).start().use { h ->
+            val seen = page(h).jobs(slots()).map(SwipeFates::made)
+            val keys = seen.flatMap { it.fates.orEmpty().keys }.toSet()
+            assertTrue(keys.isNotEmpty())
+            keys.forEach { assertNull(it, SwipeFates.note(h.service, seen, it, up = false)) }
+        }
+    }
+
+    @Test
+    fun noNoteOfAWayPlacedNowhere() {
+        prefs.set(AppPrefs.getInstance().keyboard.swipeDownPosition, KeyMarkPosition.None)
+        noNoteOfDown()
+    }
+
+    @Test
+    fun noNoteOfAWaySwitchedOff() {
+        prefs.set(AppPrefs.getInstance().keyboard.swipeDown, false)
+        noNoteOfDown()
+    }
+}

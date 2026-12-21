@@ -1,0 +1,300 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+ */
+package org.fcitx.fcitx5.android.scene.look
+
+import org.fcitx.fcitx5.android.scene.rules.KeyNames
+
+/**
+ * All a theme 3.0 draws the keyboard with. Every range is checked as it is made, so a file out of range does not read:
+ * the import fails with the reason instead of drawing a keyboard wrong.
+ */
+data class ThemeLook(
+    val palette: Palette,
+    val picture: Picture?,
+    val base: BoardBase,
+    val bar: BarBase,
+    val keys: Keys,
+    val text: Text,
+) {
+    init {
+        require(picture != null || (base !is BoardBase.Picture && bar !is BarBase.Picture && !keys.showsPicture())) {
+            "the picture is shown but there is none"
+        }
+    }
+
+    fun files(): List<String> {
+        val out = LinkedHashSet<String>()
+        picture?.let {
+            out += it.src
+            out += it.portrait.file
+            it.landscape?.let { l -> out += l.file }
+        }
+        keys.kinds().forEach { k ->
+            k.fill.file()?.let(out::add)
+            k.pressed.file()?.let(out::add)
+        }
+        keys.overrides.values.forEach { o ->
+            o.fill?.file()?.let(out::add)
+            o.pressed?.file()?.let(out::add)
+        }
+        text.keyFont?.let(out::add)
+        text.candidateFont?.let(out::add)
+        return out.toList()
+    }
+
+    /** Decoded ahead when the theme is picked. */
+    fun pictureBlurs(): Set<Int> {
+        val p = picture ?: return emptySet()
+        val out = LinkedHashSet<Int>()
+        if (base == BoardBase.Picture) out += p.blurDp
+        (bar as? BarBase.Picture)?.let { out += it.blurDp }
+        keys.kinds().forEach { k -> (k.fill as? KeyFill.Picture)?.let { out += it.blurDp } }
+        keys.overrides.values.forEach { o -> (o.fill as? KeyFill.Picture)?.let { out += it.blurDp } }
+        return out
+    }
+
+    /** Names to paths as read, paths to names as written. */
+    fun mapFiles(f: (String) -> String): ThemeLook = copy(
+        picture = picture?.let {
+            it.copy(
+                src = f(it.src),
+                portrait = it.portrait.copy(file = f(it.portrait.file)),
+                landscape = it.landscape?.let { l -> l.copy(file = f(l.file)) },
+            )
+        },
+        keys = keys.copy(
+            letter = keys.letter.mapFiles(f),
+            function = keys.function.mapFiles(f),
+            space = keys.space.mapFiles(f),
+            enter = keys.enter.mapFiles(f),
+            overrides = keys.overrides.mapValues { (_, o) ->
+                o.copy(fill = o.fill?.mapFile(f), pressed = o.pressed?.mapFile(f))
+            },
+        ),
+        text = text.copy(keyFont = text.keyFont?.let(f), candidateFont = text.candidateFont?.let(f)),
+    )
+}
+
+/** The three after theme 2.1's 21 came with 3.0, each what was drawn in its place before. */
+data class Palette(
+    val backgroundColor: Int,
+    val barColor: Int,
+    val keyboardColor: Int,
+    val keyBackgroundColor: Int,
+    val keyTextColor: Int,
+    val candidateTextColor: Int,
+    val candidateLabelColor: Int,
+    val candidateCommentColor: Int,
+    val altKeyBackgroundColor: Int,
+    val altKeyTextColor: Int,
+    val accentKeyBackgroundColor: Int,
+    val accentKeyTextColor: Int,
+    val keyPressHighlightColor: Int,
+    val keyShadowColor: Int,
+    val popupBackgroundColor: Int,
+    val popupTextColor: Int,
+    val spaceBarColor: Int,
+    val dividerColor: Int,
+    val clipboardEntryColor: Int,
+    val genericActiveBackgroundColor: Int,
+    val genericActiveForegroundColor: Int,
+    val keyBorderColor: Int = keyShadowColor,
+    val keyHintColor: Int = altKeyTextColor,
+    val toolbarIconColor: Int = altKeyTextColor,
+)
+
+data class Box(val left: Int, val top: Int, val right: Int, val bottom: Int)
+
+data class Crop(val file: String, val cropRect: Box?, val rotation: Int) {
+    init {
+        require(rotation % 90 == 0 && rotation in 0..270) { "rotation $rotation is not a quarter turn" }
+    }
+}
+
+/** [animated]: theme 4.0's animated `<picture>`, [blurDp] not drawn while it plays; the cuts are its still picture. */
+data class Picture(
+    val src: String,
+    val portrait: Crop,
+    val landscape: Crop?,
+    val brightness: Int,
+    val blurDp: Int,
+    val animated: Boolean = false,
+) {
+    init {
+        requireBrightness(brightness)
+        requireBlur(blurDp)
+    }
+}
+
+sealed interface BoardBase {
+    data object Color : BoardBase
+
+    data object Picture : BoardBase
+}
+
+sealed interface BarBase {
+    data object Transparent : BarBase
+
+    data object Color : BarBase
+
+    data class Picture(val blurDp: Int, val brightness: Int) : BarBase {
+        init {
+            requireBlur(blurDp)
+            requireBrightness(brightness)
+        }
+    }
+}
+
+data class NineSlice(val file: String, val insets: Insets, val pxPerDp: Int) {
+    init {
+        require(pxPerDp in 1..MAX_PX_PER_DP) { "pxPerDp $pxPerDp out of 1..$MAX_PX_PER_DP" }
+    }
+
+    companion object {
+        const val MAX_PX_PER_DP = 8
+
+        const val MAX_SIDE = 1024
+    }
+}
+
+data class Insets(val left: Int, val top: Int, val right: Int, val bottom: Int) {
+    init {
+        require(left >= 0 && top >= 0 && right >= 0 && bottom >= 0) { "negative insets" }
+    }
+
+    val isZero get() = left == 0 && top == 0 && right == 0 && bottom == 0
+}
+
+sealed interface KeyFill {
+    data object Color : KeyFill
+
+    data class Image(val slice: NineSlice) : KeyFill
+
+    data class Picture(val blurDp: Int, val brightness: Int) : KeyFill {
+        init {
+            requireBlur(blurDp)
+            requireBrightness(brightness)
+        }
+    }
+}
+
+sealed interface KeyPressed {
+    data object Darken : KeyPressed
+
+    data class Color(val argb: Int) : KeyPressed
+
+    data class Image(val slice: NineSlice) : KeyPressed
+}
+
+enum class KeyKind { Letter, Function, Space, Enter }
+
+data class KindStyle(val fill: KeyFill, val pressed: KeyPressed) {
+    internal fun mapFiles(f: (String) -> String) = copy(fill = fill.mapFile(f), pressed = pressed.mapFile(f))
+}
+
+enum class PressEffect { Tint, Ripple }
+
+enum class KeyLabel { Show, Hide }
+
+data class KeyOverride(val fill: KeyFill?, val pressed: KeyPressed?, val label: KeyLabel)
+
+/** Inside the key's cell, so a press on the gap is the key's. */
+data class Gap(val h: Int, val v: Int, val hLand: Int, val vLand: Int) {
+    init {
+        require(listOf(h, v, hLand, vLand).all { it in 0..MAX_GAP_DP }) { "gap out of 0..$MAX_GAP_DP" }
+    }
+
+    val vCompact: Int get() = compact(v)
+
+    val vLandCompact: Int get() = compact(vLand)
+
+    companion object {
+        const val MAX_GAP_DP = 24
+
+        /** One share for any gap, so a looser theme stays looser at 紧凑 too. */
+        const val COMPACT_V_PERCENT = 40
+
+        private const val PERCENT = 100
+
+        fun compact(dp: Int): Int = if (dp <= 0) 0 else maxOf(1, (dp * COMPACT_V_PERCENT + PERCENT / 2) / PERCENT)
+    }
+}
+
+/** An unknown board or key name is kept, not used. */
+data class Keys(
+    val blocks: Boolean,
+    val radiusDp: Int,
+    val borderDp: Int,
+    val shadowDp: Int,
+    val gap: Gap,
+    val press: PressEffect,
+    val letter: KindStyle,
+    val function: KindStyle,
+    val space: KindStyle,
+    val enter: KindStyle,
+    val overrides: Map<String, KeyOverride>,
+) {
+    init {
+        require(radiusDp in 0..MAX_RADIUS_DP) { "radiusDp $radiusDp out of 0..$MAX_RADIUS_DP" }
+        require(borderDp in 0..MAX_BORDER_DP) { "borderDp $borderDp out of 0..$MAX_BORDER_DP" }
+        require(shadowDp in 0..MAX_SHADOW_DP) { "shadowDp $shadowDp out of 0..$MAX_SHADOW_DP" }
+        overrides.keys.forEach { KeyNames.split(it) }
+    }
+
+    fun kind(kind: KeyKind) = when (kind) {
+        KeyKind.Letter -> letter
+        KeyKind.Function -> function
+        KeyKind.Space -> space
+        KeyKind.Enter -> enter
+    }
+
+    fun kinds() = listOf(letter, function, space, enter)
+
+    internal fun showsPicture() =
+        kinds().any { it.fill is KeyFill.Picture } || overrides.values.any { it.fill is KeyFill.Picture }
+
+    companion object {
+        const val MAX_RADIUS_DP = 24
+        const val MAX_BORDER_DP = 3
+        const val MAX_SHADOW_DP = 3
+
+        const val MAX_OVERRIDES = 400
+    }
+}
+
+data class Text(
+    val keyFont: String?,
+    val candidateFont: String?,
+    val keyWeight: Int,
+    val candidateWeight: Int,
+    val keyScale: Int,
+) {
+    init {
+        require(keyWeight in WEIGHTS && candidateWeight in WEIGHTS) { "a weight not in $WEIGHTS" }
+        require(keyScale in MIN_SCALE..MAX_SCALE) { "keyScale $keyScale out of $MIN_SCALE..$MAX_SCALE" }
+    }
+
+    companion object {
+        val WEIGHTS = listOf(300, 400, 700)
+        const val MIN_SCALE = 85
+        const val MAX_SCALE = 130
+    }
+}
+
+private const val MAX_BLUR_DP = 25
+
+private fun requireBlur(blurDp: Int) = require(blurDp in 0..MAX_BLUR_DP) { "blurDp $blurDp out of 0..$MAX_BLUR_DP" }
+
+private fun requireBrightness(brightness: Int) = require(brightness in 0..100) { "brightness $brightness out of 0..100" }
+
+private fun KeyFill.file() = (this as? KeyFill.Image)?.slice?.file
+
+private fun KeyPressed.file() = (this as? KeyPressed.Image)?.slice?.file
+
+private fun KeyFill.mapFile(f: (String) -> String) =
+    if (this is KeyFill.Image) KeyFill.Image(slice.copy(file = f(slice.file))) else this
+
+private fun KeyPressed.mapFile(f: (String) -> String) =
+    if (this is KeyPressed.Image) KeyPressed.Image(slice.copy(file = f(slice.file))) else this

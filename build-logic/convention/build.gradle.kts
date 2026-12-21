@@ -1,0 +1,74 @@
+import org.gradle.accessors.dm.LibrariesForLibs
+
+plugins {
+    `kotlin-dsl`
+    kotlin("plugin.serialization") version embeddedKotlinVersion
+    `java-gradle-plugin`
+}
+
+dependencies {
+    compileOnly(libs.android.gradlePlugin)
+    compileOnly(libs.kotlin.gradlePlugin)
+    compileOnly(libs.aboutlibraries.plugin)
+    compileOnly(libs.detekt.gradlePlugin)
+    implementation(libs.kotlinx.serialization.json)
+    // Version catalog in convention plugins: https://github.com/gradle/gradle/issues/15383#issuecomment-779893192
+    implementation(files(LibrariesForLibs::class.java.protectionDomain.codeSource.location))
+    testImplementation(libs.junit)
+}
+
+gradlePlugin {
+    plugins {
+        register("androidAppConvention") {
+            id = "youmo.app-convention"
+            implementationClass = "AndroidAppConventionPlugin"
+        }
+        register("androidLibConvention") {
+            id = "youmo.lib-convention"
+            implementationClass = "AndroidLibConventionPlugin"
+        }
+        register("buildMetadata") {
+            id = "youmo.build-metadata"
+            implementationClass = "BuildMetadataPlugin"
+        }
+        register("detektConvention") {
+            id = "youmo.detekt"
+            implementationClass = "DetektConventionPlugin"
+        }
+        register("voiceData") {
+            id = "youmo.voice-data"
+            implementationClass = "VoiceDataPlugin"
+        }
+        register("handwritingData") {
+            id = "youmo.handwriting-data"
+            implementationClass = "HandwritingDataPlugin"
+        }
+        register("engineData") {
+            id = "youmo.engine-data"
+            implementationClass = "EngineDataPlugin"
+        }
+        register("unitTestResources") {
+            id = "youmo.unit-test-resources"
+            implementationClass = "UnitTestResourcesPlugin"
+        }
+        register("assetPacks") {
+            id = "youmo.asset-packs"
+            implementationClass = "AssetPacksPlugin"
+        }
+        register("nativeAppConvention") {
+            id = "youmo.native-app-convention"
+            implementationClass = "NativeAppConventionPlugin"
+        }
+    }
+}
+
+// files the tests read by path, as inputs so an edit to one alone reruns them
+tasks.named<Test>("test") {
+    val repo = rootDir.parentFile
+    inputs.files(
+        repo.resolve("app/packs.properties"),
+        repo.resolve("lib/ime-core/src/main/kotlin/org/fcitx/fcitx5/android/pack/PackManifest.kt"),
+        fileTree(repo.resolve("gradle")) { include("voice-pack-v*.sha256", "voice-fun-pack-v*.sha256") },
+        fileTree(repo.resolve("app/pack-keys")),
+    ).withPropertyName("repoFiles").withPathSensitivity(PathSensitivity.RELATIVE)
+}

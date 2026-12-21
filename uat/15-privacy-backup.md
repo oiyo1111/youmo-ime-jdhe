@@ -1,0 +1,485 @@
+# 15 隐私、密码框、备份与恢复
+
+区域代号 `PR`。
+
+## 隐私与权限
+
+### PR-01 [P0] 不联网
+- **前提**：设备上装了要测的版本。
+- **操作**：在系统 **设置 → 应用 → 幽默输入法 → 权限**（或"应用详情"）里看权限；在电脑上跑 `adb shell dumpsys package io.github.sraw.youmo | grep -A20 "requested permissions"`。
+- **预期**：没有"网络"或 `android.permission.INTERNET`；只有振动和录音（录音只在第一次用语音输入时才问）。
+- **JVM**：`BackupUatTest.noNetwork`（合并后的清单只要振动和录音、没有 INTERNET）；设备上不跑。
+
+### PR-02 [P1] 存储、通讯录等权限一个都不要
+- **前提**：同 PR-01。
+- **操作**：看系统的权限页。
+- **预期**：没有通知、通讯录、位置、存储、相机权限；导入导出文件走的是系统文件选择器。
+- **JVM**：`BackupUatTest.noStorageContactsOrOtherPermissions`（没有通知、通讯录、位置、存储、相机、录音）；设备上不跑。
+
+### PR-03 [P0] 密码框里自动用英文，字母直接上屏
+- **前提**：B0（当前是拼音）。
+- **操作**：点「密码」框，看空格键；点 n i h a o。
+- **预期**：空格键上显示"英文"；没有候选，框里是 5 个圆点（内容是 nihao）。
+- **JVM**：`KeyboardUatTest.passwordFieldTypesEnglishWithNumberRow`（告诉引擎是密码、英文时空格写着英文、上方点 **数字行** 后是一排数字、字母发给引擎；图）；设备上留作冒烟：密码框里切到英文是宿主（`InputContexts`）做的，只有设备上看得到。
+
+### PR-04 [P1] 离开密码框回到原来的输入法
+- **前提**：B0，添加了五笔并切到五笔。
+- **操作**：点「密码」框；再点「普通文本」框，看空格键，点 q。
+- **预期**：在密码框里是英文；回到「普通文本」框后空格键上是"五笔"，q 出五笔候选（「我」）。
+- **JVM**：`HostCasesUatTest.leavingAPasswordFieldGoesBackToTheInputMethodBefore`（密码框英文，离开回五笔）；设备上不跑。
+
+### PR-05 [P1] 密码框里工具栏展开着，数字行是工具栏上的一个按钮
+- **前提**：B0。
+- **操作**：点「密码」框，看键盘上方（截图）；点工具栏上的 **数字行**（截图）；点那一排里的 1、2、3；在数字行上往右划一段；点最左边的菜单键；再点一次菜单键；再点一次菜单键（收起→展开→再收起）；在 ⌄ 上往左划一段；点「普通文本」框，看工具栏，再展开工具栏看；工具栏展开着再点「密码」框，点菜单键收起，回「普通文本」框看。
+- **预期**：键盘上方是展开的工具栏，菜单键后面第一个是 **数字行**（1 2 3 4 的图标，读屏念「数字行」），后面是自己选的工具栏按钮和 **⋯**，右边的按钮照常（密码框里没有麦克风、手写灰着）；栏窄、工具栏放不下时 **数字行** 也总在栏上（排第一）。点 **数字行** 后键盘上方换成 1–0 一排数字键；点 1、2、3 后框里多了 3 个圆点（内容是 123）；往右划后回到展开的工具栏。点菜单键工具栏收起，接着打字、退格都不自己展开（再点才展开；收起键盘再点进这个框，又回到展开）；在 ⌄ 上往左右划也出数字行（和以前一样）。「普通文本」框里工具栏是收着的（前提里它收着，在密码框里收起→展开→再收起不会让下个框展开），展开后工具栏上没有 **数字行**；在「普通文本」里自己展开过的工具栏，到密码框里收起后回来仍是展开的（收的只是密码框那一次）。密码框里换成数字键盘（自带数字的键盘）时没有 **数字行**，工具栏照普通框的样子（收着，展开过就展开）。
+- **JVM**：`ToolbarSituationsUatTest.aPasswordsBarIsTheToolbarItsDigitsRowAButton`（密码框切到英文后栏上是展开的工具栏、第一个是数字行；点了是 1–0 一排，点 1 2 3 发 1 2 3 的键；划走回工具栏；⌄ 侧划出数字行；菜单键收起后不自己展开；普通框没有数字行）、`ToolbarSituationsUatTest.foldingAPasswordsToolbarLeavesTheUsersOwnOpen`（普通框里展开的工具栏，密码框里收起后回来仍展开；没展开过的，密码框里收起→展开→再收起后下个框仍收着）；设备上手工跑（还没写成脚本）。
+
+### PR-07 [P1] 不要个性化学习的输入框里不学习
+<!-- learning: U-87 U-90 -->
+- **前提**：B0；打开一个要求"不要个性化学习"（`IME_FLAG_NO_PERSONALIZED_LEARNING`，浏览器无痕标签页里的框都这样要求）的输入框，点它。模拟器上用调试包的测试宿主：`TypingHostActivity` 带 `--ez noLearning true`（见 README"测试宿主"）；真机上也可以用 Chrome 的无痕标签页打开测试页的「普通文本」框。
+- **操作**：在这个框里点 w a n g x i a o m i n g，依次点「汪」「小明」，清空，再这样做一次；第三次点 w a n g x i a o m i n g；然后打开 **词库与短语 → 用户词库**。
+- **预期**：第三次第一个仍是「王小明」（不学，排序照旧）；用户词库里没有「汪小明」。
+- **JVM**：`PrivacyUatTest.aFieldThatAsksNotToLearnLearnsNothing`（:lib:ime-eval:uatTest，真数据）（不要个性化学习的框里选两次后仍是王小明，用户词库没有汪小明）；设备上不跑。
+
+### PR-08 [P1] 敏感的剪贴板内容显示为圆点
+- **前提**：B0，**剪贴板与表情 → 隐藏敏感信息** 开着（默认）；设备是 Android 13 或更新。把一段标为敏感（`ClipDescription.EXTRA_IS_SENSITIVE`）的文字「mima1234」放上剪贴板，就像密码管理器复制密码：模拟器上用调试包的测试宿主 `TypingHostActivity` 带 `--es sensitiveClip mima1234`（见 README"测试宿主"），真机上也可以用 Bitwarden、Google 密码管理工具复制一个密码。
+- **操作**：回测试页点「普通文本」框，看剪贴板提示；打开剪贴板面板。
+- **预期**：提示和面板里那一条都显示成圆点（•），哪里都没有明文「mima1234」。
+- **JVM**：`ImeSwitchUatTest.aSensitiveClipIsShownAsDots`（标为敏感的剪贴板内容在栏上和面板里都是圆点，没有明文；图）；设备上不跑。
+
+## 备份与恢复
+
+### PR-10 [P0] 备份全部，从备份恢复；恢复时设置、短语照备份覆盖，剪贴板的最近条目不动
+<!-- learning: U-100 -->
+- **前提**：B0-设置，在 **词库与短语 → 自定义短语** 里加 `dz` → 北京市海淀区，手动加一个词「澜境花园」（拼音 lan jing hua yuan；没加时这个拼音第一个是整句拼出的「蓝鲸花园」），按 WD-11 把 `dict-words.txt` 并入基础词库。
+- **操作**：**备份与恢复 → 备份全部**，存到"下载"；重置应用（README「重置」）；**备份与恢复 → 从备份恢复**，选那个文件并确认；等应用重启；回测试页打 d z，再打 lanjinghuayuan，看词库页，打 k e m i a o t a n g p u。接着加一个短语 `yx` → test@example.com，把 **实体键盘 → 每页候选数** 改成 5，在「长文本」框里选中「公园」复制；从同一个备份再恢复一次；看 **实体键盘 → 每页候选数**；回测试页点底排的 **，**，打 y x，打开剪贴板面板。
+- **预期**：备份得到 `youmo_<时间>.youmobackup`，提示「已备份到 …」；选好文件后的确认框写着「这是幽默输入法 … 做的备份。恢复会覆盖设置、自定义短语、常用词、生僻字屏蔽、语音写法和快速输入，标点用自带的…剪贴板最近记录不动…恢复前的样子留 7 天…」（字符串 `confirm_import_android_backup`）；应用自动重启；`dz` 出「北京市海淀区」，「澜境花园」排第一；词库页"基础词库"一节列出 dict-words 和它的词数；合好以后（备份不带合成的 `merged.ymd`，恢复后重新合，小词库几秒）kemiaotangpu 候选里有「氪喵糖铺」；备份里的词库是 `data/pinyin/dictionaries/dict-words.txt.gz`，没有 `merged.ymd` 和 `.tmp` 文件（`unzip -l` 看）；第二次恢复后每页候选数回到 7（设置被备份覆盖），`yx` 那条短语没有了（自定义短语照备份覆盖），点 **，** 打出「，」（自带的标点表：0.6.1 起备份里的标点表不恢复，PR-62），剪贴板最近页里备份之后复制的「公园」还在（备份不带最近条目，恢复不动手机上的；收藏合并，见 PR-70）。
+- **JVM**：`BackupUatTest.aBackupRestoredReplacesSettingsAndPhrasesItsPunctuationTableDropped`（备份里是 dict-words.txt.gz、没有 merged.ymd 和 .tmp；恢复后设置、短语照备份覆盖，标点表没有了，启动后有氪喵糖铺）；设备上留作冒烟（从选文件、确认、重启到打字看整条）。
+
+### PR-10a [P1] 在已有导入词库的手机上恢复 0.3.2 的备份
+- **前提**：B0-设置，按 WD-11 把 `dict-words.txt` 并入基础词库；按 WD-14u 的做法做好带 dict-words 的 0.3.2 备份 `youmo_032.zip` 放到"下载"；然后在词库页把 dict-words **关闭**。
+- **操作**：不重置，**备份与恢复 → 从备份恢复** 选 `youmo_032.zip` 并确认；等应用重启；回测试页打 k e m i a o t a n g p u（没有就过几秒再打，最多一分钟）；看词库页和词库目录（以 root 看 `/data/data/<包名>/files/host-data/pinyin/dictionaries`，模拟器上 `adb root` 后直接 `adb shell`）。
+- **预期**：一分钟内 kemiaotangpu 的候选里有「氪喵糖铺」（照备份是开着的）；词库页"基础词库"一节 dict-words 只有一行，已开启；词库目录里只有 `dict-words.txt.gz`（和 `merged.ymd`），没有 `dict-words.txt`、`dict-words.txt.gz.disable`。
+- **JVM**：`BackupUatTest.a032BackupOverAnImportOfTheNameOff`（手机上关着的同名词库被 0.3.2 的备份换成开着的一行，有氪喵糖铺）；设备上不跑。
+
+### PR-10b [P1] 恢复这一版的备份，词库在手机上已关闭：照备份开着，只有一行
+- **前提**：B0-设置，按 WD-11 把 `dict-words.txt` 并入基础词库（开着）；**备份与恢复 → 备份全部** 存到"下载"；然后在词库页把 dict-words **关闭**。
+- **操作**：不重置，**备份与恢复 → 从备份恢复** 选刚才的备份并确认；等应用重启；回测试页打 k e m i a o t a n g p u（没有就过几秒再打，最多一分钟）；看词库页和词库目录。
+- **预期**：一分钟内 kemiaotangpu 的候选里有「氪喵糖铺」；词库页"基础词库"一节 dict-words 只有一行，已开启（备份里的较新，胜出）；词库目录里只有 `dict-words.txt.gz`（和 `merged.ymd`），没有 `dict-words.txt.gz.disable`。
+- **JVM**：`BackupUatTest.thisBuildsBackupOverItsDictionaryTurnedOff`（备份里开着的较新，胜出：只有 dict-words.txt.gz，有氪喵糖铺）；设备上不跑。
+
+### PR-34 [P1] 保存界面开着时转屏，备份全部仍带着学到的
+<!-- learning: U-100 F3094 -->
+- **前提**：B0-设置，按 PY-34 让「汪小明」成为你的词（wangxiaoming 第一个是「汪小明」）。
+- **操作**：**备份与恢复 → 备份全部**；保存界面开着时把屏幕转成横屏，再点 **保存**；转回竖屏。按 PR-10 重置应用，从这个文件恢复；回测试页点 w a n g x i a o m i n g。
+- **预期**：「汪小明」排第一（转屏后页面重建，导出的仍是带学习的那份）。
+
+### PR-12 [P1] 剪贴板的最近条目不进备份，标为敏感的更不进；0.7.1 的备份里敏感的也不在
+- **前提**：B0，按 PR-08 的前提把敏感的「mima1234」放上剪贴板，再在「长文本」框里复制「公园」；剪贴板面板里两条都在；然后 **备份全部**。
+- **操作**：重置应用，从这个备份恢复；回测试页打开剪贴板面板。
+- **预期**：两条都不在（0.7.2 起的备份只带没标敏感的收藏）。换成 0.7.1 做的备份：「公园」在，敏感的那条（圆点那条）不在。
+- **JVM**：`LegacyBackupGoldenTest.theNewBackupHasEveryFileTheOldHadButTheClipboard`（没有剪贴板库，敏感的收藏的字哪个文件里都没有）、`BackupUatTest.aSensitiveClipboardEntryIsNotBackedUp`（0.7.1 的格式：恢复后剪贴板只有公园）；设备上不跑。
+
+### PR-13 [P1] 覆盖安装保留数据和资源包
+- **前提**：装着正式版，导入了文字包（没有语音包），加了词「澜境花园」（拼音 lan jing hua yuan）。
+- **操作**：直接安装同版本的正式包（`adb install -r`，不卸载）；再导入语音包；打 lanjinghuayuan；长按空格。
+- **预期**：安装成功；键盘不提示导入文字包；「澜境花园」还在，排第一（同 WD-03）；导入语音包后长按空格是语音输入（第一次会问录音权限）。
+
+### PR-14 [P0] 从上一版升级后设置原样沿用
+- **前提**：装着上一版正式版（现在是 v0.6.2，不是要测的这一版），在它的设置里添加 **双拼**、把它拖到英文前面，状态面板切到 **繁体**，**通用输入 → 性能档位** 选「低档」，加自定义短语 `dz` → 「北京市海淀区」，**实体键盘** 里每页候选数设成 5，**外观 → 主题** 里导入一个带背景图的主题（网页制作页做的）并用上；**外观 → 大小与样式** 里 **按键圆角** 选「直角」、**横向间距** 和 **纵向间距** 都选「宽松」，**按键 → 上滑图标位置** 选「底部」；**按键** 里 **上滑**、**下滑** 都关掉。0.4 及更早不再直接升级（要先升到 0.6.2），`uat/fixtures/upgrade` 的 0.3.x、0.4.0 夹具不用在这里；v0.5.x 的夹具还没有（做夹具的 `uat/fixtures/upgrade/make.py` 还是 redroid 的，没搬到模拟器）。
+- **操作**：不卸载，直接安装要测的这一版正式版（`adb install -r`），再在 **设置 → 资源包** 导入这一版的文字包（`uat/tools/uat.py packs --port <端口> --no-voice` 只用于模拟器的 debug 包；正式版经文件选择器导入）；打开设置看 **输入法**、**通用输入**（含 **性能档位**）、**实体键盘**、自定义短语、**按键**（**滑动方向**、**滑动图标位置**）、**外观 → 主题**；回测试页弹出键盘，看状态面板，打 g u o j i a、d z，长按 **符** 打 y a w n。
+- **预期**：输入法列表和顺序和升级前一样；繁体还开着，guojia 打出「國家」；**性能档位** 仍是低档（摘要是「低档：只按词频和搭配，最省电」）；dz 第一候选是「北京市海淀区」；快速输入里 yawn 出颜文字；每页候选数是 5；导入的主题还在主题列表里、仍在用，键盘上背景图照样显示；键是直角、键之间缝隙比默认宽，**外观 → 大小与样式** 里 **按键圆角**「直角」、**横向间距**、**纵向间距**「宽松」照旧（0.5.1 起这些就是这里的设置，压在主题上，不再存进主题，所以从 0.5.1 及以后升级不提示「跟着主题走」，那条提示只在从 0.5.0 及更早升级时出现）；**按键 → 滑动方向** 写「都关着」；在那里勾回 **上滑** 后，**滑动图标位置** 的上滑是「底部」，字母键的小字在字母下面；**外观 → 主题** 里导出那个主题，解开是最外层一个 `theme.xml`（4.0），背景图在包里，导回来样子不变（键的直角、宽松是 **大小与样式** 的设置，不在包里）；强停应用再弹出键盘，以上都照旧、不再提示（性能档位摘要仍以「低档」开头）。另跑一次档位没改过的分支：升级前 **性能档位** 保持 0.6.2 的默认（高档；特意选了高档的分不出来，一样）；升级后摘要是「自动：根据 CPU 性能推荐（本机：X）」，X 和 **⋮ → 关于** 的 **本机处理器** 一致（同 ST-199），强停后不变。另跑一次动态取色的分支：升级前主题选动态取色的内置主题（Monet），**按键圆角** 选「直角」，设一个字母密码锁屏；升级后先弹出一次键盘（让新版本的输入法进程跑一次，把这个样式存进解锁前也读得到的地方），再重启手机，不解锁，在锁屏的密码框弹出键盘：键是直角（首次解锁前也读得到这个样式）。这一条在发版时用正式版跑。
+
+### PR-75 [P0] 从 0.7.1 升级后学到的词、固定、往后排、加的词、屏蔽都还在（引擎换成 Rust）
+- **前提**：装着 v0.7.1 正式版（Kotlin 引擎），导入它的文字包。在「普通文本」框照 PY-34 把「汪小明」一段段选两次；在 **词库与短语** 添加「澜境花园 lan jing hua yuan」；打 s h i，长按第三个候选选 **固定首位**；打 t a，长按第一个候选选 **往后排**；打 n i h a o，长按第二个候选选 **屏蔽** 并确定。记下这三个词。
+- **操作**：不卸载，直接安装要测的这一版正式版（`adb install -r`，签名一致）；回测试页弹出键盘，打 w a n g x i a o m i n g、l a n j i n g h u a y u a n、s h i、t a、n i h a o 看候选；打开 **⋮ → 开发者** 看那一行。
+- **预期**：「汪小明」「澜境花园」排第一；s h i 的第一个是固定的那个词；t a 的第一个不是往后排的那个；n i h a o 的候选里没有屏蔽的词（升级后第一个键由 Rust 引擎直接读 0.7.1 留下的文件，两个引擎的格式一样）。开发者页那一行是「引擎出错（panic）0 次」，没有「引擎没能加载」。这一条在发版时用正式版跑。
+
+### PR-76 [P1] 恢复的备份里学习记录读不出来：另放一边、提示一次，键盘照常
+- **前提**：B0-设置；一份「备份全部」的 zip，里面的学习记录读不出来（更新的版本做的、空的或改坏的）。手工做不出合适的坏文件：设备上用 debug 包 `run-as` 在恢复留下学习记录的地方（`files/engine/learn.restore/<时间>/learning.fxlb`）放 3 个乱码字节代替这份备份的恢复（脚本 pr76，正式包上阻塞）。
+- **操作**：先照 PY-34 在手机上学「汪小明」；从这份备份恢复；应用重启后打字，打 w a n g x i a o m i n g；再重启一次。
+- **预期**：应用重启后键盘第一次弹出时，键盘上方提示一次（约 2 秒）「恢复的备份里学到的读不出来（更新的版本做的，或文件坏了），没有并进来。手机上原来学到的照常使用。」，日志里记一次「a restored backup's learning does not read: set aside」；那份另放到 `files/engine/learn.restore.unreadable/`，不再每次启动都试，再重启不再提示；手机上原来学到的、加的词照常（「汪小明」仍排第一），键盘照常打字，Rust 引擎不因此 panic；它后面另一份读得出的照样并进来。
+- **JVM**：Rust 的 restore_stash.rs `a_log_of_another_format_is_unreadable_not_a_panic`、ffi `a_stash_that_does_not_read_is_set_aside_and_told_apart`（报成 `RESTORE_UNREADABLE`）、`RustEnginesTest`（换回 `RestoreStash.Unreadable`）+ `EngineBridgeTest.whatTheEngineCouldNotReadOrWriteIsSaidInItsOwnWords`（这句提示，一个进程一次）；设备上的冒烟只看胶水：提示一次、另放一边、照常打字、再重启不提示（日志和「后面另一份照样并进来」只在 JVM 上查）。
+
+### PR-42 [P1] 设置读不出或没搬好时提示，不覆盖、不备份
+- **前提**：B0-设置，已有自定义短语 `dz` →「北京市海淀区」（同 WD-18）；设置文件读不出来，或这次启动没能把设置、数据目录放到位（手工触发不了，只在 JVM 上做）。
+- **操作**：打开键盘打字；改一项输入设置；键盘上打 `dz`，长按「北京市海淀区」以外的一个候选选 **以自定义词组的方式置顶**、再长按「北京市海淀区」选 **从自定义词组中删除**，再打 `dz`；**外观 → 主题** 里建一个带背景图的自定义主题并保存；**备份与恢复** 里点 **备份全部**、**从备份恢复**。
+- **预期**：设置读不出来时提示"部分输入设置读取失败……"，读不出来的那份原样保留、不被默认值覆盖；设置没放到位时提示"输入设置暂时无法就位……"，这次打字可能用的是默认设置，改动在重启手机前不保存；数据没放到位时提示"你添加的内容和设置这次无法就位，暂时不能修改、备份或恢复……"，编辑器和备份、恢复都拒绝操作；`dz` 的置顶、删除都不生效（再打 `dz` 候选和之前一样）；主题页保存时提示这句，主题列表里没有多出主题。
+- **JVM**：`KotlinHostTest.anUnreadableFileIsNeverWrittenOverAndTheUserIsTold`、`KotlinHostTest.filesNotSettledAreReadButNotWrittenAndTheUserIsTold`（提示和不写）、`UserDataManagerTest.aBackupAndARestoreAreRefusedWhileNotSettled`（备份、恢复被拒）、`EngineBridgeTest.theKeyboardsPinIsRefusedWhereTheFileWouldBeLost`、`EngineBridgeTest.theKeyboardsPinIsRefusedWhereDataIsNotSettled`、`ThemeFilesManagerTest.themesNotSettledAreNotWritten`（主题不写）；各页面上的提示文字不在内；设备上不跑。
+
+### PR-15 [P1] 本应用自己的输入框什么都不学
+- **前提**：B0-设置。
+- **操作**：点设置页顶上的搜索框；打 n i h a o，点第二个候选；打开符号面板点一个没用过的符号（例如 ※）；打 `1+1=`（数字键盘）；回测试页「普通文本」框打 n i h a o 看第一、二候选，打开符号面板看"最近使用"；打开 **词库与短语 → 用户词库**。
+- **预期**：搜索框里打 `1+1=` 时栏上没有"= 2"（不读本应用框里的字）；回测试页 nihao 的候选和平时一样（第二候选没被学到前面）；符号面板的"最近使用"里没有 ※；用户词库里没有新词（见 docs/keyboard.md「本应用的输入框」）。
+- **JVM**：`OwnFieldUatTest.thisAppsOwnFieldLearnsNothing`（引擎被告知不学、不读框里的字）、`OwnFieldUatTest.thisAppsOwnFieldKeepsNoRecentSymbolAndReadsNoSum`（本应用的框里 1+1= 栏上没有「= 2」、点过的符号不进最近使用；别的应用的框里有「= 2」作对照）；设备上不跑。
+
+### PR-16 [P1] 本应用的输入框里退格删掉的字不再当前文
+- **前提**：B0-设置。
+- **操作**：点设置页顶上的搜索框，切到拼音；打 z a i 记下第一候选；清空；打 w o 选「我」；点 ⌫ 删掉它（框里空了）；再打 z a i。
+- **预期**：最后第一页候选的顺序和开头一样（删掉的「我」不影响排序）。这个框不学习，删掉的字也不留作前文（见 docs/keyboard.md「本应用的输入框」）。
+- **JVM**：`OwnFieldEngineUatTest.whatWasDeletedInTheAppsOwnFieldIsNotTheTextBefore`（:lib:ime-eval:uatTest，真数据：删掉的「我」不当前文；另有对照行确认「我」当前文时候选会变）；设备上不跑。
+
+### PR-40 [P1] 备份里带着拼音和双拼的键盘
+- **前提**：B0-设置。**输入法 → 拼音** 的「键盘」改成「14 键」；添加「双拼」，它的「键盘」改成「18 键」。
+- **操作**：**备份全部** 存到"下载"；把两个「键盘」都改回「全键盘」；**从备份恢复** 选刚才的文件并确认；应用重启后看拼音页和双拼页的「键盘」，回测试页点「普通文本」框，再换到双拼。
+- **预期**：拼音的「键盘」是「14 键」、双拼的是「18 键」；框里拼音是 14 键，换到双拼是 18 键。
+- **JVM**：`BackupUatTest.aBackupBringsPinyinsAndShuangpinsKeyboards`（备份带着拼音 14 键、双拼 18 键，恢复后两项照备份）；这两项决定的键盘见 `PinyinKeyboardScreenshotTest`、`ShuangpinKeyboardScreenshotTest`；设备上不跑。
+
+## 学习的开关和清除
+
+### PR-17 [P0] 不用我的输入习惯：像刚装好，只有屏蔽照常
+<!-- learning: U-93 D21 -->
+- **前提**：B0，按 PY-34 让「汪小明」成为你的词，打 s h i，长按第五个候选（记作 C）选 **固定首位**，按 PY-29 屏蔽「是」，在 **词库与短语 → 自定义短语** 里加 `dz` → 北京市海淀区，在表情面板里点过「😀」（它在"最近使用"里）。
+- **操作**：点工具栏 **⋯**，点 **不用我的输入习惯**；看弹出的提示，点 **返回键盘** 后看工具栏；点 w a n g x i a o m i n g；点 ⌫，点 s h i；点 ⌫，点 d z；打开表情面板；再点 **⋯** 看这一项；打开 **词库与短语 → 用户词库**，看页顶的 **用我的输入习惯**，打开它；回测试页看 **⋯** 里这一项，点 s h i，点 ⌫，点 d z，再打开表情面板。
+- **预期**：点的那一刻键盘上方提示 1 秒"已不用我的输入习惯，在 ⋯ 里恢复"（点它就消失，⋯ 面板不受影响），工具栏上不留标记；wangxiaoming 第一个是「王小明」，没有「汪小明」；shi 第一个是原来排在「是」后面的那个（「是」屏蔽了），不是 C，候选里仍没有「是」；dz 没有短语；表情面板里没有"最近使用"；**⋯** 里这一项变成 **恢复我的输入习惯**；用户词库页顶的开关是关着的（和 ⋯ 里的是同一个），打开后 **⋯** 里又是 **不用我的输入习惯**，shi 第一个又是 C、仍没有「是」，dz 第一个是「北京市海淀区」；"最近使用"回来，「😀」还在。
+- **JVM**：`WordsUatTest.notUsingMyHabitsAsFreshlyInstalledButForWhatIsBlocked`（:lib:ime-eval:uatTest，真数据：打字和词库这一半）、`HabitsUatTest.offTheEntrySaysToRestoreAndTheRecentEmojiAreGoneTillOn`（⋯ 里关掉后这一项变成恢复、表情的最近使用空了，打开后 😀 回来）、`HabitsUatTest.theSwitchOnTopOfTheUserWordsIsTheSameAsInTheStatusArea`（用户词库页顶的开关是同一个）、`MotionNoticeUatTest.habitsOffAndOnEachSaidTheNewInTheOldsPlace`（提示条的字）；设备上不跑。
+
+### PR-17a [P1] 不用我的输入习惯：并入基础词库的词照样打得出，拼音和码表都是
+<!-- learning: U-93 -->
+- **前提**：B0-设置，按 WD-11 把 `dict-words.txt` 并入基础词库；添加五笔，等约 5 秒；在用户词库里手动加「鲸园」（jing yuan）。
+- **操作**：点 **⋯ → 不用我的输入习惯**；拼音里打 l i a n g z i w e n h u a c u n、j i n g y u a n；切到五笔点 j b y s；最后 **恢复我的输入习惯**。
+- **预期**：拼音里有「量子文化村」（基础词库是设置，不是习惯），jingyuan 里没有手动加的「鲸园」；五笔 j b y s 的候选里有「量子计算机」「量子文化村」。
+- **JVM**：`PrivacyUatTest.notUsingHabitsTheBaseDictionaryStillTypes`（:lib:ime-eval:uatTest，真数据）（合并文件里的量子文化村照样打得出，手动加的鲸园没有，五笔 jbys 有量子计算机、量子文化村）；设备上不跑。
+
+### PR-17b [P2] 不用我的输入习惯：码表里「日期」带出自带的日期，不看自己的短语
+- **前提**：B0-设置；添加五笔；在 **词库与短语 → 自定义短语** 里加 `rq` → 我的日期（这时码表里「日期」后面不再带自带的日期）。
+- **操作**：切到五笔，点 j j a d；点 **⋯ → 不用我的输入习惯**，再点 j j a d；最后 **恢复我的输入习惯**。
+- **预期**：用自己的习惯时 jjad 只有「日期」，后面没有自带的日期；不用习惯时第一个仍是「日期」，后面有今天的日期（如 `2026-11-13`），和刚装好一样，不看自己的短语。
+- **JVM**：`EngineCasesUatTest.wubisDateBringsTheBuiltInDatesWithTheHabitsOff`；设备上不跑。
+
+### PR-21 [P1] 清掉最近一段时间
+<!-- learning: U-88 -->
+- **前提**：B0，按 PY-54 在「他」后面连着选两次「点了」；在表情面板里点「😀」；然后打 s h i，长按第五个候选（记作 C）选 **固定首位**。
+- **操作**：点 **⋯ → 清掉最近**，选 **最近 1 小时**，读确认框，确认；回到框里，接着打「他」，点 d l；点 ⌫，点 s h i；打开表情面板。再从 B0 起一遍（刚重置，学习记录里只有接下来打的字）：按 PY-54 在「他」后面连着选两次「点了」，不固定、不屏蔽，同样清掉最近 1 小时；接着打「他」，点 d l；强行停止输入法，再打「他」，点 d l。
+- **预期**：确认框写明清掉以后不能"退回恢复前"；确认后键盘上方提示「已清掉」；「他 dl」第一个是「的脸」，「点了」也不在第二（这段时间的选择都忘了）；shi 第一个仍是 C（主动做的固定不撤）；表情面板的"最近使用"里没有「😀」。第二遍（记录里只有这段时间的字）同样清掉：「他 dl」第一个是「的脸」，提示「已清掉」；强行停止后再打仍是「的脸」（文件里也没了，不是只从内存里拿掉）。
+- **JVM**：`PrivacyUatTest.clearingTheLastHourForgetsItsPicksNotThePins`（:lib:ime-eval:uatTest，真数据）（清掉最近 1 小时后他 dl 第一是的脸、点了不在第二，shi 第一仍 C。表情最近使用的清除由 RecentlyUsedTest，确认框文字是界面）；设备上不跑。
+
+### PR-72 [P1] 清掉最近：这段时间里码表记住的词一起删掉，之前的留下
+<!-- learning: U-88 U-28 -->
+- **前提**：B0-五笔。照 TBL-11 记住「汪小明」；等 30 分钟以上（或在 JVM 里拨钟），再逐字打「鲸」「园」（q g y i 选「鲸」、l f q v）停一下，点提示条记住「鲸园」。
+- **操作**：**⋯ → 清掉最近 → 最近 10 分钟**，确认；点 q g l f、i i j e 看候选。再在密码框里逐字打几个字停一下。
+- **预期**：qglf 里没有「鲸园」（这段时间记住的删了），iije 里还有「汪小明」。密码框里不给出。备份带着记住的词，恢复后回来。只删点「记住」记下的词：这段时间里带进码表的词（旧版留下的、导入的）留着（只在 JVM 上断言）。
+- **JVM**：`EngineCasesUatTest.clearingTheLastMinutesTakesTheTablesWordsRememberedSince`；设备上不跑。
+
+## 备份与恢复（学到的）
+
+### PR-49 [P1] 备份只带用过两次及以上的整句
+- **前提**：B0-设置。
+- **操作**：在空的「普通文本」框打 n i h a o y a q i n a i d e 按空格，整句「你好呀亲爱的」上屏一次；**用户词库 → 学习备份 → 另存一份到看得见的文件夹**，存到"下载"；重置应用（README「重置」）；**用户词库 → 学习备份 → 从备份恢复** 选那个文件；回测试页再整句打两次（每次打之前清空框）；清空框，点 n i 选「你」，看候选。然后重置应用，整句打两次（每次先清空框），另存备份，重置，恢复，清空框再整句打一次；清空框，点 n i 选「你」，看候选。
+- **预期**：第一次（备份前只用过一次）：恢复后再打两次，「你」后面不联想「好呀亲爱的」（用过一次的整句不进备份，新手机上只算两次，联想要三次，见 PY-106）。第二次（备份前用过两次）：恢复后再打一次，「你」后面第一个就是「好呀亲爱的」。
+- **JVM**：`PrivacyUatTest.aBackupTakesAWholeSentenceUsedTwiceNotOnce`（:lib:ime-eval:uatTest，真数据）（用过一次的备份恢复到新手机，再打两次不联想；用过两次的再打一次就联想）；设备上不跑。
+
+### PR-74 [P1] 往后排进备份，恢复时两边合并，固定和屏蔽为准
+- **前提**：B0-设置。点 s h i 把第一个候选 A 往后排；**学习备份 → 另存一份**；回测试页取消 A 的往后排，再把第二个候选 B 固定首位。
+- **操作**：**从备份恢复** 选那份；点 s h i。
+- **预期**：恢复后 A 又在第一页后面（备份里有、手机上后来取消了的回来）；B 仍固定第一。备份里往后排的词在手机上被固定在同一串键下、或被屏蔽时，恢复后不往后排。
+- **JVM**：`EngineCasesUatTest.demotionsMergeAtARestorePinsWinning`；设备上不跑。
+
+### PR-25 [P1] 恢复是合并，再退回恢复前
+<!-- learning: U-100 D25 C38 -->
+- **前提**：B0-设置。按 PY-34 让「汪小明」成为你的词；打 s h i，长按第五个候选（记作 C）选 **固定首位**；在 **用户词库 → 学习备份** 里点 **另存一份到看得见的文件夹**，存到"下载"。然后取消 C 的固定，把 shi 的另一个字 D 固定；手动加词「鲸喵屿」（jing miao yu）。
+- **操作**：在 **用户词库 → 学习备份 → 从备份恢复** 里选刚才的文件（同一个文件再恢复一次）；回测试页点 s h i；点 ⌫，点 j i n g m i a o y u；点 ⌫，点 w a n g x i a o m i n g。再在 **用户词库 → 学习备份** 里点 **退回恢复前**（恢复过才能点），读确认框，确认；回测试页点 s h i；点 ⌫，点 j i n g m i a o y u。
+- **预期**：恢复后提示"已恢复"；shi 第一个是 D（固定冲突，以手机上的为准）；「鲸喵屿」在（手机上的留下）；「汪小明」第一（备份里的也在）；恢复两次和一次结果一样。退回的确认框写明恢复以后学到的、加的、删的、固定、屏蔽都回到恢复前；确认后提示"已退回恢复前"；退回后 shi 第一个是 D，「鲸喵屿」在。
+- **JVM**：`PrivacyUatTest.aRestoreMergesAndIsTakenBack`（:lib:ime-eval:uatTest，真数据）（恢复两次一样：shi 第一是手机上的 D、鲸喵屿在、汪小明第一；能退回，退回后 D 第一、鲸喵屿在）；设备上不跑。
+
+### PR-26 [P1] 清空后从这次安装的自动备份恢复，带不回清掉的
+<!-- learning: U-86 C25 -->
+- **前提**：B0，按 PY-54 在「他」后面连着选两次「点了」，确认 **用户词库 → 学习备份** 的列表里有这次安装的自动备份（第一个打字日就存了一份）。
+- **操作**：**清空学到的**（不勾全部清空）；在 **用户词库 → 学习备份** 的列表里点这次安装的自动备份，选 **恢复**；回测试页接着打「他」，点 d l。
+- **预期**：清空后列表里这次安装的旧备份没了，只剩一份清空后的；恢复后提示"已恢复"；恢复它以后「他 dl」第一个仍是「的脸」。
+- **JVM**：`PrivacyUatTest.clearedThenRestoredFromThisInstallsBackupBringsNothingBack`（:lib:ime-eval:uatTest，真数据）（清空后这次安装的自动备份换成新的一份，恢复它后他 dl 第一仍是的脸）；设备上不跑。
+
+### PR-27 [P1] 自动备份：第一个打字日就有一份，能删
+<!-- learning: U-106 D31 -->
+- **前提**：B0（重置后）。
+- **操作**：在测试页打 n i h a o 空格（今天第一次上屏）；打开 **词库与短语 → 用户词库** 看页顶，点 **学习备份** 看列表；点这份备份，选 **删除**，读确认框，先点 **取消**；再点它选 **删除**，确认。
+- **预期**：用户词库页顶 **自动备份** 开着；第一次上屏后马上就有一份今天的、"这次安装存的"自动备份（第 1 个打字日）；页里写着卸载会丢掉学到的东西和自动备份，除非另存过一份；确认框写着"删了不能找回"，点取消后这份还在列表里；确认删除后列表里显示"还没有备份"。（备份里只有学到的和词表，不带剪贴板：`BackupControl` 只写这两样。）
+- **JVM**：`PrivacyUatTest.anAutomaticBackupOnTheFirstTypingDayDeleted`（:lib:ime-eval:uatTest，真数据）（第一次上屏就有一份这次安装的自动备份，删除后没有备份（页面和确认框的文字是界面））；设备上不跑。
+
+### PR-32 [P1] 恢复时屏蔽优先：备份里屏蔽的字，本机的固定让位
+<!-- learning: U-100 C9 -->
+- **前提**：B0-设置。按 PY-29 屏蔽「是」，在 **用户词库 → 学习备份** 里 **另存一份到看得见的文件夹**，存到"下载"；重置应用（README「重置」），打 s h i，长按「是」选 **固定首位**。
+- **操作**：**从备份恢复** 选刚才的文件；打开 **用户词库** 的"屏蔽的词"和"固定的词"；回测试页点 s h i。
+- **预期**：「是」在"屏蔽的词"里，不在"固定的词"里；shi 的候选里没有「是」。
+- **JVM**：`PrivacyUatTest.aBlockInTheBackupWinsOverThePhonesPin`（:lib:ime-eval:uatTest，真数据）（恢复后「是」在屏蔽的词、不在固定的词，shi 没有它）；设备上不跑。
+
+### PR-35 [P1] 0.3.0 做的备份被拒绝，什么都不变
+- **前提**：要测的这一版正式版，重置过（README「重置」）；`uat/fixtures/upgrade/v0.3.0/backup.zip` 放到"下载"。
+- **操作**：**备份与恢复 → 从备份恢复** 选它并确认；读弹出的提示；回设置看 **输入法**、**通用输入**、自定义短语，回测试页打 d z。发版时用 gate 3（`python3 uat/gates/gates.py backups <new.apk> --old <dir>`，uat/gates/README.md）跑：它对 v0.3.0 的 `backup.zip` 期望被拒绝、设置不变，过了就算这一条过，不用再手工做一遍。
+- **预期**：恢复被拒绝，提示写着这个备份来自 0.3.0 或更早的版本，要先在 0.4.x 里恢复、打几个字、停一下、重新备份；应用不重启，设置和词都没变（输入法还是默认的，自定义短语里没有 dz，dz 打不出「北京市海淀区」）。这一条在发版时用正式版跑。
+
+### PR-36 [P1] 恢复 0.3.1 做的备份
+- **前提**：同 PR-35，换成 `uat/fixtures/upgrade/v0.3.1/backup.zip`。
+- **操作**：同 PR-35（发版时同样由 gate 3 跑），照 `v0.3.1/README.md` 核对。
+- **预期**：README 列的设置和学到的词都在；没有报错。这一条在发版时用正式版跑。
+
+### PR-37 [P1] 恢复 0.3.2 做的备份
+- **前提**：同 PR-35，换成 `uat/fixtures/upgrade/v0.3.2/backup.zip`。
+- **操作**：同 PR-35（发版时同样由 gate 3 跑），照 `v0.3.2/README.md` 核对：看输入法（拼音、英文、双拼）、性能档位、括号成对、键盘高度；打 g u o j i a、d z、j i n g m i a o y u。
+- **预期**：双拼在列表里、顺序照旧；性能档位中档、括号成对关、键盘高度高；guojia 出「國家」；dz 第一候选是「北京市海淀区」；「鲸喵屿」排第一；`,` 是自带的「，」（0.6.1 起备份里的标点表不恢复）。这一条在发版时用正式版跑。
+
+### PR-39 [P1] 系统「文件」应用里没有幽默输入法
+- **前提**：设备上装了要测的版本。
+- **操作**：`adb shell dumpsys package <包名> | grep -i -A3 provider`；打开系统「文件」应用，看左侧的根目录列表。
+- **预期**：没有 `DocumentsProvider`（没有 `android.content.action.DOCUMENTS_PROVIDER` 的 provider）；文件应用的根目录里没有幽默输入法。
+- **JVM**：`BackupUatTest.noDocumentsProviderForTheFilesApp`（manifest 里的 provider 没有一个是 DocumentsProvider，也没有应答 `DOCUMENTS_PROVIDER` 的；没有它文件应用就列不出）；设备上不跑。
+- **备注**：脚本只查 `dumpsys`；文件应用的根目录手工看一眼。
+
+### PR-44 [P1] 备份带上网址和邮箱的列表和记下的内容
+- **前提**：B0-设置，在 **通用输入 → 网址和邮箱** 改过列表、关掉了「记住打过的邮箱地址」，并记住过地址。
+- **操作**：**用户数据 → 备份全部**；**清除数据** 后重新设置，**从备份恢复** 刚才的文件；回到 **网址和邮箱**。
+- **预期**：两个列表、开关、记住的地址都和备份前一样；后缀的排序（用过的次数）也恢复。
+- **JVM**：`BackupUatTest.aBackupBringsTheAddressListsAndWhatTheyLearned`（备份里的次数、地址、两个列表、开关原样恢复，读得回来）；设备上不跑。
+
+### PR-45 [P1] 学习备份带上后缀次数和记住的邮箱地址，恢复时合并
+- **前提**：B0，记住过 zhang@gmail.com，@gmail.com 用过几次。
+- **操作**：**用户数据 → 学习备份 → 复制备份**（或等自动备份）；然后在邮箱框打 li@qq.com 离开；**从这份备份恢复**；看 **通用输入 → 网址和邮箱**；再点「退回恢复前」再看。
+- **预期**：恢复后两个地址都在，li@qq.com 在前；@gmail.com 的次数取两边大的（不相加）。退回后只有 li@qq.com。用 0.4 做的学习备份恢复，不动这里的地址。
+- **JVM**：`BackupUatTest.aLearningBackupBringsWhatTheAddressBarLearned`（引擎做的备份带上地址，恢复时合并、取大次数、手机上的在前，退回恢复前回到原样）；设备上不跑。
+- **iOS**：`youmo-typist` 的 `tests::addresses`（按学习目录登记的地址簿随学习备份导出、恢复时合并、退回恢复前换回）；设备上不跑（BackupTests 没有文字包）。
+
+### PR-46 [P1] 从「备份全部」恢复时邮箱地址也是合并，退回恢复前是手机原来的
+- **前提**：B0，旧手机记住过 zhang@gmail.com（@gmail.com 用过 3 次），做了「备份全部」；这台手机记住过 li@qq.com。
+- **操作**：**用户数据 → 从备份恢复** 旧手机的文件；看 **通用输入 → 网址和邮箱**；再到 **学习备份** 点「退回恢复前」再看。
+- **预期**：恢复后两个地址都在，li@qq.com 在前，@gmail.com 是 3 次；退回后只有 li@qq.com。其余设置是文件里的。
+- **JVM**：`BackupUatTest.aSettingsBackupsAddressesMergeWithThePhones`（文件带着学习备份时设置里的地址留手机的，引擎启动时合并文件里的，退回恢复前回到手机的）；设备上不跑。
+- **iOS**：`ffi-ios` 的 `addresses_door` 单测 `a_backups_addresses_are_merged_as_the_engine_opens_and_go_with_a_revert`（恢复留下的学习在下次打开引擎时把地址并进 App Group 的 `addresses`，退回恢复前换回）；设备上不跑。
+
+### PR-73 [P1] 恢复 0.4 的备份：九键拼音从列表去掉，和直接升级一样
+- **前提**：要测的这一版，重置过；手机里有一个 0.4.x 导出的用户数据 `.zip`，导出前在 0.4 里加了九键拼音并拖到最上面（列表：九键拼音、拼音、英文）。没有现成的文件（`uat/fixtures/upgrade/v0.4.0` 的 `backup.zip` 里没有九键拼音），手工做：在模拟器上装 v0.4.0 的正式包（`gh release download v0.4.0 -p '*text-arm64*'`），**输入法 → 添加** 九键拼音并拖到最上面，**备份与恢复 → 备份全部**，把 zip 拉出来；再装要测的这一版、重置，把 zip 放进「下载」。
+- **操作**：**备份与恢复 → 从备份恢复**，选这个文件并确认；应用重启后看 **输入法** 列表和 **输入法 → 拼音 → 键盘**。
+- **预期**：恢复成功；列表是拼音、英文，没有九键拼音（和从 0.4 直接升级到这一版一样，见 docs/pinyin.md 九键一节）；拼音的 **键盘** 照备份里的（0.4 没有这项，是全键盘），要用九键自己选「九键」。
+- **JVM**：`KotlinHostTest.aZeroFourBackupsNineKeysPinyinIsDroppedFromTheList`（恢复带 `engine-t9` 的 0.4 profile 后重启，列表是拼音、英文，拼音的键盘不变）；设备上不跑。
+
+### PR-50 [P2] 恢复备份时手机空间不够：停下提示，什么都不改
+- **前提**：B0-设置，加词「澜境花园」，**备份与恢复 → 备份全部** 存到"下载"；然后以 root 用一个大文件把 `/data` 填满（模拟器上 `adb root` 后 `adb shell fallocate -l <剩余大小> /data/local/tmp/fill`，剩余大小看 `adb shell df /data`）。
+- **操作**：**备份与恢复 → 从备份恢复** 选那份备份，确认；看提示；回测试页打 lanjinghuayuan；再删掉大文件（`adb shell rm /data/local/tmp/fill`），再恢复一次。
+- **预期**：第一次提示「备份放不下：手机剩余空间不够」，应用不重启，设置和词库都还是恢复前的（「澜境花园」还在）；删掉大文件后恢复成功，应用重启。
+- **JVM**：`UserDataManagerTest.aBackupBiggerThanTheRoomLeftStopsAsItIsUnpacked`。
+
+### PR-51 [P1] 删除与同名主题包并存的 3.0 主题：只删选的那张卡
+- **前提**：B0-设置；有一个自定义的 3.0 主题 `X`（例如 ST-09 推的 `uat-theme.theme` 导入后的那个）。
+- **操作**：**备份与恢复 → 备份全部**；在 **外观 → 主题** 里导出 `X` 再导入导出的文件（4.0 包 `X` 替换了 3.0 的 `X`）；从刚才的备份恢复（这时 3.0 的 `X` 和包 `X` 并存，两张卡）；长按 3.0 的那张卡 **删除**，确定，看主题列表并点剩下那张。再从备份恢复一次，这回长按包的那张卡删除。
+- **预期**：每次只删选的那张卡，另一张还在，点它键盘照常换成它（背景图正常），没有退回默认主题或丢图。
+- 真机或模拟器上手工跑（要恢复备份造出两张同名卡），不在自动跑里。
+
+### PR-52 [P1] 从备份恢复：改过名的备份能恢复，不是备份的文件、条目太多的被拒绝
+- **前提**：B0-设置，加词「澜境花园」，**备份与恢复 → 备份全部**。
+- **操作**：从备份恢复三种文件：这份备份改名成 `youmo_backup.bak`；一个不是备份的 zip（`other.zip`）；条目（文件和文件夹）超过 10 万个的 zip。
+- **预期**：`other.zip` 提示「找不到用户数据的元数据」，应用不重启，什么都没变；`youmo_backup.bak` 照常恢复（名字不以 `.zip` 结尾也行），「澜境花园」在；条目太多的马上提示「备份里的条目超过 10 万个，不是本应用的备份」（先读 zip 末尾的目录记录数条目，不先解开），什么都不恢复。不是 zip 的文件（开头不是 zip 的头）马上提示「这个文件不是本应用的备份」，不先复制；zip 被截掉末尾、读不到目录记录的也这样提示；超过 2 GB 的提示「文件超过 2 GB，不是本应用的备份」；比剩余空间的一半还大的提示「备份放不下：手机剩余空间不够」。键盘一直没启动完时提示「键盘还在启动，没等到它启动完：什么都没有恢复。请稍后再试」，什么都不恢复（设备上造不出）。
+- **JVM**：`BackupEntriesTest.aFileIsCopiedOnlyIfAZipOfSizeAndRoomAndReadByItsEndRecord`（视频只读了开头 4 字节就拒绝、没复制；超过上限的、比剩余空间一半大的，复制时拒绝、什么都没解开；截掉末尾记录的、末尾记录说的条目放不进目录的，不是备份；65 536 个条目读 zip64 的记录；一小时前留下的副本删掉、刚建的留着）、`BackupEntriesTest.aFullFieldIsReadFromZip64OnlyWhereItsRecordIsThereAndHolds`（正好 65 535 个条目、没有 zip64 的照常读；字段全满却没有 zip64 定位记录、定位记录指到文件外或放不下、zip64 记录里的数读成负数的，都不是备份）、`BackupEntriesTest.aBackupOfTooManyEntriesIsRefusedBeforeAnyIsUnpacked`（11 个条目、上限 10：按 zip 末尾的目录记录拒绝，一个都没解开；目录只记了 1 个的照样在解开时拦下；10 个通过；zip 的临时副本都删掉）、`UserDataManagerTest.aBackupOfTooManyEntriesStopsAsItIsUnpacked`（11 个条目、上限 10 报错，10 个通过）、`UserDataManagerTest.aFileWithoutTheMetadataIsRefusedAndNothingChanges`（不是备份的拒绝、什么都没变）；名字不以 `.zip` 结尾的照常恢复：恢复只读选中文件的内容、不看名字，没有能因名字失败的 JVM 测试，选择器里选得到并恢复见 PR-52a（手工）；键盘还在启动：`HostRestartTest.aHostStuckStartingIsNotStoppedAndSaidSo` 只断言 `HostDaemon` 等不到启动完时不停、返回 false，恢复页由此提示的那一句没有测试（`BackupFragment` 直接调 `HostDaemon.stopFcitx()`，没有接缝）；设备上不跑。
+
+### PR-52a [P1] 从备份恢复：系统文件选择器里选得到改过名的备份和任何文件
+- **前提**：B0-设置，加词「澜境花园」，**备份与恢复 → 备份全部** 存到"下载"；在"下载"里把它复制一份改名成 `youmo_backup.bak`；另放 `other.zip`（`fixtures` 里任何一个文件压成的 zip）和 `many.zip`（电脑上 `python3 -c "import zipfile;z=zipfile.ZipFile('many.zip','w');[z.writestr(f'd{i}/','') for i in range(100001)];z.close()"`，几 MB，`adb push` 到 `/sdcard/Download/`）；再放一张图片 `shot.png`（`adb shell screencap -p /sdcard/Download/shot.png`）。
+- **操作**：**备份与恢复 → 从备份恢复**，在系统文件选择器里先选 `other.zip`，看提示；再选 `many.zip`，看提示；再选 `shot.png`（误选了照片），看提示；再选 `youmo_backup.bak` 并确认。
+- **预期**：选择器里四个文件都列着、都能选（选择器不按文件类型过滤：`.bak` 不算 zip，图片也列着）；`other.zip` 提示「找不到用户数据的元数据」，`shot.png` 马上提示「这个文件不是本应用的备份」，`many.zip` 马上（几秒内，不长时间显示「加载中」）提示「备份里的条目超过 10 万个，不是本应用的备份」，这三次应用都不重启、什么都没变；`youmo_backup.bak` 照常恢复，应用重启，「澜境花园」在。
+- 系统文件选择器是系统界面，在真机或模拟器上手工跑；拒绝和恢复本身见 PR-52 的 JVM 测试（`UserDataManagerTest.aFileWithoutTheMetadataIsRefusedAndNothingChanges` 的两行：不是备份的 zip、根本不是 zip 的文件）。
+
+### PR-52b [P2] 条目太多的 zip 马上被拒绝（设备）
+- **前提**：B0-设置；电脑上 `python3 -c "import zipfile;z=zipfile.ZipFile('many.zip','w');[z.writestr(f'd{i}/','') for i in range(100001)];z.close()"`，`adb push` 到 `/sdcard/Download/`。
+- **操作**：**备份与恢复 → 从备份恢复**，确认后在文件选择器里选 `many.zip`，计时到出提示。
+- **预期**：几秒内（脚本限 8 秒，含点下去后的 1 秒等待和读屏）提示「备份里的条目超过 10 万个，不是本应用的备份」，不长时间显示「加载中」；应用不重启，什么都没变。0.6.1 以前要先「加载中」约 31 秒（先解开十万个文件夹再拒绝）。
+- 拒绝本身见 PR-52 的 JVM 测试（`BackupEntriesTest.aBackupOfTooManyEntriesIsRefusedBeforeAnyIsUnpacked`）；这里在设备上看等多久。
+
+### PR-53 [P1] 恢复备份后单手模式仍在记住的那一侧
+- **前提**：B0-设置；按 TB-20 把单手模式切到左侧再关掉。
+- **操作**：**备份与恢复 → 备份全部**，再 **从备份恢复** 这一份；应用重启后回测试页，点工具栏 **⋯ → 单手模式**。
+- **预期**：键盘缩到左侧（恢复后不把记住的一侧改回右侧）。
+- **JVM**：`AppPrefsTest.theOneHandedSideRememberedIsKeptAfterAnImport`（导入备份后的那次启动，记住的左侧不变）；设备上不跑。
+
+### PR-54 [P1] 无痕框里长按候选：只有读音行和卡，没有菜单项，不学
+- **前提**：B0，测试页无痕框（不学习）。
+- **操作**：打 yinhang，长按「银行」，点读音行，点「行」；清空，再打 yinhang。
+- **预期**：只有读音行，点开词卡、字卡照常，没有屏蔽、固定首位等菜单项；之后打 yinhang「银行」的位置不变（没学）。
+- **JVM**：app `CandidateMenuUatTest.aFieldThatLearnsNothingHasTheCardAndNoLines`；设备上不跑。
+
+### PR-55 [P1] 从 0.6.0 升级：手写在列表第一个
+- **前提**：0.6.0 装着，输入法列表是手写、英文；装 0.6.1 覆盖升级。
+- **操作**：打开键盘；看 **输入法** 列表；看工具栏。
+- **预期**：列表变成拼音、英文（拼音顶替了手写的第一位）；打开键盘时手写已经开着（工具栏的 **手写** 亮着、钉在常驻区），可以接着写；键盘上方提示一次「手写已并入工具栏……拼音顶替了它在输入法列表里的位置」，以后不再提示。
+- **JVM**：`KotlinHostHandwritingTest.zeroSixsHandwritingInputMethodMovesOntoTheToolbarAndTheUserIsToldOnce`（列表、开着、写回的 profile 没有手写、只提示一次）、`HandwritingRetireTest.eachGroupWithoutHandwriting`（ime-core：各种组里去掉手写）；设备上不跑。
+
+### PR-56 [P1] 从 0.6.0 升级：手写不在第一个，在键上划是键盘手写
+- **前提**：0.6.0 装着，列表是拼音、英文、手写，**在键上划** 选了键盘手写；装 0.6.1 覆盖升级。
+- **操作**：打开键盘；看列表、**通用输入 → 在键上划**、工具栏。
+- **预期**：列表是拼音、英文；在键上划变成「关」；手写关着，按钮钉在常驻区；两条提示各一次（列表那条、在键上划那条）。
+- **JVM**：`AppPrefsTest.zeroSixsKeyHandwritingIsOffWithTheToolbarsHandwritingPinned`（键盘手写变成关、要提示；没排过的工具栏和排过的都把手写钉上；滑行输入不动）、`KotlinHostHandwritingTest.zeroSixsHandwritingInputMethodMovesOntoTheToolbarAndTheUserIsToldOnce`、`HandwritingRetireTest.eachGroupWithoutHandwriting`；设备上不跑。
+
+### PR-57 [P1] 恢复 0.6.0 的「备份全部」
+- **前提**：一份 0.6.0 的「备份全部」：列表里有手写（第一个），手写里学过「澜」（选过几次）。
+- **操作**：**备份与恢复 → 从备份恢复** 这一份；应用重启后打开键盘，写「澜」。
+- **预期**：和 PR-55 一样：列表是拼音、英文，手写开着、按钮钉上，提示一次；写「澜」的候选排序和 0.6.0 里一样（学过的手写记录照旧读）。
+- 要 0.6.0 做的备份，在真机或模拟器上手工跑；恢复后每次启动读 profile 时去掉手写，和升级走同一条路（PR-55 的 JVM 测试）。
+
+### PR-58 [P1] 从 0.6.0 升级：手写切成了繁体
+- **前提**：0.6.0 装着，列表是手写、英文，手写里打开了繁体；装 0.6.1 覆盖升级。
+- **操作**：打开键盘（手写开着），写「门」上屏；关掉手写打 men。
+- **预期**：上屏「門」；拼音打 men 也出繁体（拼音顶替了手写的第一位，也接过它的繁体，用户定 Q12）。手写不在第一个时它的繁体没了，提示里说一句「现在写的字跟着所在输入法的简繁」。
+- **JVM**：`KotlinHostHandwritingTest.zeroSixsTraditionalHandwritingIsPinyinsWhereItTookItsPlace`（拼音顶替时繁体给拼音；不在第一个时去掉并在提示里说）、`HandwritingRetireTest.traditionalHandwritingGoesToPinyinWhereItTookHandwritingsPlace`（ime-core）；设备上不跑。
+
+### PR-59 [P1] 从 0.6.0 升级：分体、单手、悬浮换成两种键盘样式，样子不变
+- **前提**：0.6.0 装着，依次用这四组设置各升级一次（或做 0.6.0 的「备份全部」再在 0.6.1 恢复）：① 分体键盘关、单手模式靠右；② 分体键盘总是；③ 悬浮键盘开；④ 分体键盘屏幕够宽时、单手模式开。
+- **操作**：装 0.6.1 覆盖升级（或恢复），竖拿、横拿各点一次框；打开 **外观 → 大小与样式** 看两项。
+- **预期**：竖拿横拿都和 0.6.0 一样：① 竖屏单手靠右、横屏单手；② 两边都分体；③ 两边都悬浮，拖回底部是原来的（不分体 / 宽屏横屏分体）；④ 竖屏单手，宽 ≥ 600 dp 的横屏仍分体（0.6.0 分体时不单手），宽不到 600 dp 的横屏是普通（唯一的例外，0.6.0 在这里是单手）。设置页两项显示的就是看到的样子。单手的那一侧照旧。
+- **JVM**：`KeyboardStyleTest.from060EachShapeAsItShowed`、`KeyboardStyleTest.from060FloatingOverWhatShowedDocked`（ime-core：换算表）、`KeyboardStyleMigrationAppTest.onTheWideScreenTheLandscapeOneIsNotWritten`（④：横屏不写，按屏宽定）、`KeyboardStyleMigrationAppTest.alwaysSplitFloatingIsFloatingOverSplitBothWays`、`KeyboardStyleMigrationAppTest.onlyOnceAndAStyleStoredIsKept`（只换一次，旧的三项留着）；真的升级发版时手工看一次。
+
+### PR-62 [P1] 恢复带改过标点表的备份：用自带的标点
+- **前提**：0.6.0 里 **通用输入 → 中文标点** 把 `,` 改成「、」，**备份全部**（或上游 Fcitx5 for Android 改过标点后导出的用户数据）；装 0.6.1。
+- **操作**：**备份与恢复 → 从备份恢复** 选这份备份；应用重启后回测试页点底排的 **，**，看备份里的自定义短语。
+- **预期**：打出「，」（自带的），不是「、」；备份里的短语等照常恢复。备份全部仍把标点表目录打进去（没有就没有），只是恢复时不用。
+- **JVM**：`PunctuationRestoreTest.aRestoredPunctuationTableIsDropped`（本应用和上游的备份各一次：标点表删掉，同目录的其它文件和短语照常）、`BackupUatTest.aBackupRestoredReplacesSettingsAndPhrasesItsPunctuationTableDropped`；设备上不跑。
+
+### PR-60 [P2] 0.6.1 的备份恢复到 0.6.0，再升回来
+- **前提**：0.6.0 升到 0.6.1 前分体键盘关；0.6.1 里把横屏键盘样式改成悬浮，做「备份全部」。
+- **操作**：装回 0.6.0 恢复这份备份，看键盘和设置；在 0.6.0 里把悬浮键盘打开；再装 0.6.1 覆盖升级。
+- **预期**：0.6.0 不崩，照升级前的设置（不分体、不悬浮；0.6.1 的样式它不认）；升回 0.6.1 后用的是降级前 0.6.1 的样式（横屏悬浮、竖屏普通），0.6.0 里打开的悬浮不再换算过来。
+- **设备**：手工（要 0.6.0 的包）；只换一次由 `KeyboardStyleMigrationAppTest.onlyOnceAndAStyleStoredIsKept` 钉住。
+
+### PR-61 [P1] 从 0.6.0 升级：横屏高度
+- **前提**：0.6.0 装着，**键盘高度** 选"高"，开过悬浮键盘并在横屏把它拖到中间；做一份「备份全部」。装 0.6.1 覆盖升级。
+- **操作**：看设置里的键盘高度；横屏点「普通文本」框；开悬浮键盘看；恢复刚才的备份再看；再装回 0.6.0。
+- **预期**：设置里仍显示"高"；横屏按新表（手机每行约 54 dp，碰到给应用留的 120 dp 时压矮）；横屏悬浮键盘的大小和位置和 0.6.0 一样；恢复备份后一样；装回 0.6.0 回到原来的高度（同一个数按 0.6.0 的百分比用）。
+- **JVM**：`KeyboardAreaTest.aPhoneTurnedAsksForFourRowsOf48`（横屏 4 × 48 dp、悬浮基准是屏高的 49%）；升级、降级在设备上做。
+
+### PR-63 [P1] 从 0.6.0 升级：已装主题包的 ⇧ 变分词；恢复 0.6.0 的备份带进来的也变，0.6.1 的备份的不变
+- **前提**：发版前、正式签名；0.6.0 装着，「下载」里有 ST-143 的 `uat-shift060.theme`、`uat-shift060b.theme`，再改名做一个 `uat-shift060c.theme`。
+- **操作**：0.6.0 里导入 `uat-shift060` 并选用，再导入 `uat-shift060b`，做「备份全部」（备份 A），删掉 `uat-shift060b`。装 0.6.1 覆盖升级，打 `xi` 看 ⇧ 那格。恢复备份 A，重启后选用 `uat-shift060b` 打 `xi`。再在 0.6.1 里删掉 `uat-shift060b`、导入 `uat-shift060c`，做「备份全部」（备份 B），删掉 `uat-shift060c`，恢复备份 B，选用它打 `xi`。
+- **预期**：升级后 `uat-shift060` 打字时那格是「分词」；备份 A 带进来的 `uat-shift060b` 也是分词；备份 B 带进来的 `uat-shift060c` 仍是 ⇧。
+- **JVM**：`ThemeSeparatorMigrationTest.aRestoreOfABackupOfBefore061RecordsItsPacks`（0.6.0 的备份记下它的包，0.6.1 的不记）、`ThemeSeparatorMigrationTest.thePacksRestoredFromABackupOfBeforeAreGivenItAtTheNextStart`（记下的包下次启动改、手机上别的不动）；升级、恢复在设备上做。
+
+### PR-64 [P1] 导入的键盘布局随备份走，恢复时和手机上的合并
+- **前提**：B0-设置；**外观 → 布局** 导入了 `uat-qwerty-1.0.layout`（ST-148）。
+- **操作**：**备份与恢复 → 备份全部**；导入 `uat-qwerty-1.1.layout` 替换它；**从备份恢复** 选刚才的备份，等应用重启后看 **外观 → 布局**，长按 UAT 26 键看信息。再恢复一份 0.6.0 做的备份（没有布局），看布局页。
+- **预期**：恢复后 UAT 26 键是备份里的 1.0（备份里有的同 id 换掉手机上的）；恢复 0.6.0 的备份后 UAT 26 键还在（备份里没有布局，不动手机上的）。
+- **JVM**：`BackupLayoutsTest.theLayoutsGoWithABackupAndAreLaidOverThePhones`（备份里有 `layouts/`、没写完的不进、同 id 换掉、手机上别的留着、`.converted` 合并）、`BackupLayoutsTest.aBackupWithoutLayoutsLeavesThePhonesAndOneForgedIsNotTakenAsItSays`（没有布局的备份不动手机上的；文件名和 id 对不上、读不了的不恢复）；设备上不跑。
+
+### PR-68 [P1] 恢复 0.6.0 的备份：备份里主题带的 18 键放进 外观 → 布局，选着它的输入法换上
+- **前提**：B0-设置；一份 0.6.0 做的备份，里面有用着的主题包「薄荷」（带 `layouts/k18.xml`，17 键），拼音的 **键盘** 是「18 键」；一份 0.6.1 做的备份，备份时「薄荷」带的布局已经在 外观 → 布局 里。
+- **操作**：**从备份恢复** 选 0.6.0 的那份，等应用重启；看 **外观 → 布局**、**输入法 → 拼音 → 键盘**，到测试页弹出键盘。再恢复 0.6.1 的那份。
+- **预期**：恢复 0.6.0 的备份后，布局页有「薄荷 · 17 键」，拼音的 **键盘** 是它，键盘和 0.6.0 里一样是 17 键，提示一次「主题「薄荷」带的17 键已放进 外观 → 布局，拼音正在用」。恢复 0.6.1 的备份不再转、不改选择（备份里的布局和选择本来就是转过的）；0.6.1 的备份带进来、备份里还没转过的主题，它的布局放进列表，不换选择；导入时没勾 **一起导入** 的主题恢复后也不放进列表。换不换看备份里的转换记录有没有 0.6.1 的标记（`#l7`），不看版本号：0.6.1 测试版的备份也换。升级后第一次启动还在把主题带的布局放进列表时恢复：被拒的备份（太旧等）什么设置都没拷进来，升级该换的照样换上、提示照样出，不因为这次恢复丢掉；换已经开始了才来的恢复等它换完，再拷备份的设置（备份的盖过换的）。
+- **JVM**：`ThemeLayoutsToListTest.aBackupOf060sPacksIsListedAtTheStartAfterItsRestoreItsChoicesSwitched`（0.6.0 的记下要换、0.6.1 的转过的不记、没转过的只放进列表、测试版的（有布局没有 `#l7`）要换、0.6.1 没有布局的只放进列表、两次恢复之间没启动时有一次要换就换、下次启动放进列表并换上、只动备份带来的主题）、`ThemeLayoutsToListTest.aRestoreOf061sPacksListsThemAndChoosesNone`、`onePackImportedUntickedIsRecordedNotListed`（没勾一起导入的记下、不放进列表）、`aRestoreAsTheStartListsDropsItsSwitchOnlyPastItsChecks`（升级后第一次启动还在后台转换时恢复：等转换做完；过了检查的不再换，恢复记下的留给下次启动；被拒的照样换上、提示照样出）、`aRestoreWaitsForASwitchBegunBeforeIt`（换已经开始时来的恢复等它换完，备份的设置盖过换的）；要 0.6.0 的备份，设备上不跑。
+
+### PR-69 [P1] 收藏进备份，敏感的收藏不进
+<!-- dev/design/063-clipboard-favorites -->
+- **前提**：B0，复制「公园」并收藏；按 PR-08 的前提放上标为敏感的「mima1234」并收藏。
+- **操作**：**备份与恢复 → 备份全部**；重置应用（README「重置」）；从这个文件恢复；打开剪贴板面板点 **收藏** 标签。
+- **预期**：收藏页只有「公园」（敏感的不进备份）。
+- **JVM**：`BackupFavoritesTest.theFavouritesGoInTheBackupTheSensitiveOnesNot`；设备上不跑。
+
+### PR-70 [P1] 恢复时收藏和手机上的合并
+- **前提**：B0，复制「公园」并收藏，放上标为敏感的「mima1234」并收藏；**备份全部**；再复制「散步」并收藏。
+- **操作**：**不重置**，从这份备份恢复，看确认框；恢复后看收藏页和最近页；再恢复一次。再拿一份 0.6.2 的备份（置顶了「钉」）恢复。
+- **预期**：确认框写着「学到的词、导入的词库和剪贴板收藏与手机上现有的合并，剪贴板最近记录不动」；收藏页「公园」「散步」「mima1234」都在，「公园」只一条，再恢复一次不多；最近页不变；0.6.2 备份里置顶的「钉」也在收藏里。手机上的剪贴板库一时打不开（读写出错、被占用、空间满了、没有权限）时恢复失败、什么都不改；库文件坏了的照样恢复（只在 JVM 上断言）。
+- **JVM**：`BackupFavoritesTest.aRestoreReplaces最近AndMergesTheFavouritesThePhonesSensitiveOnesKept`、`BackupFavoritesTest.aDirectoryWhereTheFavouritesAreKeptIsMovedOutOfTheWay`、`BackupFavoritesTest.aLibraryUnopenableForNowFailsTheRestoreBeforeAnythingIsReplaced`（手机上的库一时打不开：恢复失败，什么都不改）、`BackupFavoritesTest.aCorruptLibraryIsRestoredOver`（库文件坏了：照样恢复）、`BackupFavoritesTest.anOlderBackupsPinIsAFavouriteBesideThePhones`（按 0.6.2 的表写入置顶的一行当夹具）、`BackupFavoritesTest.aRestoreNotYetOpenedKeepsItsPhonesFavouritesThroughTheNext`、`BackupFavoritesTest.theFavouritesKeptAtARestoreNeverGoInABackupNorComeFromOne`、`ClipboardFavoritesTest.theFavouritesKeptAtARestoreAreMergedAtTheNextOpen`、`ClipboardFavoritesTest.aKeptFileNeverReadableIsDroppedNotTriedAtEveryStart`；设备上手动，发版时跑。
+
+### PR-77 [P0] 备份全部再在同一台恢复：都和备份时一样，剪贴板最近不动
+- **前提**：B0-设置，按 PR-10 加好短语、词和词库；每页候选数 5；收藏「公园」。
+- **操作**：**备份全部**；删掉那条短语、每页候选数改回 7、取消收藏；复制「散步」；从这份备份恢复。
+- **预期**：确认框是新的（PR-10）；重启后短语、词、词库、每页候选数 5、收藏「公园」都回来；最近页里「散步」还在。Android 10 和 11 以上各跑一次（数据在两个存储上，备份里要有 `external/` 下的文件）。
+- **JVM**：`LegacyBackupGoldenTest.theNewBackupRestoresAsTheOldOneWithoutItsClipboard`（空的和用着的手机上，恢复结果和 0.7.1 的备份去掉剪贴板一样）、`PortableRestoreTest.androidsOwnGoesByTheOldRulesOnBothVolumesTheClipboardKeptAndIsUndone`。
+
+### PR-79 [P1] 一个入口认两种备份
+- **操作**：**从备份恢复** 先选 0.7.1 正式版做的 `.zip`，再选这一版做的 `.youmobackup`。
+- **预期**：`.zip` 的确认框和恢复结果同 0.7.1（剪贴板最近条目照备份覆盖）；`.youmobackup` 的是新确认框。两种都能撤销。
+
+### PR-81 [P1] 更新的版本做的备份
+- **操作**：恢复一份 `format` 是 2 的；恢复一份自定义短语那一项 `v` 是 2 的。
+- **预期**：第一份提示「这个备份来自更新的版本，请先升级应用」，什么都不变；第二份其余的恢复，短语留手机上的，详情里说「自定义短语：要更新的版本才能恢复」。
+- **JVM**：`PortableRestoreTest.aSkippedItemLeavesThePhonesOwn`；格式和各项的版本由 youmo-backup 的测试查；设备上手工。
+
+### PR-82 [P1] 坏的 .youmobackup 被拒，什么都不变；备份写到一半失败时说清楚
+- **操作**：恢复截断的、中间改了一个字节的、空的（0 字节）。再 **备份全部**，选一个旧备份替换，写到一半让它失败（只在 JVM 上）。
+- **预期**：提示「备份不完整：什么都没有恢复」或「这个文件不是本应用的备份」，应用不重启，设置和短语不变，`files/.youmo-restore` 里没有留下东西。空的不出确认框，直接提示「这个文件不是本应用的备份」。备份失败时旧文件不删，弹出对话框说失败原因和「选的那个文件可能已经不完整，别当备份用」；已经离开这一页时用短提示，这句在最前。条目超过 5 万个（50,001）的 .youmobackup 被拒，提示「备份里的条目超过 5 万个，不是本应用的备份」，什么都不变（安卓、鸿蒙同）。
+- **JVM**：`BackupPageUatTest.anEmptyFileIsRefusedBeforeTheConfirmation`（空文件：只有提示，没有确认框）、`BackupPageUatTest.aPickedFileMaybeDamagedIsToldInADialog`、`BackupPageUatTest.withThePageAwayItIsFirstInTheToast`、`PortableRestoreTest.whatHasNoFirstEntryIsNoBackupOfEitherKind`、`RestoreTextsTest.aFailureIsToldInItsOwnWords`（文案，含超过 5 万个条目那句）；其余在设备上。超过 5 万个条目的备份设备上不造：拒绝由 youmo-backup 的 `tests/hostile.rs` `memory_stays_small_whatever_the_file_says` 和 `src/tests.rs` 的条目上限断言（`TooManyEntries`）。
+
+### PR-83 [P1] 撤销上次恢复
+- **操作**：恢复后改一项设置、加一个短语，点 **撤销上次恢复** 并确认；另一遍恢复后不弹键盘直接撤销；再恢复一次，**清空学到的**（或清空剪贴板），看这一行。
+- **预期**：两遍都回到恢复前：设置、短语、主题、学到的词；第二遍的确认框不说「这次不退」；清空后这一行灰掉；清空没做成（没清掉、先重启、未导入文字包、开机后未解锁）时这一行仍可用。说明里有到期日。
+- **JVM**：`LearningClearedTest.onlyAClearThatHappenedDropsARestoresUndo`（只有清成了才丢掉恢复的撤销）。
+
+### PR-85 [P1] 这一版的备份拿到 0.7.1：被拒，什么都不变
+- **操作**：这一版 **备份全部**；在 0.7.1 正式版里 **从备份恢复** 选它。再在这一版的用户词库里另存一份学习备份，在 0.7.1 的用户词库里恢复。
+- **预期**：提示「找不到用户数据的元数据」，设置和词不变；学习备份恢复成功，词和次数都在。这一条在发版时手工跑。
+
+### PR-86 [P1] 恢复中途杀掉应用
+- **操作**：恢复一份大的备份，确认后在不同时刻 `kill -9` 应用；重开。
+- **预期**：数据是恢复前或恢复后的完整一份，没有半份；恢复后的那种「撤销上次恢复」可用；马上再选另一份备份，结果里没有两份混在一起。
+
+### PR-87 [P1] 0.7.1 的备份和这一版的备份恢复出来一样，只差剪贴板最近
+- **操作**：0.7.1 正式版上放满数据，**备份全部** 得 A；升级到这一版，**备份全部** 得 B；新装这一版，分别恢复 A、B。
+- **预期**：设置、收藏、主题、布局、学到的词逐项相同；最近记录只有 A 带回。这一条在发版时手工跑。
+
+### PR-89 [P1] 恢复做不完：说原因，3 次后能放弃
+- **前提**：模拟器 debug 包，`adb root`。
+- **操作**：(1) 让恢复提交后一步一直失败（对手机上要换掉的 `files/host-data/pinyin/customphrase` 做 `chattr +i`，目录不行：会在恢复前就被拒），点 **接着做上次恢复** 3 次，点 **放弃这次恢复，退回恢复前**。(2) 恢复一份 iOS 的备份，设置文件 `chattr +i` 让它写不进；停掉应用，`chattr -i`，把 `/data` 填满后重开；再腾出来重开。(3) `touch files/debug-one-volume` 后恢复一份带 `external/` 文件的备份。
+- **预期**：(1) 「从备份恢复」变成「接着做上次恢复」，下面说「上次恢复还没做完…」，「撤销上次恢复」灰着；每点一次应用重启再试；3 次后出现放弃那一行，点了之后数据回到恢复前，「撤销上次恢复」仍指上一次；放弃后清空剪贴板，最近和收藏都空。(2) 说「存储空间不够」，腾出来重开后做完。(3) 马上提示「「…」所在的存储没法和应用数据一起安全地换，什么都没有恢复…」，什么都不变。
+
+### PR-97 [P1] 备份全部点名说恢复时会跳过的项，恢复时手机上的那项不动
+- **前提**：debug 包，B0-设置；以 root 把 `/data/data/<包名>/files/host-data/pinyin/customphrase` 换成一个超过 16 MB 的自定义短语文件（照原来的格式，多复制几遍；模拟器上 `adb root` 后 `adb push`，`chown` 回应用的用户）。
+- **操作**：**备份与恢复 → 备份全部** 存到"下载"，看备份完的提示；再 **从备份恢复** 选它，看确认框，确认；等应用重启后看自定义短语页。
+- **预期**：备份成功，提示里点名「自定义短语 (customphrase)：这一项太大，恢复时会跳过」；确认框把自定义短语列在跳过的里面；恢复后手机上的自定义短语还是那个大文件里的，没有被清空，别的项照常恢复。
+
+### PR-98 [P1] iOS、鸿蒙的备份恢复到安卓：和自带主题包同名的主题跳过，确认框里说
+- **前提**：B0-设置；iOS 或鸿蒙上导入一个名字（theme.xml 里的 name）叫「素雅」的主题，选它，**备份全部**。
+- **操作**：在安卓上 **从备份恢复** 选这份，看确认框和「详情」，确认；看 外观 → 主题。
+- **预期**：确认框把这个主题列在跳过的里面；恢复后主题页的「素雅」只有一个，是自带的那个，`theme/v4/` 下没有放进名叫「素雅」的目录；手机上原来选的主题不被换成它。
+- **JVM**：youmo-backup `a_themes_directory_is_its_names_whatever_the_files_id`（安卓上名字和自带主题包相同的跳过）；设备上手工。
+
+### PR-99 [P1] iOS：连着恢复两次、恢复完马上备份，恢复来的剪贴板收藏都在
+- **前提**：iOS，剪贴板收藏是空的；两份备份 A、B，A 的收藏里有「甲」，B 的收藏里有「乙」。
+- **操作**：**从备份恢复** A；不打开键盘、不复制东西，马上 **从备份恢复** B；再马上 **备份全部** 得 C。删掉收藏里的「甲」「乙」，**从备份恢复** C；打开键盘看剪贴板的收藏。
+- **预期**：恢复 B 之后收藏里甲、乙都在（A 的没被 B 的盖掉）；C 带着甲和乙，备份完的提示不说收藏没带上；恢复 C 后两个都回来。
+- **JVM**：没有：门在 XCTest 外；收藏的并入由 youmo-kept `restored_favourites_past_the_room_are_left_out_the_oldest_first` 查；设备上手工。
+
+### PR-100 [P1] 鸿蒙：连着恢复两次、恢复完马上备份，恢复来的剪贴板收藏都在
+- **前提**：鸿蒙；其余同 PR-99。
+- **操作**：同 PR-99。
+- **预期**：同 PR-99；另外 A 的收藏这时收不进来（键盘一直占着剪贴板）时，恢复 B 提示没做成，什么都不变。
+- **JVM**：没有：门在 hypium 外；收藏的并入同 PR-99 由 youmo-kept 查；设备上手工。
+
+### PR-101 [P1] 上次恢复留下的旧文件导出成 zip；写到一半失败时说清楚
+- **前提**：B0；留下一次中断的恢复（恢复中 `am force-stop`），备份页出现「上次恢复留下的旧文件」。
+- **操作**：点它 → **导出**，存为 下载/kept.zip。再导出一次，写到一半让它失败（只在 JVM 上）；另一遍点导出后马上离开这一页。
+- **预期**：提示「已备份到 kept.zip」（用文件名，不是 uri 末段），zip 里有旧文件；失败时旧文件不删，标题「上次恢复留下的旧文件」的对话框说原因和「选的那个文件可能已经不完整，别当备份用」；已经离开这一页时用短提示，这句在最前；原因的说法同 **备份全部**（PR-82）；导出中离开这一页，导出照样做完、提示「已备份到 kept.zip」，zip 完整。
+- **JVM**：`BackupPageUatTest.theOldFilesCutShortAreToldInADialogUnderTheirTitle`（写到一半失败：对话框、标题、原因和那句）、`BackupPageUatTest.theOldFilesAreWrittenWholeWithThePageAway`（离开这一页后写完：提示用文件名，zip 里是旧文件）；其余在设备上。
+
+### PR-102 [P1] 鸿蒙：别的程序不能让 App 打开键盘才开的页、分享剪贴板
+- **前提**：B0，鸿蒙；剪贴板里至少有一条；App 停在首页，切到桌面。
+- **操作**：`hdc shell aa start -a EntryAbility -b io.github.sraw.youmo --ps page pages/Clipboard --pi share 0`；看屏幕；再在输入框里点键盘的 ⚙。
+- **预期**：命令只把 App 带到前台，停在首页：不进剪贴板页、不弹系统分享面板，也不提示「这一条已经删除」（id 0 那一条可能不存在：提示了就是参数被当真了）；点 ⚙ 照常打开设置（键盘是 App 自己的 uid）。
+- **设备**：手工照做；App 只认自己的 uid 在 `EntryAbility.asked()`。
+
+### PR-103 [P2] 鸿蒙、iOS：上次恢复的收藏放不进读不出的剪贴板时，恢复被拒、说清出路
+- **前提**：鸿蒙模拟器或 iOS 模拟器；两份带剪贴板收藏的备份 A、B。
+- **操作**：**从备份恢复** A；不打开键盘，把共享数据目录（鸿蒙的数据组目录、iOS 的 App Group）下的 `clipboard/clips.json` 换成读不懂的内容（如只写一个 `{`）；**从备份恢复** B，看提示。再到设置的 **剪贴板** 里 **全部清空**，**从备份恢复** B。
+- **预期**：第一次恢复 B 被拒，提示「上次恢复的剪贴板收藏还没放进剪贴板，剪贴板现在读不出：什么都没有恢复。稍后再试；一直这样的话，在设置的「剪贴板」里全部清空（收藏也会删掉），再恢复」（iOS 是「在「剪贴板」里全部清空」），不是笼统的「没恢复成」，设置、词都没变；全部清空后恢复 B 做成，键盘剪贴板的收藏里是 B 的。
+- **设备**：手工照做；拒绝在鸿蒙 `Restores.restore`、iOS `Restores.restore`，读不懂时报错由 youmo-kept `Clips::all` 给出。
+
+### PR-90 [P1] 鸿蒙：安卓的备份、清空后自己的备份都能恢复，撤销换回去
+- **操作**：鸿蒙版 设置 → **备份与恢复** → **从备份恢复** 选 `lib/engine-rs/backup/tests/handed-round.zip`，看确认框和「详情」，恢复，看主题页；打 `youmohou` 选第二个候选，选两次（选一次不一定排到第一；留在框里，马上删掉就不学了），再打一次看它在第一个。**备份全部** 存到下载；清空应用数据，恢复刚存的；**撤销上次恢复**。
+- **预期**：确认框说是安卓手机（第二次是鸿蒙手机）上做的、换哪些、合并哪些、跳过几项。两次恢复后主题里都有薄荷，只有一份；剪贴板的「收藏」里都有「收藏」这一条；第二次之后 `youmohou` 第一个是选过的那个；撤销后主题没了，第一个换回原来的。不用重启应用，键盘下次打开就是新的。
+
+### PR-91 [P1] 鸿蒙：恢复中途杀掉应用
+- **操作**：确认恢复后马上、0.15 s、0.4 s 各杀一次应用和键盘（`aa force-stop`），重开应用看备份页、主题。
+- **预期**：要么全是恢复前的、「没有可以撤销的恢复」，要么全是恢复后的、能撤销，撤销后回到恢复前。没有半份。
+
+### PR-92 [P1] 鸿蒙：键盘上清掉最近，撤销上次恢复跟着没了
+- **操作**：鸿蒙版 设置 → **备份与恢复** → **从备份恢复** 选 `lib/engine-rs/backup/tests/handed-round.zip`，恢复；回到输入框，点 **⋯** → **清掉最近** → **今天** → **清掉**；再进备份页。
+- **预期**：恢复后「撤销上次恢复」能点；在键盘上清掉以后备份页写「没有可以撤销的恢复」（撤销会把清掉的词带回来，同安卓）。上次恢复留下了旧文件时，键盘另提示「上次恢复留下的旧文件里可能还有清掉的内容，可以在「备份与恢复」里删除」。
+
+### PR-96 [P1] 鸿蒙：记住的邮箱地址随备份走，恢复时合并，退回恢复前换回
+- **前提**：B0，鸿蒙。
+- **操作**：在邮箱框打 zhang、点栏上的 @qq.com，换个框；**备份全部**；设置 → 通用输入 → **网址和邮箱**，**全部清空** → 删除；邮箱框里同样记住 li@qq.com；**从备份恢复** 刚才的文件；点一下输入框，看网址和邮箱页；回备份页 **退回恢复前**，点一下输入框，再看。
+- **预期**：恢复后记住的地址有 zhang@qq.com 和 li@qq.com 两个（合并，不是替换）；退回后只剩 li@qq.com（同安卓 PR-46，簿子随学习备份走：typist 按学习目录登记、App 在打开引擎前 backUpAddresses）。
+
+### PR-95 [P1] iOS：基础词库随备份走，恢复后键盘照样用
+- **前提**：B0，iOS；基础词库里并入了一个词库（WD-71）。
+- **操作**：设置 → **备份与恢复** 做一份备份；删掉这个词库；恢复这份备份；再撤销这次恢复。
+- **预期**：备份里有这个词库（`data/pinyin/dictionaries/`）；恢复后它回到 App Group 的 `host/pinyin/dictionaries`（键盘读的地方，和鸿蒙一样放在主机数据下），基础词库页列出它、已开启，应用随即重新整理 merged.ymd，键盘打得出它的词；撤销后它又没了。
+- **iOS**：单测 BackupTests 的 testRestoredThenUndone（来回一趟，查词库回到 `Shared.dictionariesPath`、开着；撤销后没了）。
+
+### PR-104 [P1] 安卓上恢复 iOS、鸿蒙 0.7.2 的备份：码表的自动上屏关着，顶字也还关着
+- **前提**：B0-设置（安卓），加五笔；备份用 `uat/fixtures/upgrade/v0.7.2-portable/ios-wubi.youmobackup`（照 iOS、鸿蒙 0.7.2 写的：设置里有 Wubi/AutoSelect=false，没有 0.7.3 才有的 TopOnNext；`make.py` 重做），`adb push` 到 `/sdcard/Download/`。
+- **操作**：**备份与恢复** → **从备份恢复** 选这份备份，恢复；到 **输入法 → 五笔** 看 **打满码只有一个字时直接上屏** 和 **再按接不上的键时顶第一个上屏**；回测试页在「普通文本」框切到五笔，点 f t j b，再点 w。
+- **预期**：两项都关着；打完 ftjb「都」留在候选里不上屏，点 w 也不把它顶上屏（和 0.7.2 一样，见 TBL-91 两项都关时）。
+- **JVM**：`PortableRestoreTest.aTablesAutoSelectFromBeforeTopOnNextTopsAsItDid`；设备上照跑（手工，驱动还没有看五笔这两项的步骤）。

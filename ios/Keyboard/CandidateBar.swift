@@ -1,0 +1,391 @@
+import UIKit
+
+/// The pinyin typed above, this page's candidates below with ‹ › to page and ⌄ for them all, in the theme's colours over its ground; the
+/// first in the accent's unless predicting.
+final class CandidateBar: UIView {
+    var picked: ((_ index: Int, _ text: String) -> Void)?
+    var paged: ((Bool) -> Void)?
+    /// A candidate held: its menu.
+    var held: ((_ index: Int, _ text: String) -> Void)?
+    /// ⌄: the whole list, or the keys again while it is [expanded].
+    var expand: (() -> Void)?
+    /// 联想's × .
+    var dropPredictions: (() -> Void)?
+    private let dropKey = UIButton(type: .system)
+    /// 形: an aux code after the pinyin, or none again.
+    var auxCode: (() -> Void)?
+    private let auxKey = UIButton(type: .system)
+    private let auxChip = UILabel()
+    /// ⌄ held: the keyboard hidden.
+    var expandHeld: (() -> Void)?
+    var expanded = false {
+        didSet {
+            guard expanded != oldValue else { return }
+            showExpandKey()
+            showPageKeys()
+        }
+    }
+    /// A panel's tabs hide it.
+    private(set) var alone = false
+    /// Over the bar's own content: the buttons of an idle one, or a panel's tabs, which hide it ([alone]).
+    func cover(_ v: UIView?, alone: Bool = false) {
+        self.alone = alone
+        for c in [content, notices] { c.alpha = alone ? 0 : 1 }
+        notices.isUserInteractionEnabled = !alone
+        notices.accessibilityElementsHidden = alone
+        content.isUserInteractionEnabled = v == nil
+        content.accessibilityElementsHidden = alone
+        guard v !== covering else { return }
+        covering?.removeFromSuperview()
+        covering = v
+        guard let v else { return }
+        v.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(v)
+        NSLayoutConstraint.activate([
+            v.leadingAnchor.constraint(equalTo: leadingAnchor),
+            v.trailingAnchor.constraint(equalTo: content.trailingAnchor),
+            v.topAnchor.constraint(equalTo: topAnchor),
+            v.bottomAnchor.constraint(equalTo: bottomAnchor),
+        ])
+    }
+    /// What it shows changed: typed, candidates, a notice, a status.
+    var changed: (() -> Void)?
+    private weak var covering: UIView?
+    private let content = UIStackView()
+    /// A panel's buttons in the candidates' place, the notices above them still said.
+    var header: UIView? {
+        didSet {
+            oldValue?.removeFromSuperview()
+            line.alpha = header == nil ? 1 : 0
+            line.isUserInteractionEnabled = header == nil
+            line.accessibilityElementsHidden = header != nil
+            guard let header else { return }
+            header.translatesAutoresizingMaskIntoConstraints = false
+            addSubview(header)
+            headerSides = (header.leadingAnchor.constraint(equalTo: line.leadingAnchor),
+                           header.trailingAnchor.constraint(equalTo: line.trailingAnchor))
+            placeHeader()
+            NSLayoutConstraint.activate([
+                headerSides!.0, headerSides!.1,
+                header.topAnchor.constraint(equalTo: line.topAnchor),
+                header.bottomAnchor.constraint(equalTo: line.bottomAnchor),
+            ])
+        }
+    }
+    private var headerSides: (NSLayoutConstraint, NSLayoutConstraint)?
+    // the toolbar keeps clear of the pet's room too
+    private func placeHeader() {
+        let room = { (start: Bool) in self.petRoom.flatMap { $0.start == start ? $0.width : nil } ?? 0 }
+        headerSides?.0.constant = 4 + room(true)
+        headerSides?.1.constant = -4 - room(false)
+    }
+    private let line = UIStackView()
+    private let expandKey = UIButton(type: .system)
+    var status: String? {
+        didSet {
+            if isEmpty { preedit.text = status }
+            if status != oldValue { changed?() }
+        }
+    }
+    private(set) var isEmpty = true
+    /// The system's next keyboard, its list where held, on a phone that shows no such key of its own.
+    let switchKey = UIButton(type: .system)
+    /// Over the code row: words to remember, or the one just remembered with 撤销.
+    var notice: (text: String, taps: [(title: String, id: String, act: () -> Void)])? {
+        didSet {
+            showNotice()
+            changed?()
+        }
+    }
+    private let notices = UIStackView()
+    #if DEBUG
+    /// The tests' count of engines opened: "<pid> <count>", the process told apart from one started anew.
+    var opened: String? {
+        didSet { preedit.accessibilityValue = opened }
+    }
+    #endif
+
+    #if DEBUG
+    static var alive = 0
+    deinit { Self.alive -= 1 }
+    #endif
+
+    private let preedit = UILabel()
+    private lazy var preeditHeight = preedit.heightAnchor.constraint(equalToConstant: 15)
+    /// 候选字号, 候选词注音 and 首选词加底色.
+    var style = SizeStyle() {
+        didSet { if style != oldValue { show(shown) } }
+    }
+    /// The code row's height over the candidates.
+    var codeHeight: CGFloat = 15 {
+        didSet { preeditHeight.constant = codeHeight }
+    }
+    /// The first candidate's block, the theme's or 首选词加底色's.
+    var block: FirstBlock? {
+        didSet { if block != oldValue { show(shown) } }
+    }
+    /// What the pet takes of the words' row at its start or end (pt); nil for nothing. ⌄ stays where it is.
+    var petRoom: (start: Bool, width: CGFloat)? {
+        didSet {
+            guard petRoom?.start != oldValue?.start || petRoom?.width != oldValue?.width else { return }
+            for (v, width, start) in [(petLead, petLeadWidth, true), (petTrail, petTrailWidth, false)] {
+                let w = petRoom.flatMap { $0.start == start ? $0.width : nil }
+                v.isHidden = w == nil
+                width.constant = w ?? 0
+            }
+            placeHeader()
+        }
+    }
+    private let petLead = UIView(), petTrail = UIView()
+    private lazy var petLeadWidth = petLead.widthAnchor.constraint(equalToConstant: 0)
+    private lazy var petTrailWidth = petTrail.widthAnchor.constraint(equalToConstant: 0)
+    /// The words' row in the bar, the pet's room in it.
+    var wordsFrame: CGRect { line.convert(line.bounds, to: self) }
+    /// The width of the bar's end button (⌄).
+    var endSlot: CGFloat { 44 }
+    private let list = UIStackView()
+    private let scroll = UIScrollView()
+    private let previousPage = UIButton(type: .system)
+    private let nextPage = UIButton(type: .system)
+    // the theme's colours by name (none yet: the system's) and its ground, bottom-aligned, reaching above the bar
+    private var colors: [String: UInt32] = [:]
+    private var ground: CALayer?
+    private(set) var shown = Typing.Shown.empty
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        #if DEBUG
+        Self.alive += 1
+        #endif
+        preedit.font = .systemFont(ofSize: 13)
+        preedit.textColor = .secondaryLabel
+        preedit.accessibilityIdentifier = "preedit"
+        list.axis = .horizontal
+        list.spacing = 14
+        scroll.showsHorizontalScrollIndicator = false
+        if #available(iOS 26, *) {
+            // the edge blur of iOS 26 covers a bar this low whole
+            for e in [scroll.topEdgeEffect, scroll.bottomEdgeEffect, scroll.leftEdgeEffect, scroll.rightEdgeEffect] {
+                e.isHidden = true
+            }
+        }
+        scroll.addSubview(list)
+        previousPage.setTitle("‹", for: .normal)
+        nextPage.setTitle("›", for: .normal)
+        previousPage.accessibilityIdentifier = "page-up"
+        nextPage.accessibilityIdentifier = "page-down"
+        for b in [previousPage, nextPage] {
+            b.titleLabel?.font = .systemFont(ofSize: 24)
+            b.widthAnchor.constraint(equalToConstant: 30).isActive = true
+        }
+        previousPage.addAction(UIAction { [weak self] _ in self?.paged?(false) }, for: .touchUpInside)
+        nextPage.addAction(UIAction { [weak self] _ in self?.paged?(true) }, for: .touchUpInside)
+        previousPage.accessibilityLabel = "上一页候选词"
+        nextPage.accessibilityLabel = "更多候选词"
+        dropKey.accessibilityIdentifier = "drop-predictions"
+        dropKey.accessibilityLabel = "收起联想"
+        dropKey.setImage(PanelIcon.named("predictions-close"), for: .normal)
+        dropKey.widthAnchor.constraint(equalToConstant: 36).isActive = true
+        dropKey.addAction(UIAction { [weak self] _ in self?.dropPredictions?() }, for: .touchUpInside)
+        auxKey.accessibilityIdentifier = "aux-code"
+        // a function key's block, as 分词 and ⌫ (Android's ToolButton chip): a bare 形 at the words' end read as a word
+        auxChip.text = "形"
+        auxChip.font = .systemFont(ofSize: 15)
+        auxChip.textAlignment = .center
+        auxChip.layer.cornerRadius = 6
+        auxChip.layer.masksToBounds = true
+        auxChip.isUserInteractionEnabled = false
+        auxChip.translatesAutoresizingMaskIntoConstraints = false
+        auxKey.addSubview(auxChip)
+        NSLayoutConstraint.activate([
+            auxKey.widthAnchor.constraint(equalToConstant: 36),
+            auxChip.centerXAnchor.constraint(equalTo: auxKey.centerXAnchor),
+            auxChip.centerYAnchor.constraint(equalTo: auxKey.centerYAnchor),
+            auxChip.widthAnchor.constraint(equalToConstant: 30),
+            auxChip.heightAnchor.constraint(equalToConstant: 28),
+        ])
+        auxKey.addAction(UIAction { [weak self] _ in self?.auxCode?() }, for: .touchUpInside)
+        expandKey.accessibilityIdentifier = "expand"
+        // the idle bar's 隐藏键盘, in the same place
+        expandKey.widthAnchor.constraint(equalToConstant: endSlot).isActive = true
+        showExpandKey()
+        expandKey.addAction(UIAction { [weak self] _ in self?.expand?() }, for: .touchUpInside)
+        expandKey.addGestureRecognizer(UILongPressGestureRecognizer(target: self, action: #selector(heldExpand(_:))))
+        expandKey.accessibilityCustomActions = [UIAccessibilityCustomAction(name: "隐藏键盘") { [weak self] _ in
+            self?.expandHeld?()
+            return true
+        }]
+        // not a globe, which the keys' own switch has
+        switchKey.setImage(UIImage(systemName: "keyboard"), for: .normal)
+        switchKey.accessibilityIdentifier = "switch-keyboard"
+        switchKey.accessibilityLabel = "下一个键盘"
+        switchKey.widthAnchor.constraint(equalToConstant: 36).isActive = true
+        switchKey.isHidden = true
+        notices.spacing = 14
+        notices.isHidden = true
+        for (v, width) in [(petLead, petLeadWidth), (petTrail, petTrailWidth)] {
+            width.isActive = true
+            v.isHidden = true
+        }
+        // 形 where × stands: 联想 has nothing typed to give a code to
+        [petLead, previousPage, scroll, nextPage, dropKey, auxKey, petTrail].forEach(line.addArrangedSubview)
+        line.spacing = 4
+        let rows = UIStackView(arrangedSubviews: [preedit, line])
+        rows.axis = .vertical
+        // ⌄ is the last, so it stays where it is as the others come and go
+        content.addArrangedSubview(rows)
+        content.addArrangedSubview(expandKey)
+        let all = UIStackView(arrangedSubviews: [content, switchKey])
+        all.spacing = 4
+        for v in [all, list, notices] { v.translatesAutoresizingMaskIntoConstraints = false }
+        addSubview(all)
+        addSubview(notices)
+        NSLayoutConstraint.activate([
+            notices.leadingAnchor.constraint(equalTo: preedit.leadingAnchor, constant: 6),
+            notices.trailingAnchor.constraint(lessThanOrEqualTo: preedit.trailingAnchor),
+            notices.centerYAnchor.constraint(equalTo: preedit.centerYAnchor),
+            all.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 4),
+            all.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -4),
+            all.topAnchor.constraint(equalTo: topAnchor),
+            all.bottomAnchor.constraint(equalTo: bottomAnchor),
+            preeditHeight,
+            list.leadingAnchor.constraint(equalTo: scroll.contentLayoutGuide.leadingAnchor),
+            list.trailingAnchor.constraint(equalTo: scroll.contentLayoutGuide.trailingAnchor),
+            list.topAnchor.constraint(equalTo: scroll.contentLayoutGuide.topAnchor),
+            list.bottomAnchor.constraint(equalTo: scroll.contentLayoutGuide.bottomAnchor),
+            list.heightAnchor.constraint(equalTo: scroll.frameLayoutGuide.heightAnchor),
+        ])
+        show(.empty)
+    }
+
+    required init?(coder: NSCoder) { fatalError("made in code") }
+
+    /// The theme's colours by name and the ground under the bar and the room above it.
+    func look(colors: [String: UInt32], ground: CALayer) {
+        self.colors = colors
+        self.ground?.removeFromSuperlayer()
+        self.ground = ground
+        layer.insertSublayer(ground, at: 0)
+        setNeedsLayout()
+        preedit.textColor = color("candidateComment") ?? .secondaryLabel
+        switchKey.tintColor = color("candidateText") ?? tintColor
+        for b in [previousPage, nextPage] { b.setTitleColor(color("candidateText") ?? tintColor, for: .normal) }
+        for b in [dropKey, expandKey] { b.tintColor = color("candidateText") ?? tintColor }
+        show(shown)
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        guard let ground else { return }
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        ground.frame.origin = CGPoint(x: 0, y: bounds.height - ground.frame.height)
+        CATransaction.commit()
+    }
+
+    private func color(_ name: String) -> UIColor? { colors[name].map { UIColor(argb: $0) } }
+
+    private func showNotice() {
+        notices.arrangedSubviews.forEach { $0.removeFromSuperview() }
+        notices.isHidden = notice == nil
+        preedit.alpha = notice == nil ? 1 : 0
+        guard let notice else { return }
+        let said = UILabel()
+        said.text = notice.text
+        said.font = .systemFont(ofSize: 14)
+        said.textColor = color("candidateComment") ?? .secondaryLabel
+        said.accessibilityIdentifier = "notice"
+        notices.addArrangedSubview(said)
+        for t in notice.taps {
+            let b = RowButton(type: .system, primaryAction: UIAction { _ in t.act() })
+            b.setTitle(t.title, for: .normal)
+            b.titleLabel?.font = .systemFont(ofSize: 14)
+            b.setTitleColor(color("accentKey") ?? .tintColor, for: .normal)
+            b.accessibilityIdentifier = t.id
+            b.heightAnchor.constraint(equalToConstant: 19).isActive = true
+            notices.addArrangedSubview(b)
+        }
+    }
+
+    func candidate(_ i: Int) -> String? {
+        shown.candidates.indices.contains(i) ? shown.candidates[i] : nil
+    }
+
+    func show(_ s: Typing.Shown) {
+        shown = s
+        isEmpty = s.preedit.isEmpty && s.candidates.isEmpty
+        preedit.text = isEmpty ? status : s.aux + s.code
+        list.arrangedSubviews.forEach { $0.removeFromSuperview() }
+        for (i, c) in s.candidates.enumerated() {
+            let first = i == 0 && !s.predicting
+            let look = CandidateFace.Look(
+                size: CGFloat(style.textSp),
+                color: (first ? color("accentKey") : color("candidateText")) ?? (first ? .systemBlue : .label),
+                readingColor: color("candidateComment") ?? .secondaryLabel, reading: style.reading,
+                block: first ? block : nil)
+            let b = CandidateFace(c, readings: i < s.readings.count ? s.readings[i] : [], look: look)
+            b.accessibilityIdentifier = "cand-\(i)"
+            b.addAction(UIAction { [weak self] _ in self?.picked?(i, c) }, for: .touchUpInside)
+            b.tag = i
+            b.addGestureRecognizer(UILongPressGestureRecognizer(target: self, action: #selector(pressed(_:))))
+            b.accessibilityCustomActions = [UIAccessibilityCustomAction(name: CandidateMenu.action) { [weak self] _ in
+                self?.held?(i, c)
+                return true
+            }]
+            list.addArrangedSubview(b)
+            if i < s.hints.count, !s.hints[i].isEmpty {
+                let hint = UILabel()
+                hint.text = s.hints[i]
+                hint.font = .systemFont(ofSize: 13)
+                hint.textColor = color("candidateComment") ?? .secondaryLabel
+                hint.accessibilityIdentifier = "hint-\(i)"
+                list.addArrangedSubview(hint)
+                list.setCustomSpacing(4, after: b)
+            }
+        }
+        scroll.contentOffset = .zero
+        showPageKeys()
+        changed?()
+    }
+
+    private func showPageKeys() {
+        previousPage.isHidden = !shown.hasPreviousPage || expanded
+        nextPage.isHidden = !shown.hasNextPage || expanded
+        dropKey.isHidden = !shown.predicting || shown.candidates.isEmpty || expanded
+        auxKey.isHidden = !shown.auxCodeOffered || expanded
+        auxChip.backgroundColor = shown.auxCodeOn ? color("accentKey") ?? .systemBlue : color("altKey") ?? .systemGray4
+        auxChip.textColor = shown.auxCodeOn ? color("accentKeyText") ?? .white : color("altKeyText") ?? .label
+        auxKey.accessibilityLabel = shown.auxCodeOn ? "辅助码，已开" : "辅助码"
+        expandKey.isHidden = shown.candidates.isEmpty
+        // its place kept with one page, so × and it do not move
+        expandKey.alpha = shown.hasPreviousPage || shown.hasNextPage || expanded ? 1 : 0
+    }
+
+    private func showExpandKey() {
+        expandKey.setImage(PanelIcon.named(expanded ? "candidates-collapse" : "candidates-expand"), for: .normal)
+        expandKey.accessibilityLabel = expanded ? "隐藏候选词列表" : "展开候选词列表"
+    }
+
+    /// VoiceOver to the notice's 撤销, which says what it takes back.
+    func focusUndo() {
+        guard let b = notices.arrangedSubviews.last as? UIButton else { return }
+        b.accessibilityLabel = [notice?.text, b.currentTitle].compactMap { $0 }.joined(separator: "，")
+        UIAccessibility.post(notification: .layoutChanged, argument: b)
+    }
+
+    @objc private func heldExpand(_ g: UILongPressGestureRecognizer) {
+        if g.state == .began { expandHeld?() }
+    }
+
+    @objc private func pressed(_ g: UILongPressGestureRecognizer) {
+        guard g.state == .began, let i = g.view?.tag, shown.candidates.indices.contains(i) else { return }
+        held?(i, shown.candidates[i])
+    }
+}
+
+/// A button of the code row, lower than a finger: taken a little past its edges.
+private final class RowButton: UIButton {
+    override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
+        bounds.insetBy(dx: -7, dy: -6).contains(point)
+    }
+}

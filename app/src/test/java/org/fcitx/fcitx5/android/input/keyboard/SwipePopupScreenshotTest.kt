@@ -1,0 +1,255 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+ */
+package org.fcitx.fcitx5.android.input.keyboard
+
+import android.content.ClipboardManager
+import org.fcitx.fcitx5.android.FcitxApplication
+import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.Uat
+import org.fcitx.fcitx5.android.data.prefs.AppPrefs
+import org.fcitx.fcitx5.android.data.theme.TestThemes
+import org.fcitx.fcitx5.android.input.KeyboardHarness
+import org.fcitx.fcitx5.android.input.shortcut.EditMenuLayout
+import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
+import org.fcitx.fcitx5.android.input.shortcut.KeyShortcut
+import org.fcitx.fcitx5.android.uat.PrefsRule
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/** A swipe's bubble while the finger is down, and the edit menu clear of the finger; record with `-Proborazzi.test.record=true`. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(application = FcitxApplication::class, qualifiers = "zh-rCN-w393dp-h851dp-port-440dpi")
+class SwipePopupScreenshotTest {
+
+    @get:Rule
+    val prefs = PrefsRule()
+
+    // the longest words a bubble shows
+    private fun longShortcuts() = prefs.setShortcuts(
+        "full/q" to KeyShortcut.Text("我的邮箱是 someone@example.com"),
+        "full/w" to KeyShortcut.Command(KeyCommand.QuickInput),
+        "full/e" to KeyShortcut.Command(KeyCommand.Restore)
+            )
+
+    private fun KeyboardHarness.held(label: String, name: String) {
+        val key = key(label)
+        val finger = finger(key, at(key))
+        for (i in 1..5) finger.move(at(key, dy = 10f * i, ms = 16))
+        capture("SwipePopupScreenshotTest/$name", inputView)
+        finger.up(at(key))
+    }
+
+    // held still, the long press would show its keys over it before the shot
+    private fun KeyboardHarness.symbolHeld(label: String, name: String) {
+        val key = key(label)
+        val finger = finger(key, at(key))
+        for (i in 1..5) finger.move(at(key, dy = -10f * i, ms = 16))
+        capture("SwipePopupScreenshotTest/$name", inputView)
+        finger.up(at(key))
+    }
+
+    private fun KeyboardHarness.spaceHeld(name: String) {
+        val space = keyWithId(R.id.button_space)!!
+        val finger = finger(space, at(space))
+        for (i in 1..6) finger.move(at(space, dy = -10f * i, ms = 16))
+        capture("SwipePopupScreenshotTest/$name", inputView)
+        finger.up(at(space))
+    }
+
+    private fun shoot(suffix: String) {
+        longShortcuts()
+        // canvas_ kept so the goldens' names stay as recorded
+        val prefix = "canvas_"
+        // the edit menu's test copies "hello": kept in the app's object, or stored late by a test before, it would show in a later shot's bar
+        org.fcitx.fcitx5.android.data.clipboard.ClipboardManager.lastEntry = null
+        prefs.set(AppPrefs.getInstance().clipboard.clipboardSuggestion, false)
+        KeyboardHarness(TestThemes.PixelLight).use { h ->
+            h.start()
+            h.symbolHeld("g", "${prefix}symbol_$suffix")
+            h.held("a", "${prefix}select_all_$suffix")
+            h.held("q", "${prefix}text_$suffix")
+            h.held("w", "${prefix}quick_input_$suffix")
+            h.held("e", "${prefix}restore_$suffix")
+            h.spaceHeld("${prefix}edit_menu_$suffix")
+        }
+    }
+
+    @Test
+    @Uat("KB-105")
+    fun uprightOnTheCanvas() = shoot("port")
+
+    @Test
+    @Uat("KB-105")
+    fun compactOnTheCanvas() {
+        prefs.set(AppPrefs.getInstance().keyboard.keyboardHeightPercent, 20)
+        prefs.set(AppPrefs.getInstance().keyboard.keyboardHeightPercentLandscape, 34)
+        shoot("compact")
+    }
+
+    @Test
+    @Uat("KB-105")
+    fun floatingOnTheCanvas() {
+        prefs.setStyle(KeyboardStyle.FLOATING)
+        shoot("floating")
+    }
+
+    @Test
+    @Uat("KB-105")
+    @Config(qualifiers = "zh-rCN-w851dp-h393dp-land-440dpi")
+    fun turnedOnTheCanvas() = shoot("land")
+
+    // 紧凑 0.9 of the standard's
+    @Test
+    fun theLetterIsScaledAsTheKeys() {
+        fun letterPx(): Float = KeyboardHarness(TestThemes.PixelLight).use { h ->
+            h.start()
+            val key = h.key("g")
+            val finger = h.finger(key, h.at(key))
+            val size = h.popupChoices().first { it.text == "g" }.size
+            finger.up(h.at(key))
+            size
+        }
+        val standard = letterPx()
+        prefs.set(AppPrefs.getInstance().keyboard.keyboardHeightPercent, 20)
+        prefs.set(AppPrefs.getInstance().keyboard.keyboardHeightPercentLandscape, 34)
+        assertEquals(standard * 0.9f, letterPx(), 0.5f)
+    }
+
+    @Test
+    @Uat("KB-65")
+    fun theBubbleSaysTheShortcutFitted() {
+        longShortcuts()
+        KeyboardHarness(TestThemes.PixelLight).use { h ->
+            h.start()
+            fun bubble(label: String): String {
+                val key = h.key(label)
+                val finger = h.finger(key, h.at(key))
+                for (i in 1..5) finger.move(h.at(key, dy = 10f * i, ms = 16))
+                val shown = h.popupChoices().map { it.text }.filter { it.isNotEmpty() }
+                finger.up(h.at(key))
+                return shown.last()
+            }
+            assertEquals("快速输入", bubble("w"))
+            assertEquals("恢复刚删除的", bubble("e"))
+            assertEquals("as much as fits at the least, then the ellipsis", "我的邮箱是 s…", bubble("q"))
+        }
+    }
+
+    // the edit menu over the app, not under the finger; the notice there put away; a cell left and lift copies
+    @Test
+    @Uat("KB-62")
+    fun theEditMenuIsAboveTheKeyboardAndPicksAsBefore() {
+        KeyboardHarness(TestThemes.PixelLight).use { h ->
+            h.start(prefill = { it.setText("hello") })
+            h.service.say(R.string.text_copied)
+            h.after(500)
+            assertNotNull("a notice up first", h.notice())
+            val before = h.shownIcons().toSet()
+            val space = h.keyWithId(R.id.button_space)!!
+            val finger = h.finger(space, h.at(space))
+            for (i in 1..6) finger.move(h.at(space, dy = -10f * i, ms = 16))
+            val cells = h.shownIcons() - before
+            assertEquals(5, cells.size)
+            val keyboardTop = h.box(h.keyboard).top
+            assertTrue("above the keyboard: ${cells.map { it.box }} over $keyboardTop", cells.all { it.box.bottom <= keyboardTop })
+            h.after(500)
+            assertNull("the notice put away", h.notice())
+            finger.move(h.at(space, dx = -35f, dy = -60f, ms = 16))
+            finger.up(h.at(space, dx = -35f, dy = -60f))
+            h.idle()
+            val clip = h.service.getSystemService(ClipboardManager::class.java).primaryClip
+            assertEquals("copied", "hello", clip?.getItemAt(0)?.text?.toString())
+        }
+    }
+
+    // a failure said as a key failed is not put away by the menu (lost unread): hidden under it, back as it goes
+    @Test
+    @Uat("KB-62")
+    fun aFailureIsHiddenUnderTheEditMenuAndBackAsItGoes() {
+        KeyboardHarness(TestThemes.PixelLight).use { h ->
+            h.start(prefill = { it.setText("hello") })
+            h.service.say("读不出来", steady = true)
+            h.after(500)
+            val said = h.notice()!!.contentView
+            assertTrue("shown first", said.isShown)
+            val space = h.keyWithId(R.id.button_space)!!
+            val finger = h.finger(space, h.at(space))
+            for (i in 1..6) finger.move(h.at(space, dy = -10f * i, ms = 16))
+            h.after(500)
+            assertNotNull("still up", h.notice())
+            assertFalse("hidden under the menu", said.isShown)
+            finger.move(h.at(space, dy = 200f, ms = 16))
+            finger.up(h.at(space, dy = 200f))
+            h.idle()
+            assertTrue("back", h.notice()?.contentView?.isShown == true)
+            assertEquals("nothing typed", "hello", h.field.text.toString())
+        }
+    }
+
+    // each cell read by its name (全选, 剪切 ...), never the command's enum name
+    @Test
+    @Uat("KB-62")
+    fun theEditMenusCellsAreReadByTheirLabels() {
+        KeyboardHarness(TestThemes.PixelLight).use { h ->
+            h.start(prefill = { it.setText("hello") })
+            val before = h.shownIcons().toSet()
+            val space = h.keyWithId(R.id.button_space)!!
+            val finger = h.finger(space, h.at(space))
+            for (i in 1..6) finger.move(h.at(space, dy = -10f * i, ms = 16))
+            val read = (h.shownIcons() - before).sortedBy { it.box.left }.map { it.text }
+            assertEquals(EditMenuLayout.CELLS.map { h.service.getString(KeyShortcutLooks.of(it).label) }, read)
+            finger.move(h.at(space, dy = 200f, ms = 16))
+            finger.up(h.at(space, dy = 200f))
+            h.idle()
+        }
+    }
+
+    // the menu taken down with everything: the failure back once, not again at the lift
+    @Test
+    fun aFailureIsBackWhenTheMenuGoesWithEverythingAndOnlyOnce() {
+        KeyboardHarness(TestThemes.PixelLight).use { h ->
+            h.start(prefill = { it.setText("hello") })
+            h.service.say("读不出来", steady = true)
+            h.after(500)
+            val said = h.notice()!!.contentView
+            val popup = h.inputView.popup
+            val gone = popup.onMenuGone
+            var goes = 0
+            popup.onMenuGone = { goes++; gone() }
+            val space = h.keyWithId(R.id.button_space)!!
+            val finger = h.finger(space, h.at(space))
+            for (i in 1..6) finger.move(h.at(space, dy = -10f * i, ms = 16))
+            h.after(500)
+            assertFalse("hidden under the menu", said.isShown)
+            popup.dismissAll()
+            assertEquals(1, goes)
+            assertTrue("back", said.isShown)
+            finger.up(h.at(space, dy = -60f))
+            h.idle()
+            assertEquals("the lift after: nothing to bring back", 1, goes)
+            assertTrue(h.notice()?.contentView?.isShown == true)
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "en-w393dp-h851dp-port-440dpi")
+    fun english() {
+        prefs.setShortcuts("full/w" to KeyShortcut.Command(KeyCommand.TradSimp))
+        KeyboardHarness(TestThemes.PixelLight).use { h ->
+            h.start()
+            h.held("w", "trad_simp_en")
+        }
+    }
+}

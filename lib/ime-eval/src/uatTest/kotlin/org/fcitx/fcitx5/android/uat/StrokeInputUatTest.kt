@@ -1,0 +1,164 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+ */
+package org.fcitx.fcitx5.android.uat
+
+import org.fcitx.fcitx5.android.Uat
+import org.fcitx.fcitx5.android.engine.InputMethodCatalog
+import org.fcitx.fcitx5.android.engine.runtime.Keyboard
+import org.fcitx.fcitx5.android.engine.stroke.StrokeKeys
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.fcitx.fcitx5.android.host.KeyStates as HostKeyStates
+
+/** uat/10-tables.md's 笔画 cases: the 笔画 keyboard's keys (h s p n z, `*` 通配, `'` 分词) through the host on the app's data. */
+class StrokeInputUatTest {
+
+    private fun HostReplay.strokes(keys: String) {
+        for (k in keys) {
+            val c = when (k) {
+                StrokeKeys.WILDCARD -> StrokeKeys.ANY
+                StrokeKeys.SEPARATOR -> StrokeKeys.SPLIT
+                else -> StrokeKeys.CHARS[StrokeKeys.STROKES.indexOf(k)]
+            }
+            key(EngineReplay.symOf(Keyboard.strokeInputKey(c)), HostKeyStates.VIRTUAL)
+        }
+        pause()
+    }
+
+    @Test
+    @Uat("TBL-63")
+    fun aCharacterByItsStrokesAndTheTwoKeysIdleTypeThemselves() = with(HostReplay(im = InputMethodCatalog.STROKE)) {
+        strokes("szhs")
+        expectFirst("中")
+        space()
+        expectText("中")
+        strokes("'*")
+        expectText("中、*")
+        // 重输 clears what is typed
+        strokes("hs")
+        assertTrue(candidates.isNotEmpty())
+        key(EngineReplay.symOf(Keyboard.strokeInputKey(StrokeKeys.CLEAR)), HostKeyStates.VIRTUAL)
+        pause()
+        expectPreedit("")
+        expectText("中、*")
+        // 0 idle is 0; typing, each character's first candidate goes in before it, as with ，
+        zero()
+        expectText("中、*0")
+        val before = text
+        // no word in the app's data has a first character of 丨乛一丨… and a second of ?丿乛丨…, and a part led by 通配 composes none: each part's first goes in
+        strokes("szhs'*pzs")
+        assertEquals(candidates.take(6).toString(), 1, candidates.first().length)
+        zero()
+        expectPreedit("")
+        assertTrue(text, text.startsWith(before + "中") && text.endsWith("0") && text.length == before.length + 3)
+    }
+
+    private fun HostReplay.zero() {
+        key(EngineReplay.symOf(Keyboard.STROKE_ZERO), HostKeyStates.VIRTUAL)
+        pause()
+    }
+
+    @Test
+    @Uat("TBL-64")
+    fun aWordByTheFirstStrokesOfEachCharacter() = with(HostReplay(im = InputMethodCatalog.STROKE)) {
+        strokes("szh'szh")
+        expectFirst("中国")
+        space()
+        expectText("中国")
+        // the word buckets are let go while another input method types and made again on the way back
+        ime(InputMethodCatalog.PINYIN)
+        type("nihao")
+        space()
+        ime(InputMethodCatalog.STROKE)
+        strokes("szh'szh")
+        expectFirst("中国")
+    }
+
+    @Test
+    @Uat("TBL-65")
+    fun aStrokeNotKnownIsAWildcard() = with(HostReplay(im = InputMethodCatalog.STROKE)) {
+        strokes("s*hs")
+        assertTrue(candidates.take(SHOWN).toString(), "中" in candidates.take(SHOWN))
+        pick("中")
+        expectText("中")
+    }
+
+    @Test
+    @Uat("TBL-66")
+    fun aWordTypedACharacterAtATimeIsRememberedAndPinyinTypesIt() = with(HostReplay(im = InputMethodCatalog.STROKE)) {
+        strokes("szhh")
+        pick("日")
+        strokes("hhsh")
+        pick("王")
+        expectText("日王")
+        assertEquals(listOf("日王"), offer?.words.orEmpty().map { it.text })
+        remember(0)
+        expectText("日王")
+        ime(InputMethodCatalog.PINYIN)
+        type("riwang")
+        assertTrue(candidates.take(SHOWN).toString(), "日王" in candidates.take(SHOWN))
+    }
+
+    @Test
+    @Uat("TBL-71")
+    fun aWordTheDictionaryHasNotWholeIsComposedAndTheFirstCharacterFollowsTheWords() = with(HostReplay(im = InputMethodCatalog.STROKE)) {
+        // 能 by four strokes, 不 by its first alone, 能 again: no such word in the dictionary, made of 能 and 不能
+        strokes("znsz'h'znsz")
+        val at = candidates.indexOf("能不能")
+        // after the dictionary's two (熊本熊, 观云台)
+        assertEquals(candidates.take(SHOWN).toString(), 2, at)
+        // 能 alone after the words: picked, the rest still typed
+        pick("能")
+        expectText("能")
+        expectPreedit("一'乛丶丨乛")
+        assertTrue(candidates.take(SHOWN).toString(), "不能" in candidates.take(FIRST_PAGE))
+        pick("不能")
+        expectText("能不能")
+        expectPreedit("")
+    }
+
+    @Test
+    @Uat("TBL-71")
+    fun aWordTheModelMostlySplitsStillLeadsItsStrokes() = with(HostReplay(im = InputMethodCatalog.STROKE)) {
+        strokes("szh'h'szh")
+        expectFirst("是不是")
+    }
+
+    @Test
+    @Uat("TBL-95")
+    fun aCharacterIsTypedByTheMainlandsOrderAloneNotTaiwans() = with(HostReplay(im = InputMethodCatalog.STROKE)) {
+        // the mainland's order, then rime-stroke's Taiwan one (出 丨乛丨乛丨, 必 丶乛丶丶丿, 花 丨一一丨…)
+        for ((c, mainland, taiwan) in listOf(Triple("出", "zsszs", "szszs"), Triple("必", "nznpn", "nznnp"), Triple("花", "hsspspz", "shhspshz"))) {
+            strokes(mainland)
+            assertTrue("$c by $mainland: ${candidates.take(SHOWN)}", c in candidates.take(FIRST_PAGE))
+            clear()
+            strokes(taiwan)
+            assertTrue("$c by $taiwan: ${candidates.take(SHOWN)}", c !in candidates)
+            clear()
+        }
+    }
+
+    @Test
+    @Uat("TBL-96")
+    fun aCharacterOfTheTablePastTheBmpIsTyped() = with(HostReplay(im = InputMethodCatalog.STROKE)) {
+        // 𬌗 (牙 合), one of the 通用规范汉字表's 196 past the BMP
+        strokes("hzsppnhszh")
+        assertTrue(candidates.take(SHOWN).toString(), "𬌗" in candidates.take(FIRST_PAGE))
+        pick("𬌗")
+        expectText("𬌗")
+        expectPreedit("")
+    }
+
+    private fun HostReplay.clear() {
+        key(EngineReplay.symOf(Keyboard.strokeInputKey(StrokeKeys.CLEAR)), HostKeyStates.VIRTUAL)
+        pause()
+    }
+
+    private companion object {
+        const val FIRST_PAGE = 5
+        const val SHOWN = 10
+    }
+}

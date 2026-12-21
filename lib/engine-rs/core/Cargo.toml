@@ -1,0 +1,17 @@
+[package]
+name = "youmo-engine"
+description = "youmo-ime's input method engine"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+# no dependencies: files and clocks are reached through `platform`, whose std implementations a binding may replace
+[dependencies]
+
+[dev-dependencies]
+youmo-golden = { path = "../golden" }
+
+[lints]
+workspace = true

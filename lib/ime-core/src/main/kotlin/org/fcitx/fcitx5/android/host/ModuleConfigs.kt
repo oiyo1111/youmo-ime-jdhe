@@ -1,0 +1,63 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+ */
+package org.fcitx.fcitx5.android.host
+
+import org.fcitx.fcitx5.android.engine.InputMethodCatalog
+
+/** `conf/punctuation.conf` and `conf/chttrans.conf`'s `EnabledIM` by fcitx's INI rules ([IniFile]); the rest of each file kept, defaults written commented out. */
+object ModuleConfigs {
+    const val PUNCTUATION = "conf/punctuation.conf"
+    const val CHTTRANS = "conf/chttrans.conf"
+
+    private const val ENABLED = "Enabled"
+    private const val HALF_WIDTH = "HalfWidthPuncAfterLetterOrNumber"
+    private const val PAIRED = "TypePairedPunctuationsTogether"
+    private const val ENABLED_IM = "EnabledIM"
+    private const val TRUE = "True"
+    private const val FALSE = "False"
+
+    /** A bool not exactly `True`/`False` is its default, as fcitx marshals it. */
+    fun punctuation(text: String?): PunctuationConfig {
+        val tree = IniFile.read(text.orEmpty())
+        val default = PunctuationConfig()
+        return PunctuationConfig(
+            enabled = flag(tree, ENABLED, default.enabled),
+            halfWidthAfterLatinOrNumber = flag(tree, HALF_WIDTH, default.halfWidthAfterLatinOrNumber),
+            typePairedTogether = flag(tree, PAIRED, default.typePairedTogether),
+        )
+    }
+
+    /** `EnabledIM/0`, `/1`, … till the first missing, upstream names mapped ([InputMethodCatalog.fromUpstream]). */
+    fun chttrans(text: String?): Set<String> {
+        val list = IniFile.read(text.orEmpty()).find(ENABLED_IM) ?: return emptySet()
+        return generateSequence(0) { it + 1 }.map { list.find(it.toString()) }.takeWhile { it != null }
+            .mapNotNull { it?.value?.let(InputMethodCatalog::fromUpstream) }.toCollection(LinkedHashSet())
+    }
+
+    /** [old] null: no file; the rest of it kept. */
+    fun chttransText(old: String?, enabled: Set<String>): String {
+        val read = IniFile.read(old.orEmpty())
+        val tree = ConfigTree()
+        for (child in read.subItems) if (child.name != ENABLED_IM) copy(child, tree[child.name])
+        // a list at its default (empty) is implicit: nothing written
+        if (enabled.isNotEmpty()) {
+            val list = tree[ENABLED_IM]
+            enabled.forEachIndexed { i, im -> list[i.toString()].value = im }
+        }
+        return IniFile.write(tree)
+    }
+
+    private fun flag(tree: ConfigTree, key: String, default: Boolean) = when (tree.find(key)?.value) {
+        TRUE -> true
+        FALSE -> false
+        else -> default
+    }
+
+    private fun copy(from: ConfigTree, to: ConfigTree) {
+        to.value = from.value
+        to.implicit = from.implicit
+        for (child in from.subItems) copy(child, to[child.name])
+    }
+}

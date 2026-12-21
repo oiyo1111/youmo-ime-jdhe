@@ -1,0 +1,411 @@
+// The keyboard's keys with no page: KeyboardActs builds the board's scene from the HAP's own layouts and theme, and a
+// tap goes in as a finger at a key's centre, through the same Rust touch rules, on the virtual clock.
+import { abilityDelegatorRegistry } from '@kit.TestKit';
+import { UIUtils } from '@kit.ArkUI';
+import { fileIo } from '@kit.CoreFileKit';
+import { preferences } from '@kit.ArkData';
+import { SceneSize, SceneTheme, TouchAct } from 'libyoumo_ohos.so';
+import { ActsView, KeyboardActs, textOf } from '../../../main/ets/ime/KeyboardActs';
+import { KeyNode, Lacking, Scene } from '../../../main/ets/ime/scene/SceneBytes';
+import { FAMILY, measured } from '../../../main/ets/ime/scene/ScenePainter';
+import { Clock } from '../../../main/ets/ime/Touches';
+import { ImeEvents } from '../../../main/ets/ime/ImeEvents';
+import { Typing } from '../../../main/ets/ime/Typing';
+import { codeLine } from '../../../main/ets/ime/OverApp';
+import { FakeField } from './FakeField';
+import { MemoryPrefs } from './MemoryPrefs';
+import { FIELD_START } from './ClientCases';
+import { SeenFiles, SettingsStore, SystemData, Writer } from '../../../main/ets/common/Settings';
+import { PAGE_DENSITY, PAGE_HEIGHT, PAGE_WIDTH } from './PageKeys';
+import { afterCase, need, present } from './Strict';
+import { PACK_NAME } from '../../../main/ets/common/Packs';
+import { VirtualClock } from './VirtualClock';
+
+// the HAP's built-in theme, as Typing.drawnTheme starts
+const THEME = 'scene/pixel.xml';
+const MEASURE_PX = 512;
+// the engine opening, in real time: it reads the text pack
+const OPEN_MS = 20000;
+const REAL_STEP_MS = 50;
+
+// the keys whose page's monitors the harness's stand in for
+let following: KeyboardActs | undefined = undefined;
+
+function followFieldStart(): void {
+  following?.fieldStarted();
+  following?.rebuild();
+}
+
+function followOpens(): void {
+  following?.engineOpened();
+}
+
+function followShape(): void {
+  following?.shapeChanged();
+}
+
+function followPreedit(): void {
+  following?.preeditChanged();
+}
+
+function followCaps(): void {
+  following?.capsTold();
+}
+
+function followMethod(): void {
+  following?.methodChanged();
+}
+
+function followLetters(): void {
+  if (following?.board === 'Text') {
+    following.lettersChanged();
+  }
+}
+
+function followLayouts(): void {
+  following?.layoutsChanged();
+}
+
+function followStop(): void {
+  following?.fieldStopped();
+}
+
+function followQuick(): void {
+  following?.quickChanged();
+}
+
+// each of Typing.shown's fields KeyboardPage's @Monitors follow, with what its monitor does
+const FOLLOWS: Map<string, () => void> = new Map<string, () => void>([
+  ['fieldStarts', followFieldStart], ['preedit', followPreedit], ['capsTold', followCaps], ['im', followMethod],
+  ['letters', followLetters], ['scheme', followLetters], ['opens', followOpens], ['flips', followOpens],
+  ['writing', followShape], ['plain', followShape], ['tables', followShape], ['layouts', followLayouts],
+  ['fieldStops', followStop], ['hides', followStop], ['quick', followQuick]]);
+const FOLLOWED: string[] = Array.from(FOLLOWS.keys());
+
+class Change {
+  readonly before: Object | undefined;
+  now: Object | undefined;
+
+  constructor(before: Object | undefined, now: Object | undefined) {
+    this.before = before;
+    this.now = now;
+  }
+}
+
+// what the fields went from and to since the monitors last ran. The page's are V2's, which run once the code that
+// changed a field has ended (a key's whole press, its typed() too), once for a task's changes, and not at all for one
+// back as it was; this harness's are told at once and keep it for heardRun.
+let heard: Map<string, Change> = new Map();
+
+function hear(m: IMonitor): void {
+  m.dirty.forEach((path: string) => {
+    const v = m.value<Object>(path);
+    heard.set(path, new Change(heard.has(path) ? heard.get(path)?.before : v?.before, v?.now));
+  });
+}
+
+// the monitors as the page's run between tasks: those whose fields moved, once each, in the order heard; what they move
+// runs next
+function heardRun(): void {
+  while (heard.size > 0) {
+    const changed = heard;
+    heard = new Map();
+    const run: Array<() => void> = [];
+    changed.forEach((c: Change, path: string) => {
+      const f = FOLLOWS.get(path);
+      if (f !== undefined && c.before !== c.now && !run.includes(f)) {
+        run.push(f);
+      }
+    });
+    run.forEach((f: () => void) => f());
+  }
+}
+
+function realWait(ms: number): Promise<void> {
+  return new Promise<void>((done: () => void) => {
+    setTimeout(done, ms);
+  });
+}
+
+/** What the page would draw, kept to be read. */
+class PageRecord implements ActsView {
+  builds: number = 0;
+  picker: string[] = [];
+  readonly acts: string[] = [];
+  private readonly ctx: OffscreenCanvasRenderingContext2D =
+    new OffscreenCanvasRenderingContext2D(MEASURE_PX, MEASURE_PX, new RenderingContextSettings(true));
+
+  built: (scene: Scene) => void = () => {
+    this.builds++;
+  };
+  draw: () => void = () => {};
+  drawPops: () => void = () => {};
+  clearPop: () => void = () => {};
+  trail: (line: number[]) => void = () => {};
+  pick: (rows: string[]) => void = (rows: string[]) => {
+    this.picker = rows;
+  };
+  openSymbols: () => void = () => {};
+  barHeight: () => number = () => 0;
+  measure: (t: Lacking) => SceneSize = (t: Lacking) => measured(this.ctx, t, FAMILY);
+  image: (file: string) => undefined = () => undefined;
+  heard: (key: KeyNode, act: TouchAct) => void = (key: KeyNode, act: TouchAct) => {
+    this.acts.push(`${act.kind} ${key.id}`);
+  };
+}
+
+export class KeyboardHarness {
+  readonly clock: VirtualClock = new VirtualClock();
+  readonly view: PageRecord = new PageRecord();
+  readonly acts: KeyboardActs;
+  // finger ids, one per touch
+  private finger: number = 0;
+  private downs: number[] = [];
+  private closed: boolean = false;
+
+  // the clock goes in first: what the keyboard makes from here on (WordOffers in resetForTests too) times by it
+  private constructor() {
+    this.clock.install(heardRun);
+    afterCase(() => this.close());
+    this.acts = new KeyboardActs(this.view);
+  }
+
+  /** The keys at [width] by [height] px and [density] (vp2px(1)), built once. */
+  static open(width: number, height: number, density: number): KeyboardHarness {
+    const h = new KeyboardHarness();
+    h.begin(width, height, density);
+    return h;
+  }
+
+  private begin(width: number, height: number, density: number): void {
+    const res = abilityDelegatorRegistry.getAbilityDelegator().getAppContext().resourceManager;
+    this.acts.load(res);
+    this.acts.start(density);
+    this.acts.theme = new SceneTheme(textOf(res, THEME), false, {}, {}, undefined);
+    this.acts.ready = true;
+    this.resize(width, height);
+  }
+
+  /** The keys' canvas at another size and, as a fold may change it, [density], laid out as the page lays it out. */
+  resize(width: number, height: number, density?: number): void {
+    if (density !== undefined) {
+      this.acts.densityIs(density);
+    }
+    this.acts.pxWidth = width;
+    this.acts.pxHeight = height;
+    this.acts.rebuild();
+  }
+
+  scene(): Scene {
+    return present(this.acts.scene, 'scene');
+  }
+
+  key(id: string): KeyNode {
+    return present(this.scene().keys.find((k: KeyNode) => k.id === id), `key ${id}`);
+  }
+
+  /** A finger down at the key's centre and up after [holdMs]: the key Rust's rules land it on must be [id]. */
+  tap(id: string, holdMs: number = 40): void {
+    const b = this.key(id).hit.bounds;
+    const x = (b.left + b.right) / 2;
+    const y = (b.top + b.bottom) / 2;
+    const fingers = present(this.acts.fingers, 'fingers');
+    const heard = this.view.acts.length;
+    const f = ++this.finger;
+    this.acts.beforeDown(0);
+    fingers.down({ id: f, x: x, y: y }, Clock.now(), [f]);
+    this.clock.advance(holdMs);
+    fingers.up({ id: f, x: x, y: y }, Clock.now());
+    const landed = this.view.acts.slice(heard).filter((a: string) => a.startsWith('pressed ')).map((a: string) => a.substring(8));
+    if (landed.length === 0 || landed.some((k: string) => k !== id)) {
+      throw new Error(`harness: a tap on ${id} landed on ${landed.join(',') || 'no key'}`);
+    }
+  }
+
+  /** The keyboard with the real engine and the HAP's text pack, typing into [field] once the engine is open. */
+  static async typing(field: FakeField, settings: Map<string, preferences.ValueType> = new Map()): Promise<KeyboardHarness> {
+    const context = abilityDelegatorRegistry.getAbilityDelegator().getAppContext();
+    need(context.resourceManager.getRawFileListSync('').includes(PACK_NAME), 'the text pack (build-hap.sh TEXT_PACK)');
+    const h = new KeyboardHarness();
+    // each case's own process, as it were: the last one's engine closed, its words and files gone
+    await Typing.resetForTests();
+    const dir = `${context.filesDir}/harness`;
+    if (fileIo.accessSync(dir)) {
+      fileIo.rmdirSync(dir);
+    }
+    fileIo.mkdirSync(dir);
+    Typing.setFiles(dir, context.resourceManager);
+    const own = new SystemData(context, dir);
+    own.find(false);
+    const prefs = new MemoryPrefs();
+    // as the app's uat build writes them (UatReset's `set`), before the keyboard reads any
+    const app = new SettingsStore(prefs, Writer.APP, new SystemData(context, dir), new SeenFiles(own));
+    // uat.py's HarmonyOS baseline first (its one change to the defaults), then the case's own
+    await app.put('english_auto_caps', false);
+    for (const e of settings.entries()) {
+      await app.put(e[0], e[1]);
+    }
+    Typing.useStore(context, new SettingsStore(prefs, Writer.KEYBOARD, new SystemData(context, dir), new SeenFiles(own)));
+    h.begin(PAGE_WIDTH, PAGE_HEIGHT, PAGE_DENSITY);
+    h.follow();
+    h.switchField(field);
+    await h.until(() => Typing.shown.opens > 0 && Typing.shown.gate === undefined, OPEN_MS);
+    h.settle();
+    return h;
+  }
+
+  field: FakeField | undefined = undefined;
+
+  // KeyboardPage's monitors, which the keys follow: Typing tells its changes by the same fields
+  private follow(): void {
+    following = this.acts;
+    heard = new Map();
+    UIUtils.addMonitor(Typing.shown, FOLLOWED, hear, { isSynchronous: true });
+  }
+
+  /** [field] focused, as ClientCases measured IME Kit telling it. */
+  switchField(field: FakeField): void {
+    this.field = field;
+    FIELD_START.forEach((event: string) => {
+      if (event === 'editorAttributeChanged') {
+        ImeEvents.attributeChanged(field.getEditorAttributeSync());
+      } else if (event === 'inputStart') {
+        ImeEvents.inputStart(field);
+      } else {
+        ImeEvents.selectionChanged(field.start, field.end);
+      }
+    });
+    this.settle();
+  }
+
+  /**
+   * The monitors run, then what the system tells back of the field's edits, each as a task of its own, until there is no
+   * more; the timers due now run.
+   */
+  settle(): void {
+    heardRun();
+    const field = this.field;
+    for (let told = field?.take() ?? []; told.length > 0; told = field?.take() ?? []) {
+      told.forEach((at: number[]) => {
+        ImeEvents.selectionChanged(at[0], at[1]);
+        heardRun();
+      });
+    }
+    this.clock.advance(0);
+  }
+
+  /** Waits for [ready], the virtual clock moved on with the real one, failing past [realMs]. */
+  async until(ready: () => boolean, realMs: number): Promise<void> {
+    for (let waited = 0; !ready(); waited += REAL_STEP_MS) {
+      if (waited >= realMs) {
+        throw new Error(`harness: not ready in ${realMs} ms`);
+      }
+      await realWait(REAL_STEP_MS);
+      this.clock.advance(REAL_STEP_MS);
+      this.settle();
+    }
+  }
+
+  /**
+   * A finger down on the key, moved [across] and [down] key widths (q to w) over 300 ms in 15 steps, as uat.py's
+   * slide draws it, then lifted; what the field tells back, told.
+   */
+  swipe(id: string, across: number, down: number = 0, settled: boolean = true): void {
+    const b = this.key(id).hit.bounds;
+    const x = (b.left + b.right) / 2;
+    const y = (b.top + b.bottom) / 2;
+    const width = this.key('w').hit.bounds.left - this.key('q').hit.bounds.left;
+    const fingers = present(this.acts.fingers, 'fingers');
+    const f = ++this.finger;
+    this.acts.beforeDown(0);
+    fingers.down({ id: f, x: x, y: y }, Clock.now(), [f]);
+    const steps = 15;
+    for (let i = 1; i <= steps; i++) {
+      this.clock.advance(300 / steps);
+      fingers.moved([{ id: f, x: x + across * width * i / steps, y: y + down * width * i / steps }], [], Clock.now());
+      this.settle();
+    }
+    fingers.up({ id: f, x: x + across * width, y: y + down * width }, Clock.now());
+    // unsettled: what the field tells of it still on its way, as a key tapped at once meets it
+    if (settled) {
+      this.settle();
+    }
+  }
+
+  /**
+   * A finger put down at the key's centre and left there, among [lift]'s others still down. KeyboardPage.touched's
+   * KEY_EFFECTS.touchedAt is left out, here and in tap: it moves only the effects drawn. Settled, as the device runs
+   * the monitors before the next touch.
+   */
+  press(id: string): number {
+    const b = this.key(id).hit.bounds;
+    const f = ++this.finger;
+    this.downs.push(f);
+    this.acts.beforeDown(0);
+    present(this.acts.fingers, 'fingers').down({ id: f, x: (b.left + b.right) / 2, y: (b.top + b.bottom) / 2 }, Clock.now(),
+      this.downs.slice());
+    this.settle();
+    return f;
+  }
+
+  /** [press]'s finger [f] on [id] lifted, what the field tells back, told. */
+  lift(f: number, id: string): void {
+    const b = this.key(id).hit.bounds;
+    this.downs = this.downs.filter((d: number) => d !== f);
+    present(this.acts.fingers, 'fingers').up({ id: f, x: (b.left + b.right) / 2, y: (b.top + b.bottom) / 2 }, Clock.now());
+    this.settle();
+  }
+
+  /**
+   * The panel hidden, as YoumoIme's panel 'hide' tells it to the keys. VOICE.hidden and clipWatchHidden are left out: a
+   * case hiding the panel while voice listens needs them.
+   */
+  hide(): void {
+    Typing.shown.showing = false;
+    Typing.shown.hides++;
+    this.settle();
+  }
+
+  /** The key held [ms] where it is, then lifted. */
+  hold(id: string, ms: number): void {
+    this.tap(id, ms);
+    this.settle();
+  }
+
+  /** The code line over the bar, as uat.py's preedit() reads it: its cursor a |, empty where nothing is typed. */
+  preedit(): string {
+    return codeLine(Typing.shown);
+  }
+
+  /** Each letter's key tapped, the field's answers told after each. */
+  type(letters: string): void {
+    for (const c of letters) {
+      this.tap(c);
+      this.settle();
+    }
+  }
+
+  /**
+   * The field stopped, the monitors and the clock put back; again is nothing. A case's end closes it too. Typing's word
+   * offers keep this clock till the next [typing]'s resetForTests, and only cases through [typing] reach them.
+   */
+  close(): void {
+    if (this.closed) {
+      return;
+    }
+    this.closed = true;
+    try {
+      if (this.field !== undefined) {
+        ImeEvents.inputStop();
+      }
+      this.acts.fingers?.cancel();
+    } finally {
+      if (following === this.acts) {
+        UIUtils.clearMonitor(Typing.shown, FOLLOWED);
+        following = undefined;
+        heard = new Map();
+      }
+      this.clock.uninstall();
+    }
+  }
+}

@@ -1,0 +1,760 @@
+//! 按键字符和快捷键 for the app: board's [SwipePage] (Android's `PopupOverridesFragment` without its views), its keys'
+//! long-press lists edited through [PopupEditor], each key's built-in list from the built-in board it is on.
+
+use std::collections::HashSet;
+use std::sync::{Arc, Mutex, MutexGuard};
+use youmo_board::key_lists::{ItemMark, KeyLists};
+use youmo_board::key_resolver::{KeyEdit, KeyResolver};
+use youmo_board::pet_stores::Gesture;
+use youmo_board::popup_editor::PopupEditor;
+use youmo_board::scroll_list_store::{self, MAX_ITEMS};
+use youmo_board::shortcut::KeyCommand;
+use youmo_board::shortcut_pages::{self, APP};
+use youmo_board::swipe_editor::{self, LongPress, ResetAllSays, Step, Stored, SwipePage};
+use youmo_board::swipe_slots::{SwipeOrientation, SwipeSlot, SwipeSlots, Way};
+use youmo_engine::phrase::Now;
+use youmo_scene::built_in;
+use youmo_scene::keys::scroll_defaults::ScrollItem;
+use youmo_scene::keys::{DefaultList, FUNCTION, KeyId, key_defaults};
+use youmo_scene::rules::key_marks::{self, At};
+use youmo_scene::wire::{self, LayoutText};
+
+/// The settings the page edits, by their keys: `key_swipes`, `key_lists` (none where not stored), `swipe_up`,
+/// `swipe_down`, `swipe_up_position`, `swipe_down_position`, `scroll_lists`, `pet_actions`.
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct SwipeSettings {
+    pub swipes: String,
+    pub lists: Option<String>,
+    pub up: bool,
+    pub down: bool,
+    pub up_at: String,
+    pub down_at: String,
+    pub scroll: String,
+    pub pet: String,
+}
+
+/// One way of a key: `kind` first (长按首选), text, command (`command` its stored key), or empty.
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct SwipeWay {
+    pub kind: String,
+    pub text: String,
+    pub variables: bool,
+    pub command: String,
+    pub as_text: bool,
+    pub label: Option<String>,
+}
+
+/// A key as the page draws it: `marked` changed, `long_off` its long press off, `elsewhere` edited on the function
+/// keys' tab, `hint` its long press's first where that is not its label.
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct SwipeCap {
+    pub label: String,
+    pub slot_key: String,
+    pub marked: bool,
+    pub long_off: bool,
+    pub elsewhere: bool,
+    pub hint: String,
+    pub up: SwipeWay,
+    pub down: SwipeWay,
+    pub left: SwipeWay,
+    pub right: SwipeWay,
+    /// A character key: it has a left and a right swipe.
+    pub sideways: bool,
+}
+
+/// A tab: `form` names it (full, t9, g14, g18, zy9, zyfull, num, fn); `edited` keys changed; `keys` what 全选 takes.
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct SwipeTab {
+    pub form: String,
+    pub rows: Vec<Vec<SwipeCap>>,
+    pub left_aligned: bool,
+    pub edited: u32,
+    pub keys: Vec<String>,
+}
+
+/// A scroll list's row: `set` changed from the built-in one.
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct ScrollRow {
+    pub id: String,
+    pub count: u32,
+    pub set: bool,
+    pub keeps_as_is: bool,
+}
+
+/// An item of an editor: `mark` "v" (使用变量) or "r" (不转中文标点), `command` the stored key of a scroll list's
+/// command.
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct ListItem {
+    pub text: String,
+    pub first: bool,
+    pub mark: Option<String>,
+    pub command: Option<String>,
+}
+
+/// The step 撤销 takes back, kept past the page.
+#[derive(uniffi::Object)]
+pub struct SwipeUndo(Step);
+
+fn at_of(name: &str, default: At) -> At {
+    key_marks::stored_at(name).unwrap_or(default)
+}
+
+fn at_name(at: At) -> String {
+    format!("{at:?}")
+}
+
+fn stored(s: SwipeSettings) -> Stored {
+    Stored {
+        swipes: s.swipes,
+        lists: s.lists,
+        up: s.up,
+        down: s.down,
+        up_at: at_of(&s.up_at, At::TopRight),
+        down_at: at_of(&s.down_at, At::TopLeft),
+        scroll: s.scroll,
+        pet: s.pet,
+    }
+}
+
+fn settings(s: &Stored) -> SwipeSettings {
+    SwipeSettings {
+        swipes: s.swipes.clone(),
+        lists: s.lists.clone(),
+        up: s.up,
+        down: s.down,
+        up_at: at_name(s.up_at),
+        down_at: at_name(s.down_at),
+        scroll: s.scroll.clone(),
+        pet: s.pet.clone(),
+    }
+}
+
+fn way(slot: &SwipeSlot) -> SwipeWay {
+    let blank = |kind: &str| SwipeWay {
+        kind: kind.into(),
+        text: String::new(),
+        variables: false,
+        command: String::new(),
+        as_text: false,
+        label: None,
+    };
+    match slot {
+        SwipeSlot::First => blank("first"),
+        SwipeSlot::Empty => blank("empty"),
+        SwipeSlot::Text { text, variables, label } => {
+            SwipeWay { text: text.clone(), variables: *variables, label: label.clone(), ..blank("text") }
+        }
+        SwipeSlot::Command { command, as_text, label } => {
+            SwipeWay { command: command.key().into(), as_text: *as_text, label: label.clone(), ..blank("command") }
+        }
+    }
+}
+
+// what the dialog's way holds; a text left blank or a command not known is empty
+fn slot(w: &SwipeWay) -> SwipeSlot {
+    let label = w.label.as_deref().and_then(youmo_board::swipe_slots::label_of);
+    match w.kind.as_str() {
+        "first" => SwipeSlot::First,
+        "text" if !w.text.trim().is_empty() => SwipeSlot::text(w.text.clone(), w.variables, label),
+        "command" => match KeyCommand::of_key(&w.command) {
+            Some(command) => SwipeSlot::Command { command, as_text: w.as_text, label },
+            None => SwipeSlot::Empty,
+        },
+        _ => SwipeSlot::Empty,
+    }
+}
+
+/// One of 滑动图标位置's nine places: `way` the index (up, down, left, right) of the way on that has it, -1 for none.
+#[derive(uniffi::Record)]
+pub struct MarkPlace {
+    pub position: String,
+    pub way: i32,
+}
+
+/// `on`: up, down, left, right on; `positions`: their `swipe_*_position` values, in that order.
+#[uniffi::export]
+pub fn mark_places(on: Vec<bool>, positions: Vec<String>) -> Vec<MarkPlace> {
+    let places = key_marks::mark_places_stored(&on, &positions);
+    places.into_iter().map(|(position, way)| MarkPlace { position: position.into(), way }).collect()
+}
+
+/// Every command a way can run, by its stored key, in the order offered.
+#[uniffi::export]
+pub fn swipe_commands() -> Vec<String> {
+    KeyCommand::ALL.iter().map(|(_, key, _)| key.to_string()).collect()
+}
+
+/// The commands a scroll list's 加命令… offers.
+#[uniffi::export]
+pub fn scroll_commands() -> Vec<String> {
+    scroll_list_store::commands().into_iter().map(|c| c.key().to_string()).collect()
+}
+
+// the marks fcitx's Chinese punctuation turns (punc.mb.zh_CN): an item of one may be kept as it is
+fn punctuation_keys() -> HashSet<String> {
+    ",.?!:;'\"()<>[]{}\\^_$~".chars().map(String::from).collect()
+}
+
+/// The built-in board a key's long press is read on (`KeyCaps.defaultBoard`).
+fn board_of(id: &KeyId) -> &'static str {
+    if id.is_function() {
+        return match id.key() {
+            "retype" | "zero" => "nine",
+            "separator" => "k14",
+            _ => "qwerty",
+        };
+    }
+    match id.form() {
+        "t9" => "nine",
+        "g14" => "k14",
+        "g18" => "k18",
+        "zy9" => "zhuyin-nine",
+        "zyfull" => "zhuyin",
+        "num" => "number",
+        "luan17" => "luan17",
+        "stroke" => "stroke",
+        _ => "qwerty",
+    }
+}
+
+fn resolver(board: &str, lists: &KeyLists, slots: &SwipeSlots) -> Option<KeyResolver> {
+    let text = built_in::layout(board)?;
+    let (variant, nodes) = wire::layout_nodes(&LayoutText::new(text.into(), Default::default()))?;
+    // the editor shows variables as their text: no time asked
+    let clock = || Now { year: 1970, month: 1, day: 1, weekday: 4, hour: 0, minute: 0, second: 0 };
+    Some(KeyResolver::new(variant, lists.clone(), slots.clone(), nodes, Box::new(clock)))
+}
+
+// the tab's key's name to edit its long press by, its slot key and its label (`pageKey`, `longPressOf`)
+fn page_key(form: &str, key: &shortcut_pages::Key) -> (Option<KeyId>, String, String) {
+    if form == FUNCTION {
+        let id = key_defaults::function(&key.label).map(|_| KeyId::function(&key.label));
+        (id, swipe_editor::function_key(&key.label), key.label.clone())
+    } else {
+        let label = if form == "full" { key.label.to_lowercase() } else { key.label.clone() };
+        (Some(KeyId::of(&key.name)), key.name.clone(), label)
+    }
+}
+
+/// The long press of one key, or a scroll list, being edited.
+#[derive(uniffi::Object)]
+pub struct ListEditor {
+    editor: Mutex<PopupEditor>,
+    key: Option<(KeyId, KeyEdit, Option<DefaultList>)>,
+    off: bool,
+}
+
+impl ListEditor {
+    fn lock(&self) -> MutexGuard<'_, PopupEditor> {
+        self.editor.lock().unwrap_or_else(|p| p.into_inner())
+    }
+}
+
+fn mark_of(name: &str) -> Option<ItemMark> {
+    match name {
+        "v" => Some(ItemMark::Variables),
+        "r" => Some(ItemMark::AsIs),
+        _ => None,
+    }
+}
+
+#[uniffi::export]
+impl ListEditor {
+    pub fn items(&self) -> Vec<ListItem> {
+        let e = self.lock();
+        e.items()
+            .iter()
+            .map(|t| ListItem {
+                text: t.clone(),
+                first: self.key.is_some() && e.first() == Some(t.as_str()),
+                mark: e.mark(t).map(|m| if m == ItemMark::Variables { "v" } else { "r" }.into()),
+                command: scroll_list_store::command_in(t).map(String::from),
+            })
+            .collect()
+    }
+
+    /// Where the key's long press was off (`long_press_off`): adding turns it on again.
+    pub fn off(&self) -> bool {
+        self.off
+    }
+
+    pub fn selected(&self) -> Option<u32> {
+        self.lock().selected().map(|i| i as u32)
+    }
+
+    pub fn tap(&self, index: u32) {
+        self.lock().tap(index as usize)
+    }
+
+    pub fn can_make_first(&self) -> bool {
+        self.key.is_some() && self.lock().can_make_first()
+    }
+
+    pub fn can_move_left(&self) -> bool {
+        self.lock().can_move_left()
+    }
+
+    pub fn can_move_right(&self) -> bool {
+        self.lock().can_move_right()
+    }
+
+    pub fn make_first(&self) {
+        self.lock().make_first()
+    }
+
+    pub fn move_by(&self, step: i32) {
+        let mut e = self.lock();
+        if let Some(at) = e.selected() {
+            let to = at as i64 + i64::from(step);
+            if to >= 0 {
+                e.shift(at, to as usize);
+            }
+        }
+    }
+
+    pub fn delete(&self) {
+        self.lock().delete()
+    }
+
+    /// False where some did not fit (`long_press_full`, `scroll_list_full`).
+    pub fn add(&self, text: String, mark: Option<String>) -> bool {
+        self.lock().add(&text, mark.as_deref().and_then(mark_of), &punctuation_keys())
+    }
+
+    /// A scroll list's 加命令… ([scroll_commands]' key); false where it did not fit.
+    pub fn add_command(&self, key: String) -> bool {
+        let item = scroll_list_store::editor_item(&ScrollItem::Command(key));
+        self.lock().add(&item, None, &punctuation_keys())
+    }
+
+    pub fn can_mark(&self, mark: String) -> bool {
+        mark_of(&mark).is_some_and(|m| self.lock().can_mark(m, &punctuation_keys()))
+    }
+
+    pub fn toggle(&self, mark: String) {
+        if let Some(m) = mark_of(&mark) {
+            self.lock().toggle(m)
+        }
+    }
+}
+
+/// The page, opened on the settings as stored and the step kept from an earlier visit.
+#[derive(uniffi::Object)]
+pub struct SwipeEditor(Mutex<SwipePage>);
+
+impl SwipeEditor {
+    fn page(&self) -> MutexGuard<'_, SwipePage> {
+        self.0.lock().unwrap_or_else(|p| p.into_inner())
+    }
+}
+
+fn keys(keys: &[String]) -> Vec<&str> {
+    keys.iter().map(String::as_str).collect()
+}
+
+#[uniffi::export]
+impl SwipeEditor {
+    #[uniffi::constructor]
+    pub fn new(now: SwipeSettings, undo: Option<Arc<SwipeUndo>>) -> Arc<Self> {
+        Arc::new(SwipeEditor(Mutex::new(SwipePage::open(stored(now), undo.map(|u| u.0.clone())))))
+    }
+
+    /// What to write back after each action that returned true.
+    pub fn settings(&self) -> SwipeSettings {
+        settings(self.page().stored())
+    }
+
+    /// To keep past the page, for the next [new].
+    pub fn undo_step(&self) -> Option<Arc<SwipeUndo>> {
+        self.page().undo_step().map(|s| Arc::new(SwipeUndo(s.clone())))
+    }
+
+    pub fn can_undo(&self) -> bool {
+        self.page().can_undo()
+    }
+
+    /// The last action was refused: `key_swipes` would have gone past what a backup restores.
+    pub fn too_long(&self) -> bool {
+        self.page().too_long()
+    }
+
+    pub fn undo(&self) -> bool {
+        self.page().undo()
+    }
+
+    /// The long presses are a later version's: shown, not changed.
+    pub fn lists_newer(&self) -> bool {
+        self.page().lists_newer()
+    }
+
+    /// The app's tabs, the function keys' last.
+    pub fn tabs(&self) -> Vec<SwipeTab> {
+        let page = self.page();
+        let (slots, lists) = (page.slots(), page.lists());
+        let mut boards: Vec<(&str, Option<KeyResolver>)> = Vec::new();
+        let mut first_of = |id: &KeyId| {
+            let board = board_of(id);
+            let at = match boards.iter().position(|(b, _)| *b == board) {
+                Some(at) => at,
+                None => {
+                    boards.push((board, resolver(board, &lists, &slots)));
+                    boards.len() - 1
+                }
+            };
+            boards[at].1.as_mut().and_then(|r| r.edit(id).first)
+        };
+        APP.iter()
+            .map(|p| {
+                let rows = p
+                    .rows
+                    .iter()
+                    .map(|row| {
+                        // a function key's two names share one cap
+                        let row: Vec<_> =
+                            if p.form == FUNCTION { row.iter().take(1).collect() } else { row.iter().collect() };
+                        row.into_iter()
+                            .map(|k| {
+                                let (id, slot_key, label) = page_key(&p.form, k);
+                                let elsewhere = p.elsewhere(k);
+                                let user = id.as_ref().and_then(|i| lists.get(i));
+                                let first = if elsewhere { None } else { id.as_ref().and_then(&mut first_of) };
+                                SwipeCap {
+                                    hint: first.filter(|f| *f != label).unwrap_or_default(),
+                                    label,
+                                    marked: !elsewhere
+                                        && (Way::ALL.into_iter().any(|w| slots.is_set_way(&slot_key, w))
+                                            || user.is_some()),
+                                    long_off: user.is_some_and(|u| u.off),
+                                    elsewhere,
+                                    up: way(&slots.resolve(&slot_key, true)),
+                                    down: way(&slots.resolve(&slot_key, false)),
+                                    left: way(&slots.resolve_way(&slot_key, Way::Left)),
+                                    right: way(&slots.resolve_way(&slot_key, Way::Right)),
+                                    sideways: !elsewhere && swipe_editor::sideways(&slot_key),
+                                    slot_key,
+                                }
+                            })
+                            .collect()
+                    })
+                    .collect();
+                let keys: Vec<String> = if p.form == FUNCTION {
+                    p.rows.iter().map(|r| swipe_editor::function_key(&r[0].label)).collect()
+                } else {
+                    p.names().map(String::from).collect()
+                };
+                SwipeTab {
+                    form: p.form.clone(),
+                    rows,
+                    left_aligned: p.left_aligned,
+                    edited: shortcut_pages::edited(p, &slots, &lists) as u32,
+                    keys,
+                }
+            })
+            .collect()
+    }
+
+    /// 预设: 上滑长按首选 ([first_up]) or 下滑.
+    pub fn apply_preset(&self, first_up: bool) -> bool {
+        self.page().apply_preset(if first_up { SwipeOrientation::FirstUp } else { SwipeOrientation::FirstDown })
+    }
+
+    pub fn flip_all(&self) -> bool {
+        self.page().flip_all()
+    }
+
+    pub fn flip(&self, slot_keys: Vec<String>) -> bool {
+        self.page().flip(&keys(&slot_keys))
+    }
+
+    /// 设为长按首选 ([first], one way) or 设为空 ([up] none for all four).
+    pub fn set_all(&self, slot_keys: Vec<String>, up: Option<bool>, first: bool) -> bool {
+        self.page().set_all(&keys(&slot_keys), up, if first { &SwipeSlot::First } else { &SwipeSlot::Empty })
+    }
+
+    pub fn reset_keys(&self, slot_keys: Vec<String>) -> bool {
+        self.page().reset_keys(&keys(&slot_keys))
+    }
+
+    /// A key's long press, opened for its dialog; none for a key without one or while [lists_newer].
+    pub fn key_editor(&self, slot_key: String) -> Option<Arc<ListEditor>> {
+        let page = self.page();
+        if page.lists_newer() {
+            return None;
+        }
+        let id = long_press_id(&slot_key)?;
+        let lists = page.lists();
+        let mut r = resolver(board_of(&id), &lists, &page.slots())?;
+        let start = r.edit(&id);
+        let default = r.default_of(&id, false);
+        let off = lists.get(&id).is_some_and(|u| u.off);
+        let marks: Vec<(String, ItemMark)> = start.user.as_ref().map(|u| u.marks.to_vec()).unwrap_or_default();
+        let editor = PopupEditor::new(&start.items, start.first.as_deref(), &marks, youmo_board::key_lists::MAX_ITEMS);
+        Some(Arc::new(ListEditor { editor: Mutex::new(editor), key: Some((id, start, default)), off }))
+    }
+
+    pub fn can_reset_key(&self, slot_key: String) -> bool {
+        self.page().can_reset_key(&slot_key, long_press_id(&slot_key).as_ref())
+    }
+
+    pub fn reset_key(&self, slot_key: String) -> bool {
+        self.page().reset_key(&slot_key, long_press_id(&slot_key).as_ref())
+    }
+
+    /// The dialog's OK; [left] and [right] none where the dialog does not show them.
+    pub fn save_key(
+        &self,
+        slot_key: String,
+        up: SwipeWay,
+        down: SwipeWay,
+        left: Option<SwipeWay>,
+        right: Option<SwipeWay>,
+        editor: Option<Arc<ListEditor>>,
+    ) -> bool {
+        let held = editor.as_ref().map(|e| (e.lock(), e));
+        let long_press = held.as_ref().and_then(|(guard, e)| {
+            let (id, start, default) = e.key.as_ref()?;
+            Some(LongPress { id: id.clone(), start, editor: guard, default: default.as_ref() })
+        });
+        let ways = [(Way::Up, Some(up)), (Way::Down, Some(down)), (Way::Left, left), (Way::Right, right)];
+        let ways = ways.into_iter().filter_map(|(w, s)| Some((w, slot(&s?)))).collect();
+        self.page().save_key(&slot_key, ways, long_press)
+    }
+
+    pub fn can_reset_all(&self) -> bool {
+        self.page().can_reset_all()
+    }
+
+    /// all, scroll_lists (the long presses a later version's), long_presses (the scroll lists a later version's).
+    pub fn reset_all_says(&self) -> String {
+        match self.page().reset_all_says() {
+            ResetAllSays::All => "all",
+            ResetAllSays::ScrollLists => "scroll_lists",
+            ResetAllSays::LongPresses => "long_presses",
+        }
+        .into()
+    }
+
+    pub fn reset_all(&self) -> bool {
+        self.page().reset_all()
+    }
+
+    /// The scroll lists are a later version's: shown, not changed.
+    pub fn scroll_newer(&self) -> bool {
+        self.page().scroll_lists().newer()
+    }
+
+    pub fn scroll_rows(&self) -> Vec<ScrollRow> {
+        let store = self.page().scroll_lists();
+        youmo_scene::keys::scroll_defaults::IDS
+            .iter()
+            .map(|id| ScrollRow {
+                id: id.to_string(),
+                count: store.get(id).len() as u32,
+                set: store.is_set(id),
+                keeps_as_is: scroll_list_store::keeps_as_is(id),
+            })
+            .collect()
+    }
+
+    pub fn scroll_editor(&self, id: String) -> Arc<ListEditor> {
+        let (items, marks) = scroll_list_store::editing(&self.page().scroll_items(&id));
+        let editor = PopupEditor::new(&items, None, &marks, MAX_ITEMS);
+        Arc::new(ListEditor { editor: Mutex::new(editor), key: None, off: false })
+    }
+
+    /// Its OK, no undo step; false where the list is a later version's or the editor empty.
+    pub fn save_scroll(&self, id: String, editor: Arc<ListEditor>) -> bool {
+        // the editor before the page, as save_key takes them
+        let held = editor.lock();
+        self.page().save_scroll(&id, &held)
+    }
+
+    pub fn reset_scroll(&self, id: String) -> bool {
+        self.page().reset_scroll(&id)
+    }
+
+    /// 宠物's rows: what `tap`, `double` and `swipe` run, by their commands' keys, none for nothing.
+    pub fn pet_rows(&self) -> Vec<PetRow> {
+        let actions = self.page().pet_actions();
+        Gesture::ALL
+            .into_iter()
+            .map(|g| PetRow { gesture: g.id().into(), command: actions.get(g).map(|c| c.key().into()) })
+            .collect()
+    }
+
+    /// The pet's gestures are a later version's: shown, not changed.
+    pub fn pet_newer(&self) -> bool {
+        self.page().pet_actions().newer()
+    }
+
+    /// What `gesture` runs, picked (none: nothing); no undo step. False where they are a later version's.
+    pub fn set_pet(&self, gesture: String, command: Option<String>) -> bool {
+        let Some(g) = Gesture::ALL.into_iter().find(|g| g.id() == gesture) else { return false };
+        let command = command.and_then(|c| KeyCommand::of_key(&c));
+        self.page().set_pet(g, command)
+    }
+}
+
+/// A row of 宠物's card.
+#[derive(uniffi::Record, Debug, PartialEq)]
+pub struct PetRow {
+    pub gesture: String,
+    pub command: Option<String>,
+}
+
+/// What a pet's gesture may run, in its picker's order.
+#[uniffi::export]
+pub fn pet_commands() -> Vec<String> {
+    youmo_board::pet_stores::offered().into_iter().map(|c| c.key().into()).collect()
+}
+
+// a function key's slot key has its long press under the key's name, where it has one
+fn long_press_id(slot_key: &str) -> Option<KeyId> {
+    let id = KeyId::of(slot_key);
+    if id.is_function() { key_defaults::function(id.key()).map(|_| KeyId::function(id.key())) } else { Some(id) }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn fresh() -> SwipeSettings {
+        SwipeSettings {
+            swipes: String::new(),
+            lists: None,
+            up: true,
+            down: true,
+            up_at: "TopRight".into(),
+            down_at: "TopLeft".into(),
+            scroll: "@1".into(),
+            pet: "@1".into(),
+        }
+    }
+
+    #[test]
+    fn the_tabs_are_androids_with_their_long_press_firsts() {
+        let e = SwipeEditor::new(fresh(), None);
+        let tabs = e.tabs();
+        let forms: Vec<_> = tabs.iter().map(|t| t.form.as_str()).collect();
+        assert_eq!(forms, ["full", "t9", "g14", "g18", "zy9", "zyfull", "num", FUNCTION]);
+        let q = &tabs[0].rows[0][0];
+        assert_eq!((q.label.as_str(), q.slot_key.as_str(), q.marked), ("q", "full/q", false));
+        assert!(!q.hint.is_empty(), "q has a long press first: {q:?}");
+        assert_eq!(tabs[7].rows[0][0].slot_key, "fn/space");
+        assert_eq!(tabs[0].keys.len(), 26);
+    }
+
+    #[test]
+    fn a_key_saved_is_marked_kept_and_undone_after_the_page_closed() {
+        let e = SwipeEditor::new(fresh(), None);
+        let text = SwipeWay { kind: "text".into(), text: "你好".into(), ..way(&SwipeSlot::Empty) };
+        let ed = e.key_editor("full/q".into()).expect("q has a long press");
+        assert!(ed.add("ä".into(), None));
+        assert!(e.save_key("full/q".into(), text.clone(), way(&SwipeSlot::First), None, None, Some(ed)));
+        let saved = e.settings();
+        assert!(saved.lists.as_deref().is_some_and(|l| l.contains('ä')), "{saved:?}");
+        let tab = &e.tabs()[0];
+        assert!(tab.rows[0][0].marked);
+        assert_eq!(tab.rows[0][0].up, text);
+        assert_eq!(tab.edited, 1);
+        let kept = e.undo_step();
+        let again = SwipeEditor::new(saved, kept);
+        assert!(again.can_undo());
+        assert!(again.undo());
+        assert_eq!(again.settings().swipes, "");
+        assert!(!again.tabs()[0].rows[0][0].marked);
+    }
+
+    #[test]
+    fn a_step_is_dropped_where_the_settings_changed_elsewhere() {
+        let e = SwipeEditor::new(fresh(), None);
+        assert!(e.flip_all());
+        let mut now = e.settings();
+        assert_eq!((now.up_at.as_str(), now.down_at.as_str()), ("TopLeft", "TopRight"));
+        let a = vec!["full/a".to_string()];
+        assert!(e.set_all(a.clone(), None, false));
+        assert!(e.tabs()[0].rows[1][0].marked);
+        e.apply_preset(true);
+        assert!(!e.tabs()[0].rows[1][0].marked, "{:?}", e.settings());
+        now = e.settings();
+        now.up = !now.up;
+        assert!(!SwipeEditor::new(now, e.undo_step()).can_undo());
+    }
+
+    #[test]
+    fn a_scroll_list_is_edited_and_reset() {
+        let e = SwipeEditor::new(fresh(), None);
+        let rows = e.scroll_rows();
+        assert_eq!(rows.len(), 5);
+        assert!(rows.iter().all(|r| !r.set));
+        let ed = e.scroll_editor("nine".into());
+        ed.tap(0);
+        ed.delete();
+        assert!(ed.add_command("paste".into()));
+        assert_eq!(ed.items().last().and_then(|i| i.command.clone()).as_deref(), Some("paste"));
+        assert!(e.save_scroll("nine".into(), ed));
+        assert!(e.scroll_rows()[0].set);
+        assert!(e.can_reset_all());
+        assert_eq!(e.reset_all_says(), "all");
+        assert!(e.reset_scroll("nine".into()));
+        assert!(!e.scroll_rows()[0].set);
+    }
+
+    #[test]
+    fn a_character_keys_sides_are_saved_marked_and_reset() {
+        let e = SwipeEditor::new(fresh(), None);
+        let q = &e.tabs()[0].rows[0][0];
+        assert!(q.sideways && q.left.kind == "empty");
+        assert!(!e.tabs()[7].rows[0][0].sideways, "a function key has no sides");
+        let text = SwipeWay { kind: "text".into(), text: "左".into(), ..way(&SwipeSlot::Empty) };
+        let first = way(&SwipeSlot::First);
+        assert!(e.save_key("full/q".into(), first.clone(), q.down.clone(), Some(text.clone()), None, None));
+        assert!(e.settings().swipes.contains("full/q.left"), "{:?}", e.settings());
+        let tab = &e.tabs()[0];
+        assert!(tab.rows[0][0].marked);
+        assert_eq!((tab.rows[0][0].left.clone(), tab.edited), (text, 1));
+        assert!(e.can_reset_key("full/q".into()));
+        assert!(!e.save_key("full/q".into(), first.clone(), q.down.clone(), None, None, None), "nothing changed");
+        assert!(e.set_all(vec!["full/q".into()], None, false));
+        assert_eq!(e.tabs()[0].rows[0][0].left.kind, "empty");
+        assert!(e.reset_keys(vec!["full/q".into()]));
+        assert!(!e.can_reset_key("full/q".into()));
+    }
+
+    #[test]
+    fn a_saved_side_is_taken_back_and_a_right_alone_is_counted_and_reset() {
+        let e = SwipeEditor::new(fresh(), None);
+        let q = e.tabs()[0].rows[0][0].clone();
+        let text = |t: &str| SwipeWay { kind: "text".into(), text: t.into(), ..way(&SwipeSlot::Empty) };
+        assert!(e.save_key("full/q".into(), q.up.clone(), q.down.clone(), Some(text("左")), None, None));
+        assert!(e.undo());
+        assert_eq!(e.tabs()[0].rows[0][0].left.kind, "empty", "撤销 takes the left back");
+        assert!(e.save_key("full/q".into(), q.up.clone(), q.down.clone(), None, Some(text("右")), None));
+        assert_eq!(e.tabs()[0].edited, 1);
+        assert!(e.can_reset_key("full/q".into()));
+        assert!(e.reset_key("full/q".into()));
+        assert_eq!((e.tabs()[0].rows[0][0].right.kind.as_str(), e.tabs()[0].edited), ("empty", 0));
+        assert!(!e.can_reset_key("full/q".into()));
+    }
+
+    #[test]
+    fn a_dialog_without_the_sides_keeps_them() {
+        // 左滑/右滑 off: the dialog shows neither and saves none
+        let e = SwipeEditor::new(fresh(), None);
+        let q = e.tabs()[0].rows[0][0].clone();
+        let text = |t: &str| SwipeWay { kind: "text".into(), text: t.into(), ..way(&SwipeSlot::Empty) };
+        assert!(e.save_key("full/q".into(), q.up.clone(), q.down.clone(), Some(text("左")), Some(text("右")), None));
+        assert!(e.save_key("full/q".into(), text("上"), q.down.clone(), None, None, None));
+        let q = &e.tabs()[0].rows[0][0];
+        assert_eq!((q.up.clone(), q.left.clone(), q.right.clone()), (text("上"), text("左"), text("右")));
+    }
+
+    #[test]
+    fn the_places_name_the_way_on_there() {
+        let at = |v: [&str; 4]| v.map(String::from).to_vec();
+        let places = mark_places(vec![true, true, false, true], at(["Left", "TopLeft", "Right", "Right"]));
+        assert_eq!(places.len(), 9);
+        let way = |p: &str| places.iter().find(|m| m.position == p).unwrap().way;
+        assert_eq!((way("Left"), way("TopLeft"), way("Right"), way("None")), (0, 1, 3, -1));
+    }
+}

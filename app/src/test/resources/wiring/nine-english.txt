@@ -1,0 +1,17 @@
+0: shortcut=zero bothWays=false actions=[press HostKeyAction(act=0, code=11, states=KeyStates(states=536870912))] popups=[] sound=Standard space=false backspace=false enabled=true
+1: shortcut=t9/1 bothWays=false actions=[press HostKeyAction(act=1, code=2, states=KeyStates(states=536870912))] popups=[] sound=Standard space=false backspace=false enabled=true
+2: shortcut=t9/2 bothWays=false actions=[press HostKeyAction(act=2, code=3, states=KeyStates(states=536870912))] popups=[bubble abc] sound=Standard space=false backspace=false enabled=true
+3: shortcut=t9/3 bothWays=false actions=[press HostKeyAction(act=3, code=4, states=KeyStates(states=536870912))] popups=[bubble def] sound=Standard space=false backspace=false enabled=true
+4: shortcut=t9/4 bothWays=false actions=[press HostKeyAction(act=4, code=5, states=KeyStates(states=536870912))] popups=[bubble ghi] sound=Standard space=false backspace=false enabled=true
+5: shortcut=t9/5 bothWays=false actions=[press HostKeyAction(act=5, code=6, states=KeyStates(states=536870912))] popups=[bubble jkl] sound=Standard space=false backspace=false enabled=true
+6: shortcut=t9/6 bothWays=false actions=[press HostKeyAction(act=6, code=7, states=KeyStates(states=536870912))] popups=[bubble mno] sound=Standard space=false backspace=false enabled=true
+7: shortcut=t9/7 bothWays=false actions=[press HostKeyAction(act=7, code=8, states=KeyStates(states=536870912))] popups=[bubble pqrs] sound=Standard space=false backspace=false enabled=true
+8: shortcut=t9/8 bothWays=false actions=[press HostKeyAction(act=8, code=9, states=KeyStates(states=536870912))] popups=[bubble tuv] sound=Standard space=false backspace=false enabled=true
+9: shortcut=t9/9 bothWays=false actions=[press HostKeyAction(act=9, code=10, states=KeyStates(states=536870912))] popups=[bubble wxyz] sound=Standard space=false backspace=false enabled=true
+backspace: shortcut=backspace bothWays=true actions=[press SymAction(sym=0xff08, states=KeyStates(states=536870912)), repeat SymAction(sym=0xff08, states=KeyStates(states=536870912))] popups=[] sound=Delete space=false backspace=true enabled=true
+enter: shortcut=return bothWays=false actions=[press SymAction(sym=0xff0d, states=KeyStates(states=536870912))] popups=[menu [Newline ic_baseline_keyboard_return_24 NewlineAction, Emoji ic_baseline_tag_faces_24 PickerSwitchAction(key=null)]] sound=Return space=false backspace=false enabled=true
+lang: shortcut=lang bothWays=false actions=[long ShowInputMethodPickerAction, press LangSwitchAction] popups=[] sound=Standard space=false backspace=false enabled=true
+numbers: shortcut=numbers bothWays=false actions=[long UnicodeAction, press LayoutSwitchAction(act=Number)] popups=[] sound=Standard space=false backspace=false enabled=true
+shift: shortcut=shift bothWays=false actions=[double CapsAction(lock=true), long CapsAction(lock=true), press CapsAction(lock=false)] popups=[] sound=Standard space=false backspace=false enabled=true
+space: shortcut=space bothWays=true actions=[long SpaceLongPressAction(pointer=-1), press SymAction(sym=0x0020, states=KeyStates(states=536870912))] popups=[] sound=SpaceBar space=true backspace=false enabled=true
+symbols: shortcut=symbols bothWays=false actions=[long QuickPhraseAction, press LayoutSwitchAction(act=Symbol)] popups=[] sound=Standard space=false backspace=false enabled=true

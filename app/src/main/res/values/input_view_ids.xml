@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="candidate_view" type="id" />
+    <item name="expand_candidate_btn" type="id" />
+    <item name="drop_predictions_btn" type="id" />
+    <item name="aux_code_btn" type="id" />
+    <item name="candidate_handwriting_btn" type="id" />
+    <item name="keyboard_view" type="id" />
+    <!-- a drawn key's swipes as a screen reader's actions (KeyboardCanvasView) -->
+    <item name="key_swipe_up" type="id" />
+    <item name="key_swipe_down" type="id" />
+    <item name="key_swipe_left" type="id" />
+    <item name="key_swipe_right" type="id" />
+    <item name="expanded_candidate_view" type="id" />
+    <item name="input_window" type="id" />
+    <item name="button_panel_lock" type="id"/>
+    <item name="code_row_text" type="id" />
+    <item name="code_row_syllables" type="id" />
+    <!-- the theme picture a view lies over (PictureHost) -->
+    <item name="theme_picture_host" type="id" />
+    <!-- the theme a list thumbnail was last bound to (ThemeThumbnailUi): a decoded picture shown only on its own -->
+    <item name="theme_thumbnail_look" type="id" />
+    <!-- a long press dialog's swipe slot note (SwipeSlotSection): how the keyboard draws the slot where not as set -->
+    <item name="swipe_slot_note" type="id" />
+    <item name="swipe_slot_as_text" type="id" />
+    <!-- the field under it (SwipeSlotSection): what the key shows instead of the command's short name; its caption's labelFor -->
+    <item name="swipe_slot_label" type="id" />
+    <!-- the text's own 显示为 field (SwipeSlotSection), apart from the command's; its caption's labelFor -->
+    <item name="swipe_slot_text_label" type="id" />
+    <!-- the pet's screen reader actions added last (PetAccessibility), replaced as they change -->
+    <item name="pet_a11y_actions" type="id" />
+</resources>

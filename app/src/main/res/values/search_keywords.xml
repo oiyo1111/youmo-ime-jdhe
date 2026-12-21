@@ -1,0 +1,237 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- other names a user may search a setting by: SearchKeywords.kt hangs each array on settings' ids -->
+<resources>
+    <string-array name="kw_stroke_filter">
+        <item>strokes</item>
+    </string-array>
+    <string-array name="kw_stroke_commands">
+        <item>stroke filter</item>
+    </string-array>
+    <string-array name="kw_stroke_singles">
+        <item>stroke filter</item>
+    </string-array>
+    <string-array name="kw_shuangpin_keys_shown">
+        <item>preedit</item>
+        <item>composition</item>
+        <item>Shuangpin keys</item>
+    </string-array>
+    <string-array name="kw_shuangpin_unpaired_slips">
+        <item>slips</item>
+        <item>typos</item>
+        <item>autocorrect</item>
+    </string-array>
+    <string-array name="kw_chaizi">
+        <item>characters by their parts</item>
+        <item>parts</item>
+        <item>radicals</item>
+        <item>rare characters</item>
+        <item>Shuangpin parts</item>
+        <item>U key</item>
+    </string-array>
+    <string-array name="kw_glide">
+        <item>swipe typing</item>
+        <item>gesture typing</item>
+        <item>glide</item>
+    </string-array>
+    <string-array name="kw_rare_chars">
+        <item>rare characters</item>
+    </string-array>
+    <string-array name="kw_fuzzy">
+        <item>fuzzy</item>
+    </string-array>
+    <string-array name="kw_haptic">
+        <item>haptic</item>
+        <item>vibrate</item>
+    </string-array>
+    <string-array name="kw_key_sound">
+        <item>sound</item>
+        <item>click</item>
+    </string-array>
+    <string-array name="kw_keyboard_height">
+        <item>keyboard size</item>
+        <item>bigger</item>
+        <item>smaller</item>
+    </string-array>
+    <string-array name="kw_dark_mode">
+        <item>dark mode</item>
+        <item>night mode</item>
+    </string-array>
+    <string-array name="kw_theme">
+        <item>skin</item>
+        <item>colors</item>
+        <item>background</item>
+    </string-array>
+    <string-array name="kw_clipboard">
+        <item>favorites</item>
+        <item>copy history</item>
+    </string-array>
+    <string-array name="kw_prediction">
+        <item>prediction</item>
+        <item>next word</item>
+    </string-array>
+    <string-array name="kw_trad_simp">
+        <item>traditional</item>
+        <item>simplified</item>
+    </string-array>
+    <string-array name="kw_switch_input_method">
+        <item>globe</item>
+        <item>language</item>
+    </string-array>
+    <string-array name="kw_nine_keys">
+        <item>T9</item>
+        <item>nine keys</item>
+    </string-array>
+    <string-array name="kw_full_keys">
+        <item>QWERTY</item>
+    </string-array>
+    <string-array name="kw_voice">
+        <item>voice</item>
+        <item>speech</item>
+        <item>microphone</item>
+        <item>dictation</item>
+    </string-array>
+    <string-array name="kw_backup">
+        <item>export</item>
+        <item>new phone</item>
+        <item>migrate</item>
+    </string-array>
+    <string-array name="kw_dictionaries">
+        <item>dictionary</item>
+        <item>dictionaries</item>
+        <item>base dictionary</item>
+    </string-array>
+    <string-array name="kw_user_words">
+        <item>my words</item>
+        <item>learned words</item>
+    </string-array>
+    <string-array name="kw_popup_overrides">
+        <item>long press</item>
+        <item>shortcuts</item>
+    </string-array>
+    <string-array name="kw_space_cursor">
+        <item>cursor</item>
+    </string-array>
+    <string-array name="kw_auto_caps">
+        <item>capitalize</item>
+        <item>capitals</item>
+    </string-array>
+    <string-array name="kw_auto_space">
+        <item>space after words</item>
+        <item>spacing</item>
+    </string-array>
+    <string-array name="kw_app_language">
+        <item>language</item>
+        <item>Chinese</item>
+        <item>中文</item>
+    </string-array>
+    <string-array name="kw_toolbar">
+        <item>toolbar</item>
+        <item>word suggestions</item>
+    </string-array>
+    <string-array name="kw_candidate_size">
+        <item>font size</item>
+        <item>text size</item>
+    </string-array>
+    <string-array name="kw_candidate_first_block">
+        <item>highlight</item>
+        <item>first candidate</item>
+    </string-array>
+    <string-array name="kw_typos">
+        <item>typos</item>
+        <item>autocorrect</item>
+    </string-array>
+    <string-array name="kw_model_level">
+        <item>battery</item>
+        <item>slow</item>
+        <item>lag</item>
+        <item>processor</item>
+        <item>CPU</item>
+        <item>auto</item>
+    </string-array>
+    <string-array name="kw_code_row">
+        <item>composing</item>
+        <item>preedit</item>
+    </string-array>
+    <string-array name="kw_motion">
+        <item>animation</item>
+    </string-array>
+    <string-array name="kw_key_spacing">
+        <item>key spacing</item>
+        <item>gap</item>
+    </string-array>
+    <string-array name="kw_custom_phrases">
+        <item>shortcuts</item>
+        <item>text expansion</item>
+    </string-array>
+    <string-array name="kw_quick_phrases">
+        <item>kaomoji</item>
+        <item>LaTeX</item>
+        <item>emoji codes</item>
+    </string-array>
+    <string-array name="kw_clipboard_limit">
+        <item>unlimited</item>
+    </string-array>
+    <string-array name="kw_floating_handle">
+        <item>floating keyboard</item>
+    </string-array>
+    <string-array name="kw_one_handed">
+        <item>one-handed</item>
+    </string-array>
+    <string-array name="kw_split">
+        <item>split keyboard</item>
+    </string-array>
+    <string-array name="kw_candidate_reading">
+        <item>show pinyin</item>
+    </string-array>
+    <string-array name="kw_hardware_shortcuts">
+        <item>Ctrl+Space</item>
+        <item>switch shortcut</item>
+    </string-array>
+    <string-array name="kw_scroll_lists">
+        <item>scroll list</item>
+        <item>symbol column</item>
+        <item>left column</item>
+    </string-array>
+    <string-array name="kw_version_intros">
+        <item>new features</item>
+        <item>what\'s new</item>
+        <item>release notes</item>
+    </string-array>
+    <!-- the English name did not change -->
+    <string-array name="kw_old_letter_case">
+    </string-array>
+    <string-array name="kw_old_space_long_press">
+        <item>Space key long press behavior</item>
+    </string-array>
+    <string-array name="kw_old_space_swipe">
+        <item>Swipe on space key to move cursor</item>
+    </string-array>
+    <string-array name="kw_old_voice_end_mark">
+        <item>Full stop at the end of voice text</item>
+    </string-array>
+    <string-array name="kw_old_voice_pause">
+        <item>Pause playback during voice input</item>
+    </string-array>
+    <string-array name="kw_old_voice_engine">
+        <item>Voice recognition</item>
+    </string-array>
+    <string-array name="kw_old_voice_ask">
+        <item>Ask after fixing voice\'s words</item>
+    </string-array>
+    <string-array name="kw_voice_sensitivity">
+        <item>volume</item>
+        <item>soft voice</item>
+        <item>quiet speech</item>
+        <item>VAD</item>
+    </string-array>
+    <string-array name="kw_swipe_ways">
+        <item>Swipe up</item>
+        <item>Swipe down</item>
+        <item>Swipe left</item>
+        <item>Swipe right</item>
+    </string-array>
+    <string-array name="kw_old_swipe_places">
+        <item>Swipe up mark position</item>
+        <item>Swipe down mark position</item>
+    </string-array>
+</resources>

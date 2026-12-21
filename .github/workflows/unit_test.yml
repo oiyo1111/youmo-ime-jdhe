@@ -1,0 +1,379 @@
+name: Unit Tests
+
+# JVM unit tests, the lexicon tools' Python tests, and the C++ tests of our sherpa-onnx changes and of
+# the Fun-ASR runtime, built with the host's compiler (lib/sherpa-onnx/host-test.sh, lib/funasr/host-test.sh), and
+# the Rust engine's (lib/engine-rs).
+# Deliberately separate from the build workflow:
+#   - no NDK (the task graph for `:app:testDebugUnitTest` contains no native tasks; the Rust engine's binding is
+#     built for the runner, not for Android)
+#   - single OS
+# so it gates every push.
+# Five jobs side by side, each on a runner of its own (one in a row took 30 minutes): the plain JVM
+# modules and the tools, the app's tests at SDK 35, the same at 29, the UAT cases on the app's data, and the Rust
+# engine's arm64 code on an arm64 runner. The app's
+# KeyMarksEverywhereUatTest (half an app run's time) is left out of the app jobs (-PskipExhaustive)
+# and run by key_marks.yml, when the keys' code changes and weekly.
+#
+# JDK 21 (.github/actions/setup-build), like the jobs that build APKs here (pull_request,
+# emulator_test) and the one the screenshot goldens are recorded on. The Android modules target 21
+# (Versions.java in build-logic/convention/src/main/kotlin/Versions.kt); lib/ime-core stays on the
+# Java 11 API.
+
+on:
+  pull_request:
+    types:
+      - opened
+      - reopened
+      - synchronize
+  # no paths-ignore of "**.md": tests read Markdown too (ThemeFormatDocTest docs/theme-format.md, `uat.py counts`
+  # uat/), and a commit of documents alone runs fast from the build cache
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# a newer push to a pull request makes an in-flight run pointless, so a PR shares one group and
+# cancels. A push to main gets a group of its own (per commit): a shared group would still
+# drop queued runs beyond the first, and with them the results of commits in a burst.
+concurrency:
+  group: unit-test-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  core:
+    name: Core, tools and static analysis
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - name: Fetch source code
+        uses: actions/checkout@v7
+        with:
+          # full history like pull_request.yml: build-logic runs `git describe` at configuration
+          fetch-depth: 0
+          submodules: false
+
+      # Rust: verifyCore runs the Rust engine's bindings' tests (:lib:engine-binding:check) and compiles uatTest's
+      # cases on it, with the binding built for the runner; the cargo checks below
+      - name: Set up the build
+        uses: ./.github/actions/setup-build
+        with:
+          npm: "true"
+          rust: host
+          wasm: "true"
+
+      # verifyCore (the root build.gradle.kts; dev/review's verify.sh runs the same list):
+      # :lib:ime-core is a plain JVM module: no Android SDK, no resource merging, seconds to
+      # run. `check` = tests, the Android API level guard (animal-sniffer, which Android lint cannot
+      # provide for a JVM module) and the coverage floors (Kover). :lib:ime-dict-tool, the corpus
+      # tools, is plain JVM too; its tests are what covers the mix and the crawl, whose output builds
+      # download (the data's compilers are lib/engine-rs's, tested there). Its coverage is reported, with no floor.
+      # :lib:ime-eval's uatTest source set (the UAT cases replayed on the JVM) is only compiled: running it needs the
+      # app's data (the uat job).
+      # :build-logic:convention's tests are the build plugins' own (the data's fingerprints and
+      # hashes, detekt's sources).
+      # :lib:keyboard-scene, the keyboard's drawing engine (Kotlin Multiplatform): `check` runs its
+      # tests on the JVM and on node (the JS build, node fetched by Gradle, SHA-256 checked), the
+      # scene snapshots compared on both, the API level guard and the coverage floors on the JVM.
+      # `youmoEngine`: the engine as the theme maker page has it (060-render-p3 W1; not in git: the
+      # page's tests below put it in the page, as pages.yml does, and hold it to the snapshots).
+      # detekt: findings already present are frozen in config/detekt/baseline-*.xml; it fails on new ones
+      # only. Syntax rules only: type resolution does not work on this toolchain (see detekt.yml).
+      # --continue: the coverage report is wanted most when a check has failed
+      - name: Run core logic, drawing engine and corpus tool tests, API level check, coverage floors and detekt
+        run: ./gradlew --build-cache --continue verifyCore :lib:ime-core:koverHtmlReport :lib:ime-dict-tool:koverHtmlReport
+
+      # the C++ tests of our sherpa-onnx changes (context graph, hotword and blocked-phrase encoding):
+      # the runner's g++, with googletest and simple-sentencepiece downloaded SHA-256 checked; no NDK,
+      # no CMake
+      - name: Run sherpa-onnx host tests
+        if: success() || failure()
+        run: lib/sherpa-onnx/host-test.sh
+
+      # the C++ tests of the Fun-ASR runtime's own logic (loop cut, UTF-8, caps, drafts), no model:
+      # googletest and llama.cpp's headers downloaded SHA-256 checked; then no-sve.cmake's patterns, with the runner's cmake
+      - name: Run Fun-ASR runtime host tests
+        if: success() || failure()
+        run: lib/funasr/host-test.sh
+
+      # lib/engine-rs, the input engine (specs/rust-engine.md), with rust-toolchain.toml's Rust: its
+      # tests, among them its answers held to the golden files of parity/; rustfmt and clippy
+      - name: Run the Rust engine's tests
+        if: success() || failure()
+        working-directory: lib/engine-rs
+        run: |
+          cargo fmt --check
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo clippy --locked --all-targets --all-features -- -D warnings
+          cargo test --locked --all-features
+          # a skin's deepest includes on a 1 MB stack, with the optimisation the app's builds have (debug frames are larger)
+          cargo test --locked --profile android-dev -p youmo-scene --test skin_parts deep_includes
+
+      # ffi-ohos's N-API glue is built for HarmonyOS alone, so the steps above never compile it: linted for its target,
+      # which needs no SDK to check (OHOS_NDK_HOME only names where a link would look)
+      - name: Lint the HarmonyOS binding
+        if: success() || failure()
+        working-directory: lib/engine-rs
+        env:
+          OHOS_NDK_HOME: /nonexistent
+        run: |
+          rustup target add aarch64-unknown-linux-ohos
+          cargo clippy --locked --target aarch64-unknown-linux-ohos -p youmo-engine-ohos -- -D warnings
+          # the test library's replay and replay_check (tools/replay.sh's), which only that build compiles
+          cargo clippy --locked --target aarch64-unknown-linux-ohos -p youmo-engine-ohos --features replay -- -D warnings
+
+      # ffi-web's exports are built for the theme maker's page alone (youmoEngine, above): linted for its target
+      - name: Lint the theme maker's binding
+        if: success() || failure()
+        working-directory: lib/engine-rs
+        run: cargo clippy --locked --target wasm32-unknown-unknown -p youmo-engine-web -- -D warnings
+
+      # the iOS and HarmonyOS apps' licences page: what they hold is credited, each licence with its text
+      - name: Run licences page tests
+        if: success() || failure()
+        working-directory: app/licenses
+        run: python3 -m unittest test_licenses
+
+      # uat.py's record keeping (attempts, flakes, the JVM cases' run file), no device
+      - name: Run UAT tool tests
+        if: success() || failure()
+        working-directory: uat/tools
+        run: python3 -m unittest test_uat test_screens
+
+      # the cases against their scripts and uat/README.md's count (uat.py counts): reads files only
+      - name: Check the UAT cases' counts
+        if: success() || failure()
+        run: python3 uat/tools/uat.py counts
+
+      # the release gates' scripts (uat/gates): backup retargeting, the INI reading of their checks
+      - name: Run gate tool tests
+        if: success() || failure()
+        working-directory: uat/gates
+        run: python3 -m unittest test_gates
+
+      # the lexicon tools' tests: apply.py is the only check that a curator's readings did not slip a line
+      - name: Run lexicon tool tests
+        if: success() || failure()
+        run: python3 -m unittest discover -s lexicon/tools
+
+      # chat.py's readings of the words a chat line means otherwise, which the chat, dialog and mixed sets are typed by;
+      # run-on-device.sh's keyboard put back (a fake adb)
+      - name: Run eval tool tests
+        if: success() || failure()
+        run: python3 -m unittest discover -s lib/ime-eval/tools
+
+      # the theme maker page against what the app makes (web/theme-maker/test/testdata): the 3.0 theme
+      # file both ways, 2.1's migration, the zips; the engine's library:
+      # the scene snapshots built through its facade, its painting against the app's (specs/testing.md)
+      - name: Setup Node
+        if: success() || failure()
+        uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+
+      # the page with its engine made as pages.yml makes it; a step of its own, so an engine not built
+      # fails only this and the tests below still run (they make the page in memory, skipping what needs the engine)
+      - name: Assemble the theme maker with its engine
+        if: success() || failure()
+        run: node web/theme-maker/tools/assemble.mjs --engine
+
+      - name: Run theme maker tests
+        if: success() || failure()
+        run: |
+          node --test web/theme-maker/test/format.test.mjs web/theme-maker/test/engine.test.mjs web/theme-maker/test/painter.test.mjs web/theme-maker/test/maker.test.mjs web/theme-maker/test/skin-import.test.mjs web/theme-maker/test/pet.test.mjs web/theme-maker/test/form.test.mjs web/theme-maker/test/names-and-files.test.mjs web/theme-maker/test/layout-maker.test.mjs
+
+      # the maker's tabs driven in a real browser (B13: every run and before a release): the runner's Chrome, without
+      # its sandbox where CI is set (Ubuntu 24.04's AppArmor keeps it from user namespaces); its exit 2 (no browser
+      # came up) fails the step as 1 does
+      - name: Run the theme maker's panels smoke test
+        if: success() || failure()
+        run: node web/theme-maker/test/panels-smoke.mjs "$(command -v google-chrome || command -v chromium)"
+
+      # the layout maker's page the same way (061-custom-layout §12): 新建, the environment bar, the source, 保存, the draft
+      - name: Run the layout maker's smoke test
+        if: success() || failure()
+        run: node web/theme-maker/test/layout-smoke.mjs "$(command -v google-chrome || command -v chromium)"
+
+      - name: Annotate test failures
+        if: failure()
+        run: python3 .github/scripts/annotate_test_failures.py
+
+      - name: Upload test report
+        # the report is most useful precisely when the tests failed
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: unit-test-report-core
+          # detekt checks every Kotlin module (DetektConventionPlugin), so its reports are globbed
+          path: |
+            lib/ime-core/build/reports/tests/
+            lib/ime-core/build/reports/animalsniffer/
+            lib/ime-core/build/reports/kover/
+            lib/ime-core/build/test-results/
+            lib/keyboard-scene/build/reports/
+            lib/keyboard-scene/build/test-results/
+            lib/ime-dict-tool/build/reports/tests/
+            lib/ime-dict-tool/build/reports/kover/
+            lib/ime-dict-tool/build/test-results/
+            build-logic/convention/build/reports/tests/
+            build-logic/convention/build/test-results/
+            **/build/reports/detekt/
+          retention-days: 14
+
+  # uat/'s cases through the Rust engine and host on the app's data (:lib:ime-eval:uatTest), with what that data must hold
+  # and the work a key does (youmo-eval's data-check, key-work and sp-abbreviations). CMake and the downloads: the
+  # app's engine data is built from them.
+  uat:
+    name: UAT cases on the engine
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - name: Fetch source code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          submodules: false
+
+      - name: Set up the build
+        uses: ./.github/actions/setup-build
+        with:
+          cmake: "true"
+          downloads: restore
+          rust: host
+
+      - name: Run the UAT cases
+        run: ./gradlew --build-cache :lib:ime-eval:uatTest
+
+      - name: Annotate test failures
+        if: failure()
+        run: python3 .github/scripts/annotate_test_failures.py
+
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: unit-test-report-uat
+          path: |
+            lib/ime-eval/build/reports/tests/uatTest/
+            lib/ime-eval/build/test-results/uatTest/
+          retention-days: 14
+
+  # The sentence model's NEON and SDOT kernels (lib/engine-rs/kernel), which every phone runs and the x86_64 jobs compile
+  # out: clippy over the workspace as aarch64 compiles it, and the kernel's and the binding's tests, each kernel's bits
+  # held to the portable loop's (the runner's Neoverse CPU has SDOT, as phones from ARMv8.2 on do)
+  rust-arm64:
+    name: Rust engine on arm64
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    steps:
+      - name: Fetch source code
+        uses: actions/checkout@v7
+        with:
+          submodules: false
+
+      # rustup where the image has none, then rust-toolchain.toml's Rust, as setup-build installs it (no Gradle here)
+      - name: Set up Rust
+        run: |
+          if ! command -v rustup; then
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain none
+            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+            export PATH="$HOME/.cargo/bin:$PATH"
+          fi
+          rust=$(sed -n 's/^channel *= *"\([^"]*\)".*/\1/p' lib/engine-rs/rust-toolchain.toml)
+          rustup toolchain install "${rust:?no channel in lib/engine-rs/rust-toolchain.toml}" --profile minimal --component clippy
+          rustup default "$rust"
+          echo CARGO_INCREMENTAL=0 >> "$GITHUB_ENV"
+
+      - name: Run the arm64 kernels' clippy and tests
+        working-directory: lib/engine-rs
+        run: |
+          # SDOT's tests are skipped on a CPU without it: a runner without it fails here rather than passing them unrun
+          grep -qw asimddp /proc/cpuinfo
+          cargo clippy --locked --all-targets --all-features -- -D warnings
+          # the dispatch held to the CPU too: SDOT among the kernels tested (bits.rs); youmo-replay's cases, the ones every
+          # binding answers, on the kernels phones run
+          YOUMO_EXPECT_SDOT=1 cargo test --locked --all-features -p youmo-engine-kernel -p youmo-engine-ffi -p youmo-replay
+
+  # Android 10 (minSdk 29) must keep working: every app Robolectric test again at SDK 29, a task of
+  # its own (robolectric.properties, app/build.gradle.kts); 0.5.1 shipped two crashes only it shows.
+  app:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # verifyApp (root build.gradle.kts): the tests, lint, and the instrumented tests' sources
+          # compiled (otherwise only the weekly emulator job compiles them)
+          - sdk: 35
+            name: App JVM tests
+            run: --continue -PskipExhaustive verifyApp :app:koverLogDebug
+            task: testDebugUnitTest
+            artifact: app
+          - sdk: 29
+            name: App JVM tests at SDK 29
+            run: -PskipExhaustive verifyApp29
+            task: testDebugUnitTestAt29
+            artifact: "29"
+    # above Test.timeout (40 min): a cancelled job skips the failure steps (heap dump, annotations)
+    timeout-minutes: 45
+    steps:
+      - name: Fetch source code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          submodules: false
+
+      # CMake: the app tests read the engine's data, whose archives are unpacked with it.
+      # A Robolectric cache key an SDK: each fetches its own SDK's jars. Rust: the app's tests type on the Rust
+      # engine, its binding built for the runner (no NDK: no APK is made)
+      - name: Set up the build
+        uses: ./.github/actions/setup-build
+        with:
+          cmake: "true"
+          downloads: restore
+          robolectric: robolectric-${{ matrix.sdk }}
+          rust: host
+
+      # debug only (one APK since 0.6.0, voice input in it). The screenshot tests compare against app/src/test/screenshots
+      # (roborazzi.test.verify in gradle.properties); goldens are recorded on JDK 21 locally. One ABI, the runner's.
+      - name: Run app unit tests (SDK ${{ matrix.sdk }})
+        env:
+          BUILD_ABI: x86_64
+        run: ./gradlew --build-cache ${{ matrix.run }}
+
+      - name: Upload heap dumps
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-oom-${{ matrix.artifact }}
+          path: app/build/test-oom/
+          if-no-files-found: ignore
+          compression-level: 6
+          retention-days: 3
+
+      # what a changed look drew: <name>_actual.png and _compare.png beside the golden
+      - name: Upload screenshot differences
+        if: failure() && matrix.sdk == 35
+        uses: actions/upload-artifact@v7
+        with:
+          name: roborazzi-differences
+          path: app/build/outputs/roborazzi/
+          if-no-files-found: ignore
+
+      - name: Annotate test failures
+        if: failure()
+        run: python3 .github/scripts/annotate_test_failures.py
+
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: unit-test-report-${{ matrix.artifact }}
+          path: |
+            app/build/reports/tests/${{ matrix.task }}/
+            app/build/test-results/${{ matrix.task }}/
+            app/build/reports/lint-results-debug.*
+          retention-days: 14
