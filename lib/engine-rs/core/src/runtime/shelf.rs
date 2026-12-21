@@ -103,7 +103,7 @@ impl<'d> Shelf<'d> {
         let Some(m) = table_method(im) else { return Ok(None) };
         let file = format!("{TABLE_DIR}/{}", m.file);
         let bytes = if m.file == "jdhe.data" {
-            Bytes::from_static(include_bytes!("../../../../../app/src/main/assets/engine/table/jdhe.data"))
+            crate::data::Bytes::Owned(include_bytes!("../../../../../app/src/main/assets/engine/table/jdhe.data").to_vec())
         } else {
             self.blobs.load(&file).map_err(|error| LoadError::Io { file: file.clone(), error })?
         };
