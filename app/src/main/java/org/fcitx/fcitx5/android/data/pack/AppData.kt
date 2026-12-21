@@ -26,17 +26,30 @@ class DataSource(private val packDir: (PackKind) -> PackDir, private val assets:
         class Unavailable(val status: PackStatus) : PackDir()
     }
 
+    private fun isBuiltInAsset(path: String): Boolean =
+        path == "engine/table/jdhe.data"
+
     /** An asset is mapped where it lies in the APK (stored uncompressed). */
     fun map(path: String): ByteBuffer {
+        if (isBuiltInAsset(path)) {
+            val bytes = assets().open(path).use { it.readBytes() }
+            return ByteBuffer.allocateDirect(bytes.size).apply {
+                put(bytes)
+                flip()
+            }
+        }
         val kind = PackKind.of(path) ?: return assets().openFd(path).use { fd ->
             FileInputStream(fd.fileDescriptor).channel.use { it.map(FileChannel.MapMode.READ_ONLY, fd.startOffset, fd.length) }
         }
         return FileInputStream(packFile(kind, path)).channel.use { it.map(FileChannel.MapMode.READ_ONLY, 0, it.size()) }
     }
 
-    fun open(path: String): InputStream = when (val kind = PackKind.of(path)) {
-        null -> assets().open(path)
-        else -> FileInputStream(packFile(kind, path))
+    fun open(path: String): InputStream {
+        if (isBuiltInAsset(path)) return assets().open(path)
+        return when (val kind = PackKind.of(path)) {
+            null -> assets().open(path)
+            else -> FileInputStream(packFile(kind, path))
+        }
     }
 
     /** For readers that need a file name (onnxruntime, sherpa-onnx); an asset has none. */
