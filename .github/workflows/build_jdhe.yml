@@ -8,33 +8,20 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
           submodules: recursive
 
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
+      - name: Set up official build environment (JDK, Rust, CMake, NDK)
+        uses: ./.github/actions/setup-build
         with:
-          java-version: '17'
-          distribution: 'temurin'
+          cmake: "true"
+          rust: android
 
-      - name: Install Rust & cargo-ndk
-        uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
-
-      - name: Install cargo-ndk & verify Android NDK
-        run: |
-          cargo install cargo-ndk
-          echo "ANDROID_HOME=$ANDROID_HOME"
-          ls -la "$ANDROID_HOME/ndk" || true
-          NDK_PATH=$(ls -d "$ANDROID_HOME/ndk/"* 2>/dev/null | sort -V | tail -n 1)
-          echo "ANDROID_NDK_HOME=$NDK_PATH" >> $GITHUB_ENV
-          echo "Using NDK: $NDK_PATH"
-
-      - name: Build Rust Engine & Debug APK
+      - name: Build Debug APK
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug
