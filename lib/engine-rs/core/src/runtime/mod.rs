@@ -65,7 +65,7 @@ pub mod im {
     pub const ENGLISH: &str = "keyboard-us";
 
     /// `TABLES`' names.
-    pub const TABLES: [&str; 5] = [WUBI, CANGJIE, ZIRANMA, ERBI, WUBI_PINYIN];
+    pub const TABLES: [&str; 7] = [WUBI, CANGJIE, ZIRANMA, JDHE, JDHE_DONGCI, ERBI, WUBI_PINYIN];
     /// `READS_PINYIN_DATA`.
     pub const READS_PINYIN_DATA: [&str; 4] = [PINYIN, SHUANGPIN, T9, STROKE];
     /// `KeyboardPair.KEYED`: sessions taking grouped keys' codes, nine-keys-kind keyboards.

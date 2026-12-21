@@ -795,6 +795,12 @@
     <string name="im_stroke">筆畫</string>
     <string name="im_cangjie">倉頡</string>
     <string name="im_ziranma">自然碼</string>
+    <string name="im_jdhe">簡單鶴</string>
+    <string name="im_jdhe_dongci">簡單鶴（動詞）</string>
+    <string name="guide_desc_jdhe">簡單鶴音形碼表：小鶴雙拼加形碼，頂功打詞</string>
+    <string name="guide_desc_jdhe_dongci">簡單鶴（動詞）音形碼表：支援動詞與常用詞組</string>
+    <string name="im_jdhe_about">簡單鶴音形碼表：小鶴雙拼加形碼，頂功出字</string>
+    <string name="im_jdhe_dongci_about">簡單鶴（動詞）音形碼表：包含動詞擴展詞庫</string>
     <string name="im_erbi">二筆</string>
     <string name="im_wubipinyin">五筆拼音</string>
     <string name="im_wubi98">五筆98</string>

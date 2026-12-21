@@ -31,6 +31,8 @@ object InputMethodNames {
         InputMethodCatalog.STROKE to R.string.im_stroke,
         "engine-cangjie" to R.string.im_cangjie,
         "engine-ziranma" to R.string.im_ziranma,
+        "engine-jdhe" to R.string.im_jdhe,
+        "engine-jdhe-dongci" to R.string.im_jdhe_dongci,
         "engine-erbi" to R.string.im_erbi,
         "engine-wubipinyin" to R.string.im_wubipinyin,
         // 98's tables: no input methods, but what is learned under them is listed by them
@@ -54,8 +56,8 @@ object InputMethodNames {
         InputMethodCatalog.WUBI_PINYIN to R.string.im_wubipinyin_about,
         InputMethodCatalog.CANGJIE to R.string.im_cangjie_about,
         InputMethodCatalog.ZIRANMA to R.string.im_ziranma_about,
-        InputMethodCatalog.JDHE to R.string.im_ziranma_about,
-        InputMethodCatalog.JDHE_DONGCI to R.string.im_ziranma_about,
+        InputMethodCatalog.JDHE to R.string.im_jdhe_about,
+        InputMethodCatalog.JDHE_DONGCI to R.string.im_jdhe_dongci_about,
         InputMethodCatalog.ERBI to R.string.im_erbi_about,
         InputMethodCatalog.STROKE to R.string.im_stroke_about,
     )

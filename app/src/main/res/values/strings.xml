@@ -821,6 +821,12 @@
     <string name="im_stroke">Stroke</string>
     <string name="im_cangjie">Cangjie</string>
     <string name="im_ziranma">Ziranma</string>
+    <string name="im_jdhe">JDhe</string>
+    <string name="im_jdhe_dongci">JDhe (Verb)</string>
+    <string name="guide_desc_jdhe">JDhe sound-and-shape code table (Xiaohe shuangpin + shape code)</string>
+    <string name="guide_desc_jdhe_dongci">JDhe (Verb) sound-and-shape code table</string>
+    <string name="im_jdhe_about">JDhe sound-and-shape code table</string>
+    <string name="im_jdhe_dongci_about">JDhe (Verb) sound-and-shape code table</string>
     <string name="im_erbi">Erbi</string>
     <string name="im_wubipinyin">Wubi + Pinyin</string>
     <string name="im_wubi98">Wubi 98</string>

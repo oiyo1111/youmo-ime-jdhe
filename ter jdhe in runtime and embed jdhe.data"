@@ -1,0 +1,39 @@
+[1mdiff --git a/lib/engine-rs/core/src/runtime/mod.rs b/lib/engine-rs/core/src/runtime/mod.rs[m
+[1mindex aca4f5f4a..71876add7 100644[m
+[1m--- a/lib/engine-rs/core/src/runtime/mod.rs[m
+[1m+++ b/lib/engine-rs/core/src/runtime/mod.rs[m
+[36m@@ -65,7 +65,7 @@[m [mpub mod im {[m
+     pub const ENGLISH: &str = "keyboard-us";[m
+ [m
+     /// `TABLES`' names.[m
+[31m-    pub const TABLES: [&str; 5] = [WUBI, CANGJIE, ZIRANMA, ERBI, WUBI_PINYIN];[m
+[32m+[m[32m    pub const TABLES: [&str; 7] = [WUBI, CANGJIE, ZIRANMA, JDHE, JDHE_DONGCI, ERBI, WUBI_PINYIN];[m
+     /// `READS_PINYIN_DATA`.[m
+     pub const READS_PINYIN_DATA: [&str; 4] = [PINYIN, SHUANGPIN, T9, STROKE];[m
+     /// `KeyboardPair.KEYED`: sessions taking grouped keys' codes, nine-keys-kind keyboards.[m
+[1mdiff --git a/lib/engine-rs/core/src/runtime/shelf.rs b/lib/engine-rs/core/src/runtime/shelf.rs[m
+[1mindex 765c884dc..0fceac8ec 100644[m
+[1m--- a/lib/engine-rs/core/src/runtime/shelf.rs[m
+[1m+++ b/lib/engine-rs/core/src/runtime/shelf.rs[m
+[36m@@ -33,6 +33,8 @@[m [mpub const TABLES: [TableMethod; 9] = [[m
+     TableMethod { im: super::im::CANGJIE, file: "cj.data", group: "Cangjie", options: TableOptions::cangjie },[m
+     TableMethod { im: super::im::ZIRANMA, file: "zrm.data", group: "Ziranma", options: TableOptions::ziranma },[m
+     TableMethod { im: super::im::JDHE, file: "jdhe.data", group: "Jdhe", options: TableOptions::jdhe },[m
+[32m+[m[32m    TableMethod { im: super::im::JDHE_DONGCI, file: "jdhe.data", group: "Jdhe", options: TableOptions::jdhe_dongci },[m
+[32m+[m[32m    TableMethod { im: super::im::JDHE, file: "jdhe.data", group: "Jdhe", options: TableOptions::jdhe },[m
+     TableMethod { im: super::im::JDHE_DONGCI, file: "jdhe.data", group: "JdheDongci", options: TableOptions::jdhe_dongci },[m
+     TableMethod { im: super::im::ERBI, file: "erbi.data", group: "Erbi", options: TableOptions::erbi },[m
+     TableMethod {[m
+[36m@@ -100,7 +102,11 @@[m [mimpl<'d> Shelf<'d> {[m
+     pub fn table(&self, im: &str) -> Result<Option<TableDictionary<'static>>, LoadError> {[m
+         let Some(m) = table_method(im) else { return Ok(None) };[m
+         let file = format!("{TABLE_DIR}/{}", m.file);[m
+[31m-        let bytes = self.blobs.load(&file).map_err(|error| LoadError::Io { file: file.clone(), error })?;[m
+[32m+[m[32m        let bytes = if m.file == "jdhe.data" {[m
+[32m+[m[32m            include_bytes!("../../../../../app/src/main/assets/engine/table/jdhe.data").to_vec()[m
+[32m+[m[32m        } else {[m
+[32m+[m[32m            self.blobs.load(&file).map_err(|error| LoadError::Io { file: file.clone(), error })?[m
+[32m+[m[32m        };[m
+         let read = CodeTable::owning(bytes, false).and_then(TableDictionary::new);[m
+         read.map(Some).map_err(|error| LoadError::Format { file, error })[m
+     }[m

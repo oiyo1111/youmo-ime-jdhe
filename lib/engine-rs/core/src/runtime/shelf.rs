@@ -33,6 +33,8 @@ pub const TABLES: [TableMethod; 9] = [
     TableMethod { im: super::im::CANGJIE, file: "cj.data", group: "Cangjie", options: TableOptions::cangjie },
     TableMethod { im: super::im::ZIRANMA, file: "zrm.data", group: "Ziranma", options: TableOptions::ziranma },
     TableMethod { im: super::im::JDHE, file: "jdhe.data", group: "Jdhe", options: TableOptions::jdhe },
+    TableMethod { im: super::im::JDHE_DONGCI, file: "jdhe.data", group: "Jdhe", options: TableOptions::jdhe_dongci },
+    TableMethod { im: super::im::JDHE, file: "jdhe.data", group: "Jdhe", options: TableOptions::jdhe },
     TableMethod { im: super::im::JDHE_DONGCI, file: "jdhe.data", group: "JdheDongci", options: TableOptions::jdhe_dongci },
     TableMethod { im: super::im::ERBI, file: "erbi.data", group: "Erbi", options: TableOptions::erbi },
     TableMethod {
@@ -100,7 +102,11 @@ impl<'d> Shelf<'d> {
     pub fn table(&self, im: &str) -> Result<Option<TableDictionary<'static>>, LoadError> {
         let Some(m) = table_method(im) else { return Ok(None) };
         let file = format!("{TABLE_DIR}/{}", m.file);
-        let bytes = self.blobs.load(&file).map_err(|error| LoadError::Io { file: file.clone(), error })?;
+        let bytes = if m.file == "jdhe.data" {
+            include_bytes!("../../../../../app/src/main/assets/engine/table/jdhe.data").to_vec()
+        } else {
+            self.blobs.load(&file).map_err(|error| LoadError::Io { file: file.clone(), error })?
+        };
         let read = CodeTable::owning(bytes, false).and_then(TableDictionary::new);
         read.map(Some).map_err(|error| LoadError::Format { file, error })
     }

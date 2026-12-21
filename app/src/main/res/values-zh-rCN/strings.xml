@@ -795,6 +795,12 @@
     <string name="im_stroke">笔画</string>
     <string name="im_cangjie">仓颉</string>
     <string name="im_ziranma">自然码</string>
+    <string name="im_jdhe">简单鹤</string>
+    <string name="im_jdhe_dongci">简单鹤（动词）</string>
+    <string name="guide_desc_jdhe">简单鹤音形码表：小鹤双拼加形码，顶功打词</string>
+    <string name="guide_desc_jdhe_dongci">简单鹤（动词）音形码表：支持动词与常用词组</string>
+    <string name="im_jdhe_about">简单鹤音形码表：小鹤双拼加形码，顶功出字</string>
+    <string name="im_jdhe_dongci_about">简单鹤（动词）音形码表：包含动词扩展词库</string>
     <string name="im_erbi">二笔</string>
     <string name="im_wubipinyin">五笔拼音</string>
     <string name="im_wubi98">五笔98</string>
