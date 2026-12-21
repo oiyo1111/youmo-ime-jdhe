@@ -24,6 +24,7 @@ jobs:
       - name: Compile JDhe table data (jdhe.data)
         run: |
           mkdir -p app/src/main/assets/engine/table
+          touch app/src/main/assets/engine/table/jdhe.data
           cargo run --manifest-path lib/engine-rs/Cargo.toml --release -p youmo-dict -- table -o app/src/main/assets/engine/table/jdhe.data jdhe-assets/jdhe.txt
 
       - name: Build arm64-v8a Debug APK

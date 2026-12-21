@@ -28,7 +28,7 @@ pub struct TableMethod {
 }
 
 /// `InputMethodCatalog.TABLES`, in its order, then its `VERSIONS` (五笔 98's, typed by 86's sessions).
-pub const TABLES: [TableMethod; 9] = [
+pub const TABLES: [TableMethod; 11] = [
     TableMethod { im: super::im::WUBI, file: "wbx.data", group: "Wubi", options: TableOptions::wubi },
     TableMethod { im: super::im::CANGJIE, file: "cj.data", group: "Cangjie", options: TableOptions::cangjie },
     TableMethod { im: super::im::ZIRANMA, file: "zrm.data", group: "Ziranma", options: TableOptions::ziranma },
