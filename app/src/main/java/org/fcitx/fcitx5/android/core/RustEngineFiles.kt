@@ -26,7 +26,7 @@ internal object RustEngineFiles {
 
     fun open(path: String): Opened {
         if (path.startsWith("/")) return region(File(path))
-        val kind = PackKind.of(path)
+        val kind = if (path == "engine/table/jdhe.data") null else PackKind.of(path)
         if (kind != null) {
             val file = try {
 
