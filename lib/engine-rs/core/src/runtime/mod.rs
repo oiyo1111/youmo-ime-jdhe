@@ -54,6 +54,8 @@ pub mod im {
     pub const WUBI: &str = "engine-wubi";
     pub const CANGJIE: &str = "engine-cangjie";
     pub const ZIRANMA: &str = "engine-ziranma";
+    pub const JDHE: &str = "engine-jdhe";
+    pub const JDHE_DONGCI: &str = "engine-jdhe-dongci";
     pub const ERBI: &str = "engine-erbi";
     pub const WUBI_PINYIN: &str = "engine-wubipinyin";
     pub const STROKE: &str = "engine-stroke";

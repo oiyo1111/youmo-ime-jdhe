@@ -13,6 +13,8 @@ use std::collections::BTreeMap;
 pub const DEFAULT_PAGE_SIZE: i32 = 7;
 /// `EngineSettings.ZIRANMA`: libime's and 0.4's default.
 pub const ZIRANMA: &str = "Ziranma";
+pub const JDHE: &str = "Jdhe";
+pub const JDHE_DONGCI: &str = "JdheDongci";
 /// `EngineSettings.XIAOHE`: the app's default, and what a dropped scheme is read as.
 pub const XIAOHE: &str = "Xiaohe";
 pub const MS: &str = "MS";
