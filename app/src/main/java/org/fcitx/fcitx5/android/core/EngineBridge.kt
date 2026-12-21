@@ -90,6 +90,7 @@ class EngineBridge {
         true
     } catch (e: IOException) {
         Timber.w(e, "session of $current")
+        android.os.Handler(android.os.Looper.getMainLooper()).post { android.widget.Toast.makeText(org.fcitx.fcitx5.android.FcitxApplication.getInstance(), "JDHE Err [$current]: ${e.javaClass.simpleName}: ${e.message}", android.widget.Toast.LENGTH_LONG).show() }
         false
     } catch (e: DataFormatException) {
         Timber.w(e, "session of $current")
