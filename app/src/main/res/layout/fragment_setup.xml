@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".ui.setup.SetupFragment">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <include
+            android:id="@+id/heading"
+            layout="@layout/guide_heading" />
+
+        <TextView
+            android:id="@+id/hint_text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingVertical="8dp"
+            android:textSize="16sp"
+            tools:text="在系统设置里打开幽默输入法的开关。" />
+
+        <TextView
+            android:id="@+id/done_text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:drawablePadding="8dp"
+            android:gravity="center_vertical"
+            android:paddingVertical="8dp"
+            android:textColor="?attr/colorPrimary"
+            android:textSize="18sp"
+            android:visibility="gone"
+            app:drawableStartCompat="@drawable/ic_baseline_check_circle_24"
+            app:drawableTint="?attr/colorPrimary"
+            tools:text="已启用"
+            tools:visibility="visible" />
+
+        <Button
+            android:id="@+id/action_button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            tools:text="去启用" />
+
+        <!-- a line, not a dialog: who has no backup reads past it -->
+        <TextView
+            android:id="@+id/restore_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="?attr/selectableItemBackground"
+            android:gravity="center_vertical"
+            android:minHeight="48dp"
+            android:text="@string/learning_restore_onboarding"
+            android:textColor="?attr/colorPrimary"
+            android:textSize="16sp"
+            android:visibility="gone" />
+
+        <!-- where the system's picker does not come up or lacks this keyboard, its settings choose the default too -->
+        <TextView
+            android:id="@+id/ime_settings_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="?attr/selectableItemBackground"
+            android:gravity="center_vertical"
+            android:minHeight="48dp"
+            android:text="@string/guide_ime_settings"
+            android:textColor="?attr/colorPrimary"
+            android:textSize="16sp"
+            android:visibility="gone" />
+    </LinearLayout>
+</ScrollView>

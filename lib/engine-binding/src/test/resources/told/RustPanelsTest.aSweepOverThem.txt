@@ -1,0 +1,68 @@
+false
+0
+true
+0
+true
+1
+false
+1
+true
+1
+false
+-1
+true
+0
+false
+-1
+false
+-1
+false
+1
+null
+0
+true
+0
+true
+0
+false
+-1
+true
+1
+false
+0
+true
+0
+null
+-1
+false
+0
+false
+-1
+false
+0
+null
+-1
+null
+-1
+false
+1
+null
+0
+false
+0
+false
+-1
+null
+1
+false
+0
+false
+-1
+61-260 6a36cdf6804aaec4
+261-460 f581716654e59de2
+461-660 f7cffd3667d2a892
+661-860 2f9e36ba6878963d
+861-1060 fb6d535f767dfc7d
+1061-1260 8e70851a82fe8fb3
+1261-1460 c0d235e0c8082ff0
+1461-1600 aea9dc7e08d5475f

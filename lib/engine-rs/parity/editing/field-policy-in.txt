@@ -1,0 +1,800 @@
+told = = 0 0
+told =文\uD83D\uDE00b文 null 0 0
+told =\uDE00 =a。文 0 0
+told =\uD83D\uDE00\uD83D\uDE00 = 1 0
+told =x\uD83D\uDE00文 = 0 0
+im pinyin
+committed =文
+told =中中\uD83Db null 0 1
+focus a 0 0
+im rime
+pairs 1 1 1
+focus d 0 1
+committed =
+told =\uD83D\uDE00 =x 0 1
+focus e 0 1
+pairs 0 0 1
+focus d 0 0
+told =x中x文 =\uD83D\uD83D\uDE00 0 0
+focus a 0 0
+committed =\uD83Db
+told = =\uD83D\uDE00b 0 0
+told =。 null 0 0
+finish
+told null =a文 1 0
+im keyboard
+told = null 1 1
+finish
+told = null 1 0
+focus e 0 0
+told =a中\uD83D\uDE00x =中\uD83D\uDE00x 0 0
+told = = 0 0
+told =。 null 0 0
+pairs 1 0 1
+pairs 1 0 0
+pairs 0 0 0
+committed =\uDE00
+told null = 1 0
+pairs 0 0 1
+focus d 0 1
+focus b 1 1
+told = = 0 0
+committed =中
+told = =b\uD83D\uD83Dx 0 0
+committed =
+told = null 0 0
+told =\uD83D中\uD83D\uDE00 =\uDE00文\uD83D\uDE00中 0 0
+told = null 1 0
+told = = 0 0
+told = =\uD83D\uDE00\uD83D\uDE00 0 0
+committed =\uDE00。\uD83D\uDE00\uD83D\uDE00
+told = =x 0 0
+told = =中中\uD83D 0 1
+told = =\uD83D\uDE00中 0 0
+told =bx =a\uD83D\uDE00\uD83D\uDE00 0 0
+focus d 0 0
+told = null 1 1
+told =\uD83D文。\uDE00 = 1 0
+im keyboard
+committed =\uD83D。\uD83D\uDE00\uD83D
+told =文a =b 0 0
+told null = 0 0
+committed =\uDE00中b
+focus b 0 1
+committed =\uD83D\uDE00
+told = = 0 0
+committed =。中
+told = = 0 1
+told = null 0 0
+told null null 0 0
+finish
+told null null 0 0
+told null = 0 1
+committed =\uD83D
+committed =。b
+finish
+pairs 1 0 0
+told null =中 0 0
+told =\uDE00bxb null 1 1
+focus e 1 1
+told null =b文b 0 1
+told null =。x 0 1
+committed =ba文a
+told =\uD83D\uDE00 = 0 0
+told =a\uD83D\uDE00文\uD83D\uDE00 = 0 0
+told =\uD83Db\uD83D\uDE00a =。\uD83D 1 0
+told =b\uD83D\uDE00文中 =bb\uDE00\uD83D 0 0
+told =\uD83D\uDE00b\uD83Db = 0 0
+committed =\uD83D\uDE00中
+told =\uD83D\uDE00 =\uD83Db。\uDE00 0 0
+told =b\uD83Dx。 null 0 0
+told =\uD83Db null 0 0
+im pinyin
+told =\uD83Da文a =。 0 0
+told = null 0 1
+finish
+told =。\uDE00文 =\uD83D\uDE00文b 0 0
+im pinyin
+told null =bx 0 0
+told = =\uDE00\uD83D\uDE00 0 0
+told =中\uD83D\uDE00。中 = 0 0
+finish
+focus a 1 0
+told =\uD83D\uDE00 = 0 0
+told = = 1 1
+told null null 0 0
+told =b\uD83D\uDE00xb =\uDE00b。\uDE00 1 0
+finish
+finish
+im keyboard
+focus a 1 1
+told null =x中 0 0
+told =\uDE00x\uD83D\uDE00文 = 0 0
+finish
+told null =\uD83D\uDE00a 0 0
+pairs 0 0 0
+pairs 0 0 0
+pairs 0 0 0
+told =\uD83D\uD83D\uDE00。\uD83D\uDE00 = 0 0
+told null =文 0 0
+told =aa =\uD83D文\uD83D\uDE00\uDE00 0 0
+told = null 1 1
+told =\uD83D\uDE00 null 0 0
+committed =b
+told = = 1 1
+focus d 0 0
+committed =\uDE00x。\uDE00
+focus b 0 0
+im keyboard
+told =b\uDE00 =a\uDE00中 0 0
+committed =\uD83Db\uD83D\uDE00\uD83D\uDE00
+pairs 1 0 0
+told null = 1 1
+told =b中\uD83D\uDE00 null 0 1
+committed =。
+told null = 0 0
+focus a 1 0
+pairs 1 0 0
+told =。中中\uD83D\uDE00 =x 0 0
+committed =aa\uD83D\uDE00文
+told =。b null 0 0
+committed =
+pairs 0 0 1
+told null = 0 0
+committed =。中文\uD83D
+told =a文。中 =a。\uD83D 0 0
+told =。\uD83D = 1 0
+told null = 1 1
+im keyboard
+pairs 0 0 1
+told =a =\uDE00\uD83D 0 1
+pairs 1 0 0
+committed =中a\uDE00
+committed =b\uD83D\uDE00
+told =aa =\uDE00 0 1
+told = null 1 1
+committed =x。中
+told null = 0 0
+finish
+focus c 0 0
+told null =x 0 0
+told =x = 1 0
+told =x =中b\uD83D\uDE00 0 0
+told =x\uD83D = 0 0
+pairs 1 1 1
+told =\uD83D\uDE00b null 0 1
+committed =b\uDE00x\uDE00
+pairs 1 1 1
+told =\uD83D。 = 0 0
+told =x文 = 0 0
+told = = 1 0
+focus c 1 1
+committed =文文x中
+told = = 0 0
+told null =\uDE00a中 0 0
+told =。 = 0 0
+pairs 1 0 0
+focus c 1 0
+committed =文x\uD83D\uDE00
+im keyboard
+focus c 0 0
+finish
+committed =中
+focus c 0 0
+told = =x 0 0
+finish
+told =x\uD83Dx = 0 0
+told =a = 1 0
+im keyboard
+committed =a\uDE00文\uD83D\uDE00
+told =中b = 0 0
+told =b = 0 0
+told = =。x\uD83D\uDE00 1 1
+committed =\uD83D\uDE00
+told =x\uD83Dx null 0 0
+told = = 0 1
+told =b null 0 0
+im pinyin
+told =文\uDE00x =\uD83Db文 1 0
+focus d 0 0
+focus b 0 0
+told null =中\uDE00 0 0
+focus b 0 0
+committed =\uDE00x
+told = = 0 0
+committed =ax
+focus c 0 0
+pairs 1 0 0
+told =。中a =中 0 0
+told null = 0 0
+told null =\uD83D 1 0
+told = =\uDE00\uDE00a 0 1
+told = = 0 1
+told null = 1 1
+told = = 0 0
+told =\uDE00\uD83D\uDE00\uDE00 =中\uD83D\uDE00 0 1
+im rime
+committed =x
+im rime
+committed =
+focus c 0 0
+focus d 1 0
+committed =\uDE00a\uD83D
+told = =ax 0 0
+finish
+told = = 0 0
+told = null 0 0
+told = = 0 0
+finish
+committed =
+committed =。。\uDE00b
+told =x\uD83D\uDE00x null 0 0
+focus b 0 0
+told = =\uD83D。 1 1
+told = null 1 0
+committed =a文\uDE00
+told =中x中\uD83D =文中b 0 0
+im rime
+finish
+committed =\uDE00ba文
+told =中a =。中\uDE00 0 0
+told =\uDE00中。 =b\uD83D\uD83D\uDE00\uD83D 1 0
+pairs 1 0 0
+told =中 null 1 1
+told = null 0 0
+told = = 0 1
+focus e 0 0
+focus c 0 1
+im keyboard
+committed =x
+committed =\uD83Dx\uD83D
+committed =文\uD83D
+told null null 0 0
+im rime
+told =\uD83D\uDE00 = 0 0
+told null null 1 0
+pairs 0 0 0
+focus e 0 1
+told =文\uD83D\uDE00。 =文\uDE00中 0 0
+told =\uD83D\uDE00 =x 1 0
+committed =\uD83D\uDE00
+focus d 0 0
+focus b 0 0
+committed =文文
+finish
+told null null 0 0
+finish
+told null =文\uD83D\uDE00a 0 0
+told = =\uD83D\uDE00b。 1 0
+pairs 0 0 1
+committed =
+told = null 0 0
+told =文\uD83D\uDE00\uDE00 = 1 0
+committed =
+focus c 0 0
+told = =\uD83D\uDE00\uD83D\uDE00 0 0
+focus b 0 0
+pairs 0 0 0
+told null null 1 1
+told = = 1 1
+im rime
+pairs 0 0 0
+told =\uD83D = 1 1
+focus c 0 0
+committed =\uDE00\uD83D\uDE00a\uD83D\uDE00
+focus e 0 0
+committed =文a文
+told null =ax。 0 1
+told = null 0 0
+focus a 0 0
+told =。x\uDE00x = 0 0
+committed =
+told =\uD83D = 0 1
+told =\uD83D\uDE00 =xb。。 0 0
+told = =\uD83D\uDE00\uDE00\uDE00\uD83D\uDE00 0 0
+committed =\uD83D\uDE00
+told =中中文 null 0 0
+told = = 1 1
+told null =\uD83Dx\uD83D\uDE00 1 0
+focus a 0 0
+told =x = 1 1
+told =ab = 1 0
+told = null 1 1
+told null = 1 0
+told null =\uD83D 0 0
+committed =b
+told =\uD83D\uDE00中x =中。\uDE00 1 1
+told = = 0 0
+told = =\uD83D\uDE00。文\uD83D\uDE00 0 0
+told =\uD83D\uDE00\uD83Dx = 0 0
+told =x文中 =\uD83D\uDE00。b 0 0
+finish
+committed =\uDE00\uD83Dx\uD83D\uDE00
+pairs 0 1 0
+focus b 0 1
+finish
+told =文\uDE00\uDE00 null 1 1
+told =\uDE00。文 =中\uD83D\uDE00中x 1 1
+finish
+pairs 1 0 0
+told = = 1 0
+told = =\uD83Da\uDE00\uDE00 0 0
+committed =\uD83D。b
+told = = 1 1
+finish
+told = =b 1 1
+told = =。x文a 0 0
+told = = 0 0
+told =xb\uD83D\uDE00 =文。 1 1
+told null = 0 0
+told null =。 0 0
+told =。 = 0 1
+focus e 0 0
+im keyboard
+im pinyin
+told = null 1 1
+told =。\uD83D\uD83Da = 0 0
+focus b 0 0
+im pinyin
+told =\uD83Db\uDE00 = 1 0
+told null null 0 0
+focus b 1 0
+told null = 0 0
+focus c 0 0
+told =ax\uD83D = 0 0
+told null null 0 0
+committed =\uD83D\uDE00\uDE00
+im rime
+focus e 1 1
+told =\uD83D =\uD83D。\uD83D 0 0
+told = null 1 1
+committed =\uD83D
+told null null 0 1
+told =。x\uDE00b null 0 0
+finish
+told null =\uD83D\uDE00a\uD83D\uDE00 1 0
+committed =中aa\uD83D
+told null =x\uD83D\uDE00 0 1
+told =文\uDE00\uD83Dx =中b 1 0
+finish
+told = null 0 0
+told = = 0 0
+told null = 0 0
+told =x null 0 1
+im keyboard
+focus d 0 0
+committed =\uDE00a
+told null = 0 0
+committed =
+told = = 1 1
+told = null 0 0
+pairs 0 0 1
+told = = 1 0
+focus e 0 0
+told null =文\uD83D 0 0
+committed =
+finish
+im keyboard
+told null = 0 0
+finish
+told =bx文\uD83D =b\uD83D\uD83D\uDE00 1 0
+told = = 0 1
+im keyboard
+pairs 1 1 1
+told = =。文 0 0
+told null null 1 1
+finish
+told =xax。 null 0 1
+committed =文
+told = =b。 0 0
+told = null 1 0
+told = =a文\uDE00 0 0
+committed =\uDE00
+told = = 0 1
+committed =中
+told = = 0 0
+pairs 0 1 1
+told =\uD83D\uDE00。\uD83D\uDE00 = 0 0
+told = null 0 1
+told = = 0 0
+told =\uDE00xb null 0 0
+committed =
+told = null 0 0
+told = =中x文中 0 0
+focus c 0 0
+pairs 1 0 1
+finish
+told = null 0 1
+finish
+im pinyin
+told =\uD83D =中 0 0
+focus e 0 1
+pairs 1 0 0
+told null =x 0 0
+told = =中中x文 1 0
+told =\uDE00\uD83D\uDE00\uDE00b null 0 0
+told =\uD83Db文 =a中中\uD83D 0 0
+committed =\uD83D\uD83Db\uD83D\uDE00
+pairs 1 1 1
+committed =xx
+committed =\uD83D\uDE00\uD83D\uDE00文。
+focus c 0 0
+finish
+focus e 0 0
+told null = 0 0
+told null =bax 1 0
+committed =
+finish
+told = =a\uDE00x 0 0
+told null =中a 0 0
+focus d 0 0
+told = = 0 0
+told =\uD83D\uDE00 =x 0 0
+im rime
+pairs 1 1 1
+im rime
+told null = 1 0
+pairs 0 0 0
+told = =中 0 0
+finish
+focus d 0 0
+told null =文文 0 0
+committed =
+committed =文\uD83D\uDE00中
+told =\uD83D\uDE00ab\uD83D\uDE00 null 0 1
+im keyboard
+told =文。 = 0 0
+im rime
+committed =\uD83D\uDE00
+told =。 =。bx 0 0
+pairs 0 0 0
+told = = 0 0
+told =文 = 1 1
+told null null 1 1
+told = =a文x\uD83D 0 0
+committed =中aa\uDE00
+told null = 1 1
+told = =b文。中 0 0
+told null = 0 0
+told =\uD83D\uDE00 =b\uD83D\uDE00 0 0
+told null =文 1 0
+committed =a。\uDE00\uDE00
+told =文。\uD83D文 = 1 1
+told =bb =文中\uDE00。 0 0
+focus b 1 0
+focus a 0 0
+focus d 0 0
+focus b 1 0
+focus d 0 1
+told = =\uD83Db\uD83D\uDE00 0 0
+told =文 =文文。a 0 1
+told = =中 1 1
+told =bxa = 0 0
+pairs 1 1 0
+told =b文 =中x\uD83D\uDE00\uD83D 1 0
+told null = 1 1
+focus b 0 0
+pairs 0 0 1
+told null null 0 1
+told =a文b中 null 0 0
+told =文bb =\uD83D文\uDE00 0 0
+im rime
+im pinyin
+focus d 0 0
+told = =\uD83D\uDE00 0 0
+told =\uDE00\uD83D\uDE00中\uD83D\uDE00 null 0 0
+finish
+told =b =\uD83D\uD83D\uDE00\uD83D中 1 1
+finish
+committed =\uD83Da中
+told null = 1 0
+focus d 0 0
+told = =文 0 1
+told null =a\uD83D\uDE00。 1 1
+committed =a。b\uD83D
+told null =\uD83D 0 0
+told = =。\uDE00文 0 0
+told null = 0 0
+told = = 0 0
+focus a 1 0
+focus a 0 0
+told null null 0 1
+told =\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00 = 0 1
+finish
+focus c 1 0
+pairs 1 1 0
+pairs 1 0 0
+committed =a
+told =中b\uDE00 = 0 0
+told =。中\uD83D\uDE00 =\uD83Db 0 0
+told null =\uDE00文\uDE00\uDE00 0 0
+finish
+focus a 0 0
+im pinyin
+pairs 1 0 0
+im pinyin
+focus e 0 0
+finish
+told null = 1 0
+committed =b
+told =\uD83Da\uDE00\uDE00 =x\uD83D\uDE00x\uD83D\uDE00 0 0
+told =b\uD83D =\uD83D中\uDE00a 0 1
+told =\uD83D\uDE00 =a 1 1
+pairs 1 0 1
+told =\uD83D = 1 0
+told = = 0 0
+told null =\uDE00 0 0
+told = = 0 0
+finish
+told =\uD83D\uDE00 =\uD83D 0 0
+told =文\uDE00。 = 0 0
+focus c 1 0
+told =b中a。 =中文。a 0 0
+pairs 1 1 0
+told null =\uDE00 1 1
+finish
+committed =b文\uD83D
+told = =中。\uD83D\uDE00中 1 1
+pairs 0 0 0
+focus d 0 0
+pairs 1 0 0
+finish
+told = =b 0 0
+im pinyin
+told = = 0 1
+told =文 =bb。 0 0
+focus b 0 1
+told =\uD83D\uDE00a\uDE00 =ba 0 1
+told =文文。\uD83D =。xaa 0 0
+told null =文中\uD83D。 0 0
+told null = 0 1
+told =\uD83D = 0 0
+told = null 0 0
+im pinyin
+committed =b
+told null =bb\uD83Da 0 0
+told = =。x 0 1
+focus d 1 0
+im pinyin
+committed =xx
+committed =\uD83Db\uD83D\uDE00。
+told = = 0 0
+told =文 =x中 0 0
+committed =\uD83D文
+told null = 1 0
+committed =
+told =中\uD83D\uDE00 =\uD83D\uDE00 0 0
+finish
+told = = 0 0
+told =文\uDE00\uD83D\uDE00\uDE00 =b文 0 0
+told =\uD83D文\uDE00\uD83D =ba\uD83D 0 0
+pairs 1 0 0
+finish
+told =xa\uD83D = 0 0
+told =中xb null 1 1
+committed =
+focus e 0 0
+told = = 0 0
+told null null 0 0
+im rime
+told = = 0 1
+pairs 0 0 0
+told null =中 1 0
+finish
+committed =b文\uD83D
+told = = 0 1
+pairs 0 1 0
+told = = 0 0
+committed =\uDE00\uDE00a中
+committed =x
+pairs 1 1 0
+committed =
+told =\uD83D\uD83D\uDE00\uD83D = 0 0
+told null = 1 0
+told null = 0 0
+committed =。。\uDE00
+told =文文\uD83D =文\uD83D\uDE00\uDE00 0 0
+told null = 1 1
+told = =xx文b 0 0
+told = =中文 0 0
+finish
+focus c 0 0
+told =。文中文 =\uDE00。\uDE00b 0 0
+focus e 0 0
+im rime
+told = =文 0 0
+told =a\uD83Dx\uD83D\uDE00 null 0 1
+focus a 0 0
+told null = 0 0
+committed =\uDE00。
+told null =\uD83Dx 0 1
+finish
+focus e 1 1
+told =中 =。。 0 0
+focus b 0 0
+told = = 0 0
+told =。\uD83D文文 =文 1 0
+told = = 0 0
+told =a\uD83D\uDE00 null 0 0
+focus e 0 0
+told = =。 0 0
+told =aa文文 =b中ax 0 0
+pairs 1 1 1
+committed =\uD83D\uDE00xa。
+told = =ab 1 0
+committed =文中
+told = =aa\uD83D\uDE00 0 0
+focus b 0 0
+focus a 0 0
+committed =
+told null =\uDE00\uD83D\uDE00\uD83D\uDE00 0 0
+finish
+committed =
+committed =b
+pairs 0 0 0
+focus b 0 0
+told = =a\uD83D\uDE00 0 0
+told =。b\uD83D null 0 0
+told null =b 0 0
+told null =文文 0 1
+told =\uDE00中 null 0 0
+told =\uD83D\uDE00 =\uD83D文a 0 0
+focus a 0 0
+told =x\uD83D\uDE00 = 0 0
+committed =\uD83D。
+pairs 0 0 0
+told =\uD83D\uDE00中 = 0 0
+focus c 1 0
+told = =中。。\uD83D\uDE00 0 1
+told = =。bx文 0 0
+pairs 0 1 0
+told =a中a = 1 1
+told = = 0 0
+told =xb\uD83D\uDE00 null 0 0
+told = =\uDE00\uD83D\uDE00 1 0
+told =xx =\uDE00文b中 0 0
+told = =a 0 0
+told =\uD83Da null 1 0
+finish
+im keyboard
+told = = 0 0
+told = =文a中 0 1
+told =文文 =\uD83D\uDE00文\uD83D 0 0
+committed =文b
+told = = 0 0
+told = =a\uD83D\uDE00 0 1
+told =\uD83D = 1 0
+committed =文ba文
+told =。文 =\uD83Db 0 0
+focus c 0 0
+im pinyin
+im pinyin
+told null =\uD83D。a\uDE00 0 0
+told =\uD83D\uDE00中 =\uDE00文\uD83D\uDE00 0 0
+committed =b
+pairs 0 0 1
+focus a 0 0
+told =\uDE00 = 0 0
+told = =\uD83D\uDE00中\uD83D\uDE00 1 0
+told =中文x\uDE00 =中\uD83D\uDE00中\uD83D\uDE00 0 0
+im pinyin
+focus a 0 0
+pairs 0 0 1
+told = null 0 0
+committed =
+told =\uD83D\uD83D\uDE00\uDE00 = 0 0
+told =文 null 1 1
+committed =\uD83D文
+told =中x =\uD83Dx中 1 1
+told null =\uDE00 0 0
+focus e 0 0
+told =。文 = 0 1
+committed =\uD83D\uDE00
+told =\uD83D =文a中 0 1
+pairs 0 0 0
+told = = 0 0
+focus d 0 0
+told = =\uDE00中中 0 0
+focus a 0 0
+finish
+told = =文 1 0
+told =\uD83D null 0 0
+im rime
+told =\uD83Da = 0 0
+told = =b 0 0
+told = = 0 1
+told null null 0 0
+pairs 1 1 0
+told = null 1 0
+focus a 0 0
+told =\uDE00\uD83D\uD83D\uDE00。 =\uD83D\uDE00 0 0
+told = = 0 1
+told =文\uDE00b = 1 1
+told =x =a\uDE00 0 0
+focus a 0 0
+told = = 0 0
+finish
+im keyboard
+told =\uD83D\uD83D\uDE00\uDE00 =b。。a 0 1
+told null = 0 0
+told = = 0 0
+told =aa中\uD83D =x中 0 0
+pairs 0 0 0
+focus c 1 0
+pairs 1 1 0
+im keyboard
+told =\uD83D\uDE00 =a中。 0 0
+pairs 1 0 1
+told = =\uDE00 1 0
+told = =中b文 1 0
+pairs 0 0 0
+committed =\uD83D。
+committed =
+told = =ax 1 1
+focus e 1 0
+pairs 0 0 0
+told null = 1 1
+told null null 1 1
+im rime
+told = =\uD83D 0 0
+focus a 0 1
+pairs 0 0 0
+told null = 0 0
+told =\uD83D\uDE00\uDE00 =中 1 1
+im rime
+im rime
+told =x。a = 0 0
+told =中。\uD83D = 1 1
+committed =\uDE00
+told =\uD83D = 1 1
+focus e 0 0
+told = = 0 0
+im keyboard
+told = null 0 0
+told = =b中\uD83D 1 0
+focus b 0 1
+told =中\uD83D = 1 0
+pairs 0 1 1
+told =x文 =\uD83D 0 0
+committed =xx。\uDE00
+told =\uDE00a\uD83D\uD83D =中\uD83D\uDE00 0 0
+told =文\uDE00\uDE00 =x。\uD83D\uD83D 0 1
+committed =\uD83Db
+committed =x\uDE00\uD83D\uDE00
+told =\uD83D\uD83Dx\uD83D = 0 0
+told =。\uDE00 = 0 0
+told =\uD83D\uDE00x中文 =。baa 0 1
+told null =中a 0 0
+im keyboard
+focus e 0 0
+focus a 1 0
+told =\uD83D\uDE00\uD83D\uDE00 =x中\uD83D\uDE00 0 0
+focus e 1 0
+im rime
+told null =。 0 0
+told = =\uDE00x中b 0 1
+pairs 0 0 0
+told = =\uD83D\uDE00 0 0
+told =文中\uD83D\uDE00a null 0 0
+finish
+finish
+told =x =中文\uD83D\uDE00 0 0
+told =b\uDE00文 = 0 0
+committed =\uD83Db\uD83D
+committed =a\uD83D。中
+told =\uD83Dab = 1 0
+focus a 0 1
+told =\uD83D中文\uDE00 =\uD83D\uD83D 1 0
+im rime
+told =b\uDE00 = 0 0
+focus a 1 0
+told = =\uD83Dbx中 0 0
+told = =。。。 1 0
+committed =\uDE00文中文
+committed =\uDE00文
+told =\uD83D\uDE00文 = 1 0
+told =中b\uD83D = 1 1
+told = = 0 0
+told =\uD83D\uDE00\uD83D\uD83D null 0 0
+told =a\uDE00 =\uD83D\uDE00x 0 0
+told =中。 = 0 0

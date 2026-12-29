@@ -1,0 +1,150 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+ */
+package org.fcitx.fcitx5.android.input.keyboard
+
+import android.text.InputType
+import org.fcitx.fcitx5.android.FcitxApplication
+import org.fcitx.fcitx5.android.Uat
+import org.fcitx.fcitx5.android.core.EngineState
+import org.fcitx.fcitx5.android.core.InputMethodEntry
+import org.fcitx.fcitx5.android.data.prefs.AppPrefs
+import org.fcitx.fcitx5.android.data.theme.TestThemes
+import org.fcitx.fcitx5.android.data.theme.Theme
+import org.fcitx.fcitx5.android.engine.InputMethodCatalog
+import org.fcitx.fcitx5.android.engine.rs.RustTables
+import org.fcitx.fcitx5.android.engine.table.KeyLabels
+import org.fcitx.fcitx5.android.engine.table.TableKeyboard
+import org.fcitx.fcitx5.android.input.KeyboardHarness
+import org.fcitx.fcitx5.android.uat.PrefsRule
+import org.fcitx.fcitx5.android.uat.TestStyles
+import org.junit.After
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/** 键盘高度 紧凑 on every keyboard at a w393dp 440dpi phone: the goldens are looked at by eye for text cut off (the engine squeezes its own text). */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(application = FcitxApplication::class)
+class CompactKeyboardScreenshotTest {
+
+    @get:Rule
+    val prefs = PrefsRule()
+
+    @After
+    fun close() {
+        EngineState.tableKeyboardState.value = null
+    }
+
+    private fun entry(im: String, name: String) = InputMethodEntry(im, name, "", name.take(1), "zh_CN")
+
+    private val shuangpin = entry(InputMethodCatalog.SHUANGPIN, "双拼")
+
+    private class Board(
+        val name: String,
+        val im: InputMethodEntry = KeyboardHarness.PINYIN,
+        val keyboards: ImKeyboards.Chosen? = null,
+        val inputType: Int = InputType.TYPE_CLASS_TEXT,
+        val table: TableKeyboard? = null,
+    )
+
+    private val boards = listOf(
+        Board("pinyin_full", keyboards = ImKeyboards.Chosen()),
+        Board("pinyin_18", keyboards = ImKeyboards.Chosen(pinyin = ImKeyboard.KEYS18)),
+        Board("pinyin_14", keyboards = ImKeyboards.Chosen(pinyin = ImKeyboard.KEYS14)),
+        Board("pinyin_nine", keyboards = ImKeyboards.Chosen(pinyin = ImKeyboard.NINE_KEYS)),
+        Board("shuangpin_18", shuangpin, ImKeyboards.Chosen(shuangpin = ImKeyboard.KEYS18)),
+        Board("shuangpin_nine", shuangpin, ImKeyboards.Chosen(shuangpin = ImKeyboard.NINE_KEYS)),
+        Board("english_nine", KeyboardHarness.ENGLISH, ImKeyboards.Chosen(english = ImKeyboard.NINE_KEYS)),
+        Board("wubi_names", entry(InputMethodCatalog.WUBI, "五笔"), table = TableKeyboard(InputMethodCatalog.WUBI, emptySet(), false, KeyLabels.NAMES, RustTables.roots(InputMethodCatalog.WUBI))),
+        Board("wubi_roots", entry(InputMethodCatalog.WUBI, "五笔"), table = TableKeyboard(InputMethodCatalog.WUBI, emptySet(), false, KeyLabels.ROOTS, RustTables.roots(InputMethodCatalog.WUBI))),
+        Board("number", inputType = InputType.TYPE_CLASS_NUMBER),
+    ) + zhuyin
+
+    // the 注音 keyboards' text is the largest of any keyboard's
+    private val zhuyin get() = listOf(
+        Board("zhuyin_nine", keyboards = ImKeyboards.Chosen(pinyin = ImKeyboard.ZHUYIN_NINE)),
+        Board("zhuyin_full", keyboards = ImKeyboards.Chosen(pinyin = ImKeyboard.ZHUYIN_FULL)),
+    )
+
+    // [board]: named as captureBoard names it (canvas_), else as capture does; both kept so the goldens stay as recorded
+    private fun shoot(orientation: String, boards: List<Board> = this.boards, board: Boolean = false) {
+        prefs.set(AppPrefs.getInstance().keyboard.keyboardHeightPercent, 20)
+        prefs.set(AppPrefs.getInstance().keyboard.keyboardHeightPercentLandscape, 34)
+        // the 简繁 hint not said; its "told" put back for later tests
+        prefs.set(AppPrefs.getInstance().internal.zhuyinTraditionalTold, true)
+        for (b in boards) {
+            KeyboardHarness(TestThemes.PixelLight, b.im, keyboards = b.keyboards).use { h ->
+                h.start(b.inputType)
+                b.table?.let {
+                    EngineState.tableKeyboardState.value = it
+                    h.idle()
+                    h.relayout()
+                }
+                val path = "CompactKeyboardScreenshotTest/${b.name}_$orientation"
+                if (board) h.captureBoard(path) else h.capture(path)
+                EngineState.tableKeyboardState.value = null
+            }
+        }
+    }
+
+    @Test
+    @Uat("ST-51")
+    @Config(qualifiers = "w393dp-h851dp-port-440dpi")
+    fun everyKeyboardUpright() = shoot("port")
+
+    @Test
+    @Uat("ST-51")
+    @Config(qualifiers = "w851dp-h393dp-land-440dpi")
+    fun everyKeyboardTurned() = shoot("land")
+
+    private fun shootFull(name: String, theme: Theme = TestThemes.PixelLight, shift: Boolean = false) {
+        prefs.set(AppPrefs.getInstance().keyboard.keyboardHeightPercent, 20)
+        prefs.set(AppPrefs.getInstance().keyboard.keyboardHeightPercentLandscape, 34)
+        KeyboardHarness(theme).use { h ->
+            h.start()
+            h.capture("CompactKeyboardScreenshotTest/$name", h.inputView)
+            if (shift) {
+                h.tap(h.describedKey("Shift"))
+                h.idle()
+                h.capture("CompactKeyboardScreenshotTest/${name}_shift", h.inputView)
+            }
+        }
+    }
+
+    @Test
+    @Uat("ST-51")
+    @Config(qualifiers = "w393dp-h851dp-port-440dpi")
+    fun floatingOneHandedAndDark() {
+        prefs.setStyle(KeyboardStyle.FLOATING)
+        shootFull("floating_port", shift = true)
+        TestStyles.clear()
+        prefs.setStyle(KeyboardStyle.ONE_HANDED, side = OneHanded.Right)
+        shootFull("one_handed_port", shift = true)
+        TestStyles.clear()
+        shootFull("dark_port", TestThemes.PixelDark)
+    }
+
+    @Test
+    @Uat("ST-51")
+    @Config(qualifiers = "w851dp-h393dp-land-440dpi")
+    fun splitTurned() {
+        prefs.setStyle(KeyboardStyle.SPLIT)
+        shootFull("split_land")
+    }
+
+    @Test
+    @Uat("ST-51")
+    @Config(qualifiers = "w360dp-h740dp-port-440dpi")
+    fun zhuyinOnASmallPhoneUpright() = shoot("small_port", zhuyin, board = true)
+
+    @Test
+    @Uat("ST-51")
+    @Config(qualifiers = "w740dp-h360dp-land-440dpi")
+    fun zhuyinOnASmallPhoneTurned() = shoot("small_land", zhuyin, board = true)
+}

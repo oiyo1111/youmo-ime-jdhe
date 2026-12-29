@@ -1,0 +1,952 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+ */
+package org.fcitx.fcitx5.android.ui.main.settings
+
+import android.content.Context
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.text.InputType
+import android.text.TextPaint
+import android.util.TypedValue
+import android.view.Gravity
+import android.view.Menu
+import android.view.MenuInflater
+import android.view.MenuItem
+import android.view.View
+import android.view.inputmethod.EditorInfo
+import android.widget.EditText
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.annotation.StringRes
+import androidx.annotation.VisibleForTesting
+import androidx.appcompat.app.AlertDialog
+import androidx.core.content.ContextCompat
+import androidx.core.view.MenuProvider
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.CollectionInfoCompat
+import androidx.core.view.isVisible
+import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.Lifecycle
+import androidx.navigation.NavController
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.fragment.findNavController
+import androidx.navigation.toRoute
+import com.google.android.flexbox.FlexWrap
+import com.google.android.flexbox.FlexboxLayout
+import com.google.android.material.R as MaterialR
+import org.fcitx.fcitx5.android.input.keyboard.boardOf as keyboardBoard
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.checkbox.MaterialCheckBox
+import com.google.android.material.snackbar.Snackbar
+import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.core.EngineState
+import org.fcitx.fcitx5.android.data.prefs.AppPrefs
+import org.fcitx.fcitx5.android.engine.InputMethodCatalog
+import org.fcitx.fcitx5.android.engine.runtime.TableSettings
+import org.fcitx.fcitx5.android.input.keyboard.KeyDrawing
+import org.fcitx.fcitx5.android.input.keyboard.KeyMarkPosition
+import org.fcitx.fcitx5.android.input.keyboard.TextKeyboard
+import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneLayouts
+import org.fcitx.fcitx5.android.input.keyboard.lettersOf
+import org.fcitx.fcitx5.android.input.keyboard.swipeWays
+import org.fcitx.fcitx5.android.input.keys.KeyEdit
+import org.fcitx.fcitx5.android.input.keys.KeyLists
+import org.fcitx.fcitx5.android.input.keys.KeyListsCache
+import org.fcitx.fcitx5.android.input.shortcut.KeyShortcutPages
+import org.fcitx.fcitx5.android.input.shortcut.KeyShortcutPreset
+import org.fcitx.fcitx5.android.input.shortcut.KeyShortcuts
+import org.fcitx.fcitx5.android.input.shortcut.PageRowPlaces
+import org.fcitx.fcitx5.android.input.shortcut.SwipeOrientation
+import org.fcitx.fcitx5.android.input.shortcut.SwipeSlot
+import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
+import org.fcitx.fcitx5.android.input.shortcut.SwipeWay
+import org.fcitx.fcitx5.android.input.theme.KeyNames
+import org.fcitx.fcitx5.android.scene.keys.KeyDefaults
+import org.fcitx.fcitx5.android.scene.keys.DefaultList
+import org.fcitx.fcitx5.android.scene.keys.KeyId
+import org.fcitx.fcitx5.android.ui.cards.CardColumns
+import org.fcitx.fcitx5.android.ui.main.MainViewModel
+import org.fcitx.fcitx5.android.ui.main.settings.BoardPlaces.Companion.centredRow
+import org.fcitx.fcitx5.android.ui.main.settings.BoardPlaces.Companion.placedRow
+import org.fcitx.fcitx5.android.ui.main.settings.cards.CardGrid
+import org.fcitx.fcitx5.android.ui.main.settings.cards.ChoiceCard
+import org.fcitx.fcitx5.android.ui.main.settings.cards.KeyboardGlyphView
+import org.fcitx.fcitx5.android.ui.main.settings.cards.settingsCard
+import org.fcitx.fcitx5.android.ui.main.settings.search.PageEntry
+import org.fcitx.fcitx5.android.ui.main.settings.search.SearchAnchors
+import org.fcitx.fcitx5.android.ui.main.settings.search.SearchHighlight
+import org.fcitx.fcitx5.android.ui.main.settings.search.SearchablePage
+import org.fcitx.fcitx5.android.utils.onPositiveButtonClick
+import org.fcitx.fcitx5.android.utils.styledColor
+import org.fcitx.fcitx5.android.utils.toast
+import kotlin.math.roundToInt
+import org.fcitx.fcitx5.android.engine.rs.RustListEditor
+import org.fcitx.fcitx5.android.engine.rs.RustImKeyboards
+import org.fcitx.fcitx5.android.engine.rs.RustKeyPage
+import org.fcitx.fcitx5.android.engine.rs.RustKeyPage.Stored
+import org.fcitx.fcitx5.android.engine.rs.RustKeyRules
+import org.fcitx.fcitx5.android.engine.rs.RustKeySettings
+import splitties.dimensions.dp
+import splitties.views.dsl.core.add
+import splitties.views.dsl.core.horizontalLayout
+import splitties.views.dsl.core.lParams
+import splitties.views.dsl.core.matchParent
+import splitties.views.dsl.core.verticalLayout
+import splitties.views.dsl.core.wrapContent
+import timber.log.Timber
+
+/** Long presses are keyed by the key's one name ([KeyLists]), starting from what it pops up on its page's keyboard. */
+class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
+
+    private val viewModel: MainViewModel by activityViewModels()
+
+    private val prefs get() = AppPrefs.getInstance()
+
+    /** Nothing is written then: the keys' lists read empty, and 0.5's settings may wait for a start that can migrate them. */
+    private val unloaded: Boolean get() = !RustKeySettings.loaded
+
+    private val listsReadOnly: Boolean get() = listsNewer || unloaded
+
+    private val lists: KeyLists get() = KeyListsCache.user.current
+
+    private var newerOf: Pair<String, Boolean>? = null
+
+    /** A later version's key_lists (`@4`): read as none, never written over; long presses read-only here. */
+    private val listsNewer: Boolean
+        get() {
+            val stored = prefs.internal.keyLists.getValue()
+            newerOf?.takeIf { it.first == stored }?.let { return it.second }
+            return (KeyLists.parse(stored) == null && !KeyLists.needsMigration(stored)).also { newerOf = stored to it }
+        }
+
+    private val punctuationKeys: Set<String> by lazy { PopupItemMarks.convertible(requireContext()) }
+
+    // one instance while the text is unchanged, so resolvers keyed by it are made once
+    private var slotsOf: Pair<String, SwipeSlots>? = null
+
+    private val slots: SwipeSlots
+        get() {
+            val stored = prefs.internal.keySwipes.getValue()
+            slotsOf?.takeIf { it.first == stored }?.let { return it.second }
+            return (if (stored.isEmpty()) SwipeSlots.Default else SwipeSlots.parse(stored)).also { slotsOf = stored to it }
+        }
+
+    /** A later version's: read as the preset, never written over. */
+    private val swipesNewer: Boolean get() = SwipeSlots.isLater(prefs.internal.keySwipes.getValue())
+
+    // kept by its form: a layout's tab is made anew each rebuild
+    private var page = KeyShortcutPages.Full
+
+    private var layoutTabs: List<KeyShortcutPages.Page>? = null
+
+    @VisibleForTesting
+    internal val boardPlaces = BoardPlaces()
+
+    // a restored tab not there yet (笔画's while fcitx starts): taken once a rebuild has it, unless another is picked first
+    private var restoredForm: String? = null
+
+    // whether the tabs were made from what fcitx told is on: a restored tab missing then is gone, not late
+    private var tabsKnown = false
+
+    // the key the keyboard's pencil was on, until its editor is open or the tabs are known not to have it
+    private var asked: SettingsRoute.KeyList? = null
+
+    private var selecting = false
+    private val selected = LinkedHashSet<String>()
+
+    /** One action, to take back; [cards]: it reset the cards of no keys too; [sides]: 左滑's and 右滑's settings then. */
+    private class Step(val before: Stored, val after: Stored, val cards: Boolean, val sides: List<Any>)
+
+    // plain AlertDialogs outlive the view: one tapped after the page was left wrote over newer edits, then crashed in rebuild
+    private val dialogs = mutableListOf<AlertDialog>()
+
+    private fun AlertDialog.Builder.owned(): AlertDialog = show().also { dialogs.removeAll { d -> !d.isShowing }; dialogs += it }
+
+    private fun scrollCard() = ScrollListsCard(punctuationKeys, { if (isAdded && view != null) rebuild() }) { it.owned() }
+
+    private fun petCard() = PetActionsCard({ if (isAdded && view != null) rebuild() }) { it.owned() }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) asked = askedKey(findNavController())
+        savedInstanceState ?: return
+        val form = savedInstanceState.getString(STATE_PAGE)
+        // made first: making the tabs is what sets tabsKnown
+        val made = choices
+        page = made.firstOrNull { it.form == form } ?: page.also { if (!tabsKnown) restoredForm = form }
+        selecting = savedInstanceState.getBoolean(STATE_SELECTING)
+        savedInstanceState.getStringArrayList(STATE_SELECTED)?.let(selected::addAll)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(STATE_PAGE, restoredForm ?: page.form)
+        outState.putBoolean(STATE_SELECTING, selecting)
+        outState.putStringArrayList(STATE_SELECTED, ArrayList(selected))
+    }
+
+    private fun stored() = with(prefs) {
+        Stored(
+            internal.keySwipes.getValue(), storedKeyLists(),
+            keyboard.swipeUp.getValue(), keyboard.swipeDown.getValue(), keyboard.swipeUpPosition.getValue().at, keyboard.swipeDownPosition.getValue().at,
+            internal.scrollLists.getValue(), internal.petActions.getValue(),
+        )
+    }
+
+    private fun sides(): List<Any> = with(prefs.keyboard) {
+        listOf(swipeLeft.getValue(), swipeRight.getValue(), swipeLeftPosition.getValue(), swipeRightPosition.getValue())
+    }
+
+    // only what changed: a default stored would be taken for the user's over 0.5's
+    private fun store(was: Stored, now: Stored) = with(prefs) {
+        if (now.swipes != was.swipes) internal.keySwipes.setValue(now.swipes)
+        if (now.lists != was.lists) setStoredKeyLists(now.lists)
+        if (now.up != was.up) keyboard.swipeUp.setValue(now.up)
+        if (now.down != was.down) keyboard.swipeDown.setValue(now.down)
+        if (now.upAt != was.upAt) keyboard.swipeUpPosition.setValue(KeyMarkPosition.of(now.upAt))
+        if (now.downAt != was.downAt) keyboard.swipeDownPosition.setValue(KeyMarkPosition.of(now.downAt))
+        if (now.scroll != was.scroll) internal.scrollLists.setValue(now.scroll)
+        if (now.pet != was.pet) internal.petActions.setValue(now.pet)
+    }
+
+    /** False where it was refused, nothing changed: as iOS's and HarmonyOS's shared page, the batch buttons too. */
+    private fun change(cards: Boolean = false, act: (Stored) -> RustKeyPage.Outcome?): Boolean {
+        val before = stored()
+        val done = act(before)
+        if (done?.tooLong == true) return false.also { sayTooLong() }
+        // nothing changed, and the dialog still has what was typed
+        if (done == null) return false.also { context?.toast(R.string.engine_unavailable_here) }
+        if (done.stored != before) {
+            store(before, done.stored)
+            undo = Step(before, done.stored, cards, sides())
+            view?.let { v -> Snackbar.make(v, R.string.swipe_changed, Snackbar.LENGTH_LONG).setAction(R.string.undo) { undoLast() }.show() }
+        }
+        rebuild()
+        return true
+    }
+
+    /** What taking [step] back stores, null where something changed since: nothing is put back over that. */
+    private fun undone(step: Step, now: Stored): Stored? =
+        if (step.sides == sides()) RustKeyPage.undone(step.before, step.after, step.cards, now) else null
+
+    private fun sayTooLong() = context?.let { AlertDialog.Builder(it).setMessage(R.string.swipes_too_long).setPositiveButton(android.R.string.ok, null).owned() }
+
+    internal fun undoLast() {
+        val step = undo ?: return
+        undo = null
+        val now = stored()
+        undone(step, now)?.let { store(now, it) }
+        // 撤销 after the page was left: onStop is past, so the device-protected copy is synced here
+        if (isAdded && view != null) rebuild() else AppPrefs.getInstance().syncToDeviceEncryptedStorage()
+    }
+
+    private val pages get() = KeyShortcutPages.all(
+        layoutTabs ?: layoutPages().let { (tabs, known) ->
+            tabsKnown = known
+            if (!known) rebuildWhenUp()
+            tabs.also { layoutTabs = it }
+        }
+    )
+
+    private val choices get() = placed(pages)
+
+    private fun presses(slotKey: String) = RustKeyRules.offersPress(slotKey, letters = pages.any { it.letters && slotKey in it.names })
+
+    // the tabs, and whether fcitx has told what is on (else 乱序17's tab is a guess, 笔画's none)
+    private fun layoutPages(): Pair<List<KeyShortcutPages.Page>, Boolean> {
+        val ctx = context ?: return emptyList<KeyShortcutPages.Page>() to true
+        val scheme = EngineState.shuangpinScheme
+        // 乱序17's board is the app's but its keys its own (luan17/h): a tab while 双拼 is on with it; none known yet (fcitx starting) is no 双拼 off
+        val own = RustImKeyboards.ownKeyboard(scheme)
+        val on = viewModel.fcitx.cached { enabledImeCached }.map { it.uniqueName }
+        val luan17 = (TextKeyboard.LUAN17 to getString(R.string.shuangpin_luan17))
+            .takeIf { own && (on.isEmpty() || InputMethodCatalog.SHUANGPIN in on) }
+        // 笔画's keys are its own too (stroke/1), a tab only while it is added
+        val stroke = (KeyNames.STROKE to getString(R.string.im_stroke)).takeIf { InputMethodCatalog.STROKE in on }
+        val tabs = (listOfNotNull(luan17, stroke) + RustImKeyboards.inUse(prefs.keyboard.imKeyboards(), scheme).map { it.id to it.name }).mapNotNull { (id, name) ->
+            SceneLayouts.board(ctx, id)?.let { KeyShortcutPages.of(id, name, it.layout, it.fragments) }?.takeIf { it.rows.isNotEmpty() }
+        }
+        return tabs to on.isNotEmpty()
+    }
+
+    // [page]'s, asked once a rebuild
+    private var punctuation: Map<String, String> = emptyMap()
+
+    // English's own marks only where English alone shows the keys
+    private fun punctuationOf(page: KeyShortcutPages.Page): Map<String, String> {
+        val on = viewModel.fcitx.cached { enabledImeCached }.map { it.uniqueName }
+        val showing = if (page.form == KeyShortcuts.FUNCTION || keyless(page) != null) on else {
+            val chosen = prefs.keyboard.imKeyboards()
+            val scheme = EngineState.shuangpinScheme
+            on.filter { keyboardBoard(lettersOf(it, chosen, scheme)) == boardOf(page) }
+        }
+        return if (showing.isNotEmpty() && showing.all { it == InputMethodCatalog.ENGLISH }) emptyMap() else chinesePunctuation()
+    }
+
+    private fun titleOf(page: KeyShortcutPages.Page): String = page.title ?: getString(pageTitle(page))
+
+    private fun boardOf(page: KeyShortcutPages.Page, name: String? = null): String = page.layout ?: KeyCaps.defaultBoard(name ?: page.names.first())
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        val opened = ScrollListsCard.opened(findNavController()).takeIf { savedInstanceState == null }?.also { page = ScrollListsCard.PAGE }
+        super.onViewCreated(view, savedInstanceState)
+        opened?.let { scrollCard().edit(requireContext(), it) }
+        requireActivity().addMenuProvider(object : MenuProvider {
+            override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
+                val ctx = context ?: return
+                val back = undo != null
+                menu.add(R.string.undo).apply {
+                    icon = ContextCompat.getDrawable(ctx, R.drawable.ic_baseline_undo_24)?.mutate()?.apply {
+                        setTint(ctx.styledColor(MaterialR.attr.colorOnSurface))
+                        alpha = if (back) OPAQUE else DIMMED
+                    }
+                    setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
+                    isEnabled = back
+                }.setOnMenuItemClickListener { undoLast(); true }
+                menu.add(R.string.reset_all).apply {
+                    isEnabled = !listsReadOnly && lists.lists.isNotEmpty() || KEYLESS.any { it.edited() > 0 }
+                }.setOnMenuItemClickListener { confirmResetAll(); true }
+            }
+
+            override fun onMenuItemSelected(menuItem: MenuItem) = false
+        }, viewLifecycleOwner, Lifecycle.State.STARTED)
+        SearchHighlight.ready(this)
+    }
+
+    override fun reveal(id: String, found: (View) -> Unit) {
+        val form = KEYLESS.firstOrNull { id.startsWith(it.row) }?.page?.form ?: id.removePrefix(BOARD)
+        if (form != id) choices.firstOrNull { it.form == form }?.takeIf { it !== page }?.let { page = it; restoredForm = null; rebuild() }
+        view?.findViewWithTag<View>(id)?.let(found)
+    }
+
+    override fun rebuild() {
+        val ctx = requireContext()
+        // another page changed what the step would put back: undoing would silently undo that too
+        if (undo?.let { undone(it, stored()) == null } == true) undo = null
+        layoutTabs = null
+        page = listOfNotNull(restoredForm, page.form).firstNotNullOfOrNull { f -> choices.firstOrNull { it.form == f } } ?: KeyShortcutPages.Full
+        if (tabsKnown) restoredForm = null
+        val opening = asked?.let { KeyShortcutPages.placeOf(choices, it.name, it.layout) }?.also { page = it.first }
+        if (opening != null || tabsKnown) asked = null
+        punctuation = punctuationOf(page)
+        val stored = slots
+        val user = lists
+        wide.apply {
+            removeAllViews()
+            isVisible = true
+            add(selector(ctx, stored, user), lParams(matchParent))
+        }
+        content.apply {
+            removeAllViews()
+            add(keyless(page)?.view(this@PopupOverridesFragment, ctx) ?: keyCard(ctx, stored, user), lParams(matchParent))
+            add(if (selecting) selectionBar(ctx) else actionBar(ctx), lParams(matchParent) { topMargin = ctx.dp(8) })
+        }
+        activity?.invalidateMenu()
+        opening?.let { (page, key) -> open(page, key) }
+    }
+
+    private fun keyCard(ctx: Context, stored: SwipeSlots, user: KeyLists): View {
+        val box = ctx.verticalLayout {
+            val pad = ctx.dp(KEY_CARD_PAD_DP)
+            setPadding(pad, pad, pad, pad)
+            add(TextView(ctx).apply {
+                text = titleOf(page)
+                textSize = 14f
+                setTextColor(ctx.styledColor(android.R.attr.colorPrimary))
+            }, lParams(matchParent))
+            val named = shownWays(page.names.first()).joinToString(getString(R.string.list_separator)) { wayName(requireContext(), it) }
+            val hint = when {
+                page === KeyShortcutPages.Full -> getString(R.string.swipe_slots_hint, named)
+                page.form == KeyShortcuts.FUNCTION -> getString(R.string.swipe_slots_hint_function)
+                else -> getString(R.string.swipe_slots_hint_page, named)
+            }
+            add(text(ctx, hint, body = true), lParams(matchParent) { topMargin = ctx.dp(4) })
+            val readOnly = if (unloaded) R.string.engine_unavailable_here else R.string.long_press_newer
+            if (listsReadOnly) add(text(ctx, getString(readOnly), body = true), lParams(matchParent) { topMargin = ctx.dp(8) })
+            if (swipesNewer) add(text(ctx, getString(R.string.swipes_newer), body = true), lParams(matchParent) { topMargin = ctx.dp(8) })
+        }
+        if (page.form == KeyShortcuts.FUNCTION) functionPage(ctx, box, page, stored, user) else slotPage(ctx, box, page, stored, user)
+        pageNotes(ctx, box, page, stored)
+        with(box) {
+            add(text(ctx, getString(R.string.long_press_legend), body = false), lParams(matchParent) { topMargin = ctx.dp(12) })
+            // greyed as a faded key is, though their long press is on
+            page.rows.flatten().filter(page::elsewhere).map { it.label }.distinct().forEach {
+                add(text(ctx, getString(R.string.long_press_legend_elsewhere, it), body = false), lParams(matchParent) { topMargin = ctx.dp(4) })
+            }
+        }
+        return settingsCard(ctx).apply { addView(box) }
+    }
+
+    private fun button(ctx: Context, @StringRes title: Int, enabled: Boolean = true, anchor: String? = null, onClick: () -> Unit) =
+        MaterialButton(ctx, null, MaterialR.attr.materialButtonOutlinedStyle).apply {
+            setText(title)
+            isEnabled = enabled
+            tag = anchor
+            setOnClickListener { onClick() }
+        }
+
+    private fun actionBar(ctx: Context) = bar(
+        ctx,
+        listOf(
+            button(ctx, R.string.swipe_presets, anchor = PRESETS) { choosePreset() },
+            button(ctx, R.string.swipe_flip_all, anchor = FLIP) { change(act = RustKeyPage::flipAll) },
+            button(ctx, R.string.swipe_multi_select, anchor = MULTI) { selecting = true; rebuild() },
+        ),
+    )
+
+    private fun selectionBar(ctx: Context): View {
+        val any = selected.isNotEmpty()
+        val keys = selected.toList()
+        return ctx.verticalLayout {
+            add(text(ctx, if (any) getString(R.string.swipe_selected, keys.size) else getString(R.string.swipe_none_selected), body = true), lParams(matchParent))
+            add(bar(ctx, listOf(
+                button(ctx, R.string.select_all) { selected.addAll(slotKeys(page)); rebuild() },
+                button(ctx, R.string.swipe_flip, any) { change { RustKeyPage.flip(it, keys) } },
+                button(ctx, R.string.swipe_set_first, any) { askWay(all = false) { way -> change { RustKeyPage.setFirst(it, keys, way) } } },
+                button(ctx, R.string.swipe_set_empty, any) { askWay(all = true) { way -> change { RustKeyPage.setEmpty(it, keys, way) } } },
+                button(ctx, R.string.swipe_reset, any) { change { RustKeyPage.resetKeys(it, keys) } },
+                button(ctx, R.string.done) { selecting = false; selected.clear(); rebuild() },
+            )), lParams(matchParent))
+        }
+    }
+
+    /** [all]: also 全部, null, the four ways (a function key's two); 长按首选 is up's or down's alone. */
+    private fun askWay(all: Boolean, then: (SwipeWay?) -> Unit) {
+        val ways: List<SwipeWay?> = if (all) listOf(SwipeWay.Up, SwipeWay.Down, null) else listOf(SwipeWay.Up, SwipeWay.Down)
+        val names = ways.map { it?.let { w -> wayName(requireContext(), w) } ?: getString(R.string.swipe_all_ways) }
+        AlertDialog.Builder(requireContext())
+            .setTitle(R.string.swipe_which_way)
+            .setItems(names.toTypedArray()) { _, i -> then(ways[i]) }
+            .setNegativeButton(android.R.string.cancel, null)
+            .owned()
+    }
+
+    private fun choosePreset() {
+        val presets = listOf(SwipeOrientation.FirstUp, SwipeOrientation.FirstDown)
+        val names = listOf(R.string.swipe_preset_first_up, R.string.swipe_preset_first_down).map(::getString)
+        AlertDialog.Builder(requireContext())
+            .setTitle(R.string.swipe_presets)
+            .setItems(names.toTypedArray()) { _, i -> confirmPreset(names[i]) { change { RustKeyPage.preset(it, presets[i]) } } }
+            .setNegativeButton(android.R.string.cancel, null)
+            .owned()
+    }
+
+    private fun confirmPreset(name: String, apply: () -> Unit) {
+        AlertDialog.Builder(requireContext())
+            .setTitle(name)
+            .setMessage(R.string.swipe_preset_confirm)
+            .setPositiveButton(android.R.string.ok) { _, _ -> apply() }
+            .setNegativeButton(android.R.string.cancel, null)
+            .owned()
+    }
+
+    private fun slotKeys(page: KeyShortcutPages.Page): List<String> =
+        if (page.form == KeyShortcuts.FUNCTION) page.rows.map { SwipeSlots.functionKey(it.first().label) } else page.names
+
+    private fun tapped(slotKey: String, edit: () -> Unit) {
+        if (!selecting) return edit()
+        if (!selected.remove(slotKey)) selected.add(slotKey)
+        rebuild()
+    }
+
+    /** Columns of 8, 4, 3 or 2 as the width takes, never a row to swipe. */
+    private fun selector(ctx: Context, stored: SwipeSlots, user: KeyLists): View {
+        val config = resources.configuration
+        val width = config.screenWidthDp.toFloat()
+        val columns = CardColumns.columns(width, config.fontScale, CardColumns.CHOICE_MIN_DP, CardColumns.CHOICE)
+        val nameSp = CardColumns.nameSp(CardColumns.cardWidth(width, columns), config.fontScale)
+        val names = choices.map(::titleOf)
+        // one name breaking makes every name two lines high, so a row's cards line up
+        val paint = TextPaint().apply { textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, nameSp.toFloat(), resources.displayMetrics) }
+        val room = ctx.dp(CardColumns.cardWidth(width, columns)) - 2 * ctx.dp(ChoiceCard.NAME_EDGE_DP)
+        val lines = if (names.any { paint.measureText(it) > room }) 2 else 1
+        // the badges hang over the cards' corners, past their cells
+        val grid = CardGrid(ctx, columns, CollectionInfoCompat.SELECTION_MODE_SINGLE).apply { clipChildren = false }
+        choices.forEachIndexed { i, p ->
+            val keyless = keyless(p)
+            val rows = keyless?.let { k -> List(k.glyphRows) { 1 } } ?: p.rows.map { it.size }
+            val bars = p.form == KeyShortcuts.FUNCTION
+            val placed = if (keyless != null || bars) null else PageRowPlaces.of(p, boardPlaces.of(ctx, boardOf(p), p.names.first())).rows
+            val glyph = KeyboardGlyphView(ctx, rows, bars = bars, places = placed)
+            val card = ChoiceCard(ctx, names[i], glyph).apply {
+                cell.tag = BOARD + p.form
+                this.nameSp = nameSp
+                nameLines = lines
+                selected = p.form == page.form
+                if (keyless != null) keyless.badge(this) else edited = KeyShortcutPages.edited(p, stored, user)
+                onPick = { page = p; restoredForm = null; rebuild() }
+            }
+            // 多选 picks keys, and this card has none
+            if (selecting && keyless == null) strip(card, names[i], slotKeys(p))
+            grid.addView(card.cell)
+        }
+        return grid
+    }
+
+    private fun strip(card: ChoiceCard, name: String, keys: List<String>) {
+        val n = keys.count { it in selected }
+        card.showStrip = true
+        card.strip.apply {
+            state = when (n) {
+                0 -> MaterialCheckBox.STATE_UNCHECKED
+                keys.size -> MaterialCheckBox.STATE_CHECKED
+                else -> MaterialCheckBox.STATE_INDETERMINATE
+            }
+            count.text = getString(R.string.shortcut_card_count, n, keys.size)
+            contentDescription = getString(R.string.shortcut_card_strip, name, n, keys.size)
+            onCheck = {
+                if (n == keys.size) selected.removeAll(keys.toSet()) else selected.addAll(keys)
+                rebuild()
+            }
+        }
+    }
+
+    // a side 滑行输入 takes is left unsaid, as the key draws no mark for it
+    private fun said(slotKey: String, s: SwipeSlots): String? = shownWays(slotKey).filter { it.vertical || swipeWays().on(it) }.mapNotNull { way ->
+        SwipeSlotSection.shortLabel(requireContext(), s.resolve(slotKey, way))?.let { getString(R.string.swipe_way_said, wayName(requireContext(), way), it) }
+    }.reduceOrNull { a, b -> getString(R.string.swipe_ways_said, a, b) }
+
+    // an unnamed function key shows its raw name, not a crash
+    private fun functionLabel(name: String) = FunctionLabels[name]?.let(::getString) ?: name
+
+    /** Each key in its place on the board, a column the row lacks (笔画's fifth) a gap; a row that can't be placed centred by width. */
+    private fun slotPage(ctx: Context, box: LinearLayout, page: KeyShortcutPages.Page, stored: SwipeSlots, user: KeyLists) {
+        val places = boardPlaces.of(ctx, boardOf(page), page.names.first())
+        val placed = PageRowPlaces.of(page, places)
+        val minWidth = page.rows.flatten().mapNotNull { places[KeyId.of(it.name).name] }.minOfOrNull { it.endInclusive - it.start } ?: 1.0
+        fun width(name: String) = (places[KeyId.of(name).name]?.let { it.endInclusive - it.start } ?: minWidth).toFloat()
+        // a centred row in the placed rows' units, never wider than the card
+        val centredSum = maxOf(placed.span, page.rows.maxOf { r -> r.sumOf { width(it.name).toDouble() } }).toFloat()
+        fun slot(key: KeyShortcutPages.Key): View {
+            // the gap inside each slot, so a row's slots add up to the board's columns; as wide a part of a wide key,
+            // so every cap keeps its key's shape (注音九键's faces one height)
+            val inset = (ctx.dp(2) * width(key.name) / minWidth).roundToInt()
+            return FrameLayout(ctx).apply {
+                setPaddingRelative(inset, 0, inset, 0)
+                add(keyView(ctx, page, key, stored, user), lParams(matchParent, wrapContent))
+            }
+        }
+        page.rows.forEachIndexed { r, row ->
+            val at = placed.rows[r]
+            with(box) { add(ctx.horizontalLayout {
+                // the board's columns read left to right in any language
+                layoutDirection = View.LAYOUT_DIRECTION_LTR
+                gravity = if (page.leftAligned) Gravity.START else Gravity.CENTER_HORIZONTAL
+                if (at != null) placedRow(ctx, row, at, ::slot) else centredRow(row, centredSum, ::width, ::slot)
+            }, lParams(matchParent) { topMargin = ctx.dp(6) }) }
+        }
+    }
+
+    /** The engine draws a function key's face (space blank), so a name under each cap says which key it is. */
+    private fun functionPage(ctx: Context, box: LinearLayout, page: KeyShortcutPages.Page, stored: SwipeSlots, user: KeyLists) {
+        val config = resources.configuration
+        val width = minOf(config.screenWidthDp, MAX_WIDTH_DP) - 2f * KEY_CARD_PAD_DP
+        val grid = CardGrid(ctx, CardColumns.columns(width, config.fontScale, FUNCTION_MIN_DP, FUNCTION_COLUMNS))
+        page.rows.forEach { row ->
+            val key = row.first()
+            grid.addView(ctx.verticalLayout {
+                add(keyView(ctx, page, key, stored, user), lParams(matchParent, wrapContent))
+                add(text(ctx, functionLabel(key.label), body = false).apply {
+                    gravity = Gravity.CENTER_HORIZONTAL
+                    importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                }, lParams(matchParent) { topMargin = ctx.dp(2) })
+            })
+        }
+        with(box) { add(grid, lParams(matchParent) { topMargin = ctx.dp(8) }) }
+    }
+
+    private fun keyView(ctx: Context, page: KeyShortcutPages.Page, key: KeyShortcutPages.Key, stored: SwipeSlots, user: KeyLists): View {
+        // in its place on another board: not faded (that means long press off); a tap says where it is changed
+        if (page.elsewhere(key)) {
+            val note = getString(R.string.shortcut_key_elsewhere, key.label)
+            // fitted as its neighbours, not a lone key filling the cell
+            return KeyCaps.key(ctx, key.label, "", marked = false, dimmed = false, state = note,
+                shortcut = KeyCaps.Shortcut(key.name, stored, punctuation, layout = boardOf(page))).apply {
+                setOnClickListener { v -> Snackbar.make(v, note, Snackbar.LENGTH_SHORT).show() }
+            }
+        }
+        val (name, slotKey, label) = pageKey(page, key)
+        // a layout key whose name another tab has too: marked, its editor saying which
+        val sharedTab = page.layout?.let { KeyShortcutPages.sharedWith(page, key.name, pages) }
+        val longPress = longPressOf(page, key, name, sharedTab)
+        val shortcut = KeyCaps.Shortcut(name, stored, punctuation, layout = page.layout)
+        val shared = sharedTab?.let(::titleOf)
+        val first = longPress?.let { resolverOf(ctx, it)?.edit(it.id)?.first }
+        val hint = first?.takeIf { it != label }.orEmpty()
+        val set = longPress?.let { user[it.id] }
+        val marked = stored.isSet(slotKey) || stored.holdsLater(slotKey) || set != null
+        val state = listOfNotNull(
+            getString(R.string.edited_x, label).takeIf { marked },
+            getString(R.string.long_press_none).takeIf { set?.off == true },
+        ).joinToString(" ").ifEmpty { null }
+        return KeyCaps.key(
+            ctx, label, hint, marked = marked, dimmed = set?.off == true, selected = slotKey in selected, state = state, said = said(slotKey, stored), shortcut = shortcut,
+            tag = shared?.let { getString(R.string.shortcut_shared_tag) },
+        ).apply {
+            setOnClickListener { tapped(slotKey) { open(page, key) } }
+        }
+    }
+
+    private fun open(page: KeyShortcutPages.Page, key: KeyShortcutPages.Key) {
+        val (name, slotKey, label) = pageKey(page, key)
+        val shared = page.layout?.let { KeyShortcutPages.sharedWith(page, key.name, pages) }
+        edit(label, slotKey, longPressOf(page, key, name, shared), shared?.let { getString(R.string.shortcut_shared_with, titleOf(it)) }, Placed(name, boardOf(page, name), titleOf(page), punctuation))
+    }
+
+    // the full keyboard's letters as drawn, lower-case
+    private fun pageKey(page: KeyShortcutPages.Page, key: KeyShortcutPages.Key): PageKey = when {
+        page.form == KeyShortcuts.FUNCTION -> PageKey(key.label, SwipeSlots.functionKey(key.label), functionLabel(key.label))
+        page === KeyShortcutPages.Full -> PageKey(key.name, key.name, key.label.lowercase())
+        else -> PageKey(key.name, key.name, key.label)
+    }
+
+    // e.g. 「j 下滑：画不下，键上显示为图标」; made off the main thread, dropped if the page was rebuilt since
+    private fun pageNotes(ctx: Context, card: LinearLayout, page: KeyShortcutPages.Page, stored: SwipeSlots) {
+        val function = page.form == KeyShortcuts.FUNCTION
+        val ways = page.rows.flatMap { if (function) it.take(1) else it }.filterNot(page::elsewhere).flatMap { key ->
+            val k = pageKey(page, key)
+            listOf(true, false).filter { stored.isSet(k.slotKey, it) }.map { k to it }
+        }
+        if (ways.isEmpty()) return
+        val box = ctx.verticalLayout()
+        with(card) { add(box, lParams(matchParent)) }
+        val made = ++pagesMade
+        fates.request(ASK_PAGE, stored, { made == pagesMade }) { seen ->
+            ways.forEach { (k, up) ->
+                SwipeFates.note(ctx, seen, k.name, up)?.let { note ->
+                    val way = getString(if (up) R.string.swipe_up else R.string.swipe_down)
+                    with(box) { add(text(ctx, getString(R.string.swipe_fate_key, k.label, way, note), body = false), lParams(matchParent) { topMargin = ctx.dp(6) }) }
+                }
+            }
+        }
+    }
+
+    // a page's notes come in only while it is the last
+    private var pagesMade = 0
+
+    private val fates = SwipeFatesLoader(this, ::chinesePunctuation) {
+        viewModel.fcitx.runOnReady {
+            val on = enabledIme().toList()
+            on to on.filter { it.uniqueName in InputMethodCatalog.TABLES }.associate { im ->
+                im.uniqueName to imOptions(im.uniqueName)?.entries?.firstOrNull { it.key.substringAfterLast('/') == TableSettings.KEY_LABELS }?.value
+            }
+        }
+    }
+
+    private val mainHandler = Handler(Looper.getMainLooper())
+
+    /** Tests: the notes then come with the main looper's next idle. */
+    @VisibleForTesting
+    internal fun awaitFates() = fates.await()
+
+    override fun onDestroyView() {
+        fates.releaseView()
+        boardPlaces.clear()
+        mainHandler.removeCallbacksAndMessages(null)
+        dialogs.forEach(AlertDialog::dismiss)
+        dialogs.clear()
+        pagesMade++
+        super.onDestroyView()
+    }
+
+    override fun onDestroy() {
+        fates.shutdown()
+        mainHandler.removeCallbacksAndMessages(null)
+        super.onDestroy()
+    }
+
+    // none once [open] says the dialog is gone
+    private fun notes(slotKey: String, ways: List<SwipeWay>, sections: List<SwipeSlotSection>, open: () -> Boolean): Runnable {
+        var asked = 0
+        val compute = Runnable {
+            var s = slots
+            sections.forEachIndexed { i, section -> section.peek()?.let { s = s.with(slotKey, ways[i], it) } }
+            val n = ++asked
+            fates.request(ASK_EDITOR, s, { open() && n == asked }) { seen ->
+                val ctx = context ?: return@request
+                sections.forEachIndexed { i, section ->
+                    val way = ways[i]
+                    // the engine gives a fate to set ways only, and none to a side's mark
+                    val fate = SwipeFates.note(ctx, seen, slotKey, way == SwipeWay.Up).takeIf { way.vertical && s.isSet(slotKey, way) }
+                    section.note(plainNoted(ctx, fate, startsNoStroke(way, s.resolve(slotKey, way))))
+                }
+            }
+        }
+        sections.forEach { section ->
+            val also = section.onChange
+            section.onChange = {
+                also?.invoke()
+                mainHandler.removeCallbacks(compute)
+                mainHandler.postDelayed(compute, NOTE_DELAY_MS)
+            }
+        }
+        compute.run()
+        return compute
+    }
+
+    private fun resetButton(builder: AlertDialog.Builder, slotKey: String, longPress: LongPress?, stored: SwipeSlots) {
+        val edited = !listsReadOnly && longPress?.let { lists[it.id] } != null
+        if (!edited && !stored.isSet(slotKey) && !stored.holdsLater(slotKey)) return
+        builder.setNeutralButton(R.string.reset_this_key) { _, _ ->
+            change { RustKeyPage.resetKey(it, slotKey, longPress?.id) }
+        }
+    }
+
+    private fun longPressViews(
+        ctx: Context,
+        start: KeyEdit?,
+        editor: RustListEditor?,
+        longPress: LongPress?,
+        default: DefaultList?,
+        placed: Placed,
+        field: EditText,
+        onChange: () -> Unit,
+        adder: (() -> Boolean) -> Unit,
+    ): List<Pair<View, Int>> = when {
+        listsNewer -> listOf(text(ctx, getString(R.string.long_press_newer), body = true) to 0)
+        start == null || editor == null -> emptyList()
+        else -> listOfNotNull(
+            if (start.user?.off == true) text(ctx, getString(R.string.long_press_off), body = true) to 0 else null,
+        ) + chars(ctx, editor, field, R.string.long_press_none, punctuationKeys, onChange, adder, presses = presses(placed.name), menu = { tag, refused, changed ->
+            // the key under it as saving now would have it
+            val lists = { longPress?.run { editor.save(stored(), id.name, emptyMap(), id, start, default) }?.stored?.lists?.let(KeyLists::parse) }
+            MenuStage(ctx, editor, placed.name, placed.board, slots, placed.punctuation, lists, tag, refused, changed)
+        })
+    }
+
+    /** [title] is the key alone as its cap shows it: the dialog edits slots too, so no 长按 prefix. */
+    private fun edit(title: String, slotKey: String, longPress: LongPress?, shared: String?, placed: Placed) {
+        if (unloaded) return
+        val ctx = requireContext()
+        val resolver = longPress?.let { resolverOf(ctx, it) }
+        val start = longPress?.takeIf { !listsReadOnly }?.let { resolver?.edit(it.id) }
+        val default = longPress?.let { resolver?.defaultOf(it.id) }
+        val editor = start?.let { RustListEditor.menu(longPress.id, it, default) }
+        val field = EditText(ctx).apply {
+            hint = getString(PopupItemMarks.addHint(ctx))
+            inputType = InputType.TYPE_CLASS_TEXT
+            imeOptions = EditorInfo.IME_ACTION_DONE
+            isSingleLine = true
+        }
+        val ways = shownWays(slotKey)
+        val sections = ways.map { section(ctx, slots, slotKey, it, presses(slotKey)) }
+        var open = true
+        var addTyped: () -> Boolean = { true }
+        val cards = EditorCards(
+            ctx,
+            press = longPress != null,
+            hint = getString(R.string.long_press_editor_hint).takeIf { editor != null },
+            ways = ways.map { wayTitle(ctx, it) },
+            sections = sections,
+            first = { editor?.first },
+            pressSummary = { longPressSummary(ctx, editor.takeIf { !listsReadOnly }) },
+        )
+        if (longPress != null) cards.fill(longPressViews(ctx, start, editor, longPress, default, placed, field, cards::changed) { addTyped = it })
+        cards.changed()
+        val compute = notes(slotKey, ways, sections) { open }
+        val builder = AlertDialog.Builder(ctx)
+            .setTitle(title)
+            .setMessage(shared?.let { if (editor == null) it else "$it\n${getString(R.string.shortcut_shared_placed, placed.title)}" })
+            .setView(cards.layout)
+            .setPositiveButton(android.R.string.ok, null)
+            .setNegativeButton(android.R.string.cancel, null)
+        resetButton(builder, slotKey, longPress, slots)
+        builder.setOnDismissListener { open = false; mainHandler.removeCallbacks(compute) }
+        builder.owned().apply { setCanceledOnTouchOutside(false); window?.let(::aboveTheKeyboard) }
+            // a word left typed counts as added; an error keeps the dialog open on its card
+            .onPositiveButtonClick onClick@{
+                val chosen = sections.mapIndexed { i, section -> section.chosen() ?: return@onClick false.also { cards.showError(way = i) } }
+                if (editor != null && !addTyped()) return@onClick false.also { cards.showError(way = null) }
+                val swipes = ways.zip(chosen).toMap()
+                change { now ->
+                    if (longPress == null || start == null || editor == null) RustKeyPage.save(now, slotKey, swipes)
+                    else editor.save(now, slotKey, swipes, longPress.id, start, default)
+                }
+            }
+    }
+
+    private fun confirmResetAll() {
+        AlertDialog.Builder(requireContext())
+            .setTitle(R.string.reset_all)
+            .setMessage(
+                when {
+                    // a later version's are left as they are: said is only what is put back
+                    listsReadOnly -> R.string.reset_all_scroll_lists_message
+                    ScrollListsCard.load().newer -> R.string.reset_all_long_presses_only_message
+                    else -> R.string.reset_all_long_press_message
+                },
+            )
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+                change(cards = true, RustKeyPage::resetAll)
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .owned()
+    }
+
+    companion object : SearchablePage {
+        // kept past the page: the user leaves to try the keys and comes back to undo
+        private var undo: Step? = null
+
+        private object Scroll : KeylessCard(ScrollListsCard.PAGE, ScrollListsCard.ROW, R.string.scroll_lists, ScrollListsCard.GLYPH_ROWS) {
+            override fun badge(card: ChoiceCard) = ScrollListsCard.badge(card)
+            override fun entries(ctx: Context) = ScrollListsCard.entries(ctx)
+            override fun edited() = ScrollListsCard.edited()
+            override fun view(f: PopupOverridesFragment, ctx: Context) = f.scrollCard().view(ctx)
+        }
+
+        private object Pet : KeylessCard(PetActionsCard.PAGE, PetActionsCard.ROW, R.string.pet_actions, PetActionsCard.GLYPH_ROWS) {
+            override fun badge(card: ChoiceCard) = PetActionsCard.badge(card)
+            override fun entries(ctx: Context) = PetActionsCard.entries(ctx)
+            override fun edited() = PetActionsCard.edited()
+            override fun view(f: PopupOverridesFragment, ctx: Context) = f.petCard().view(ctx)
+        }
+
+        private val KEYLESS = listOf(Scroll, Pet)
+
+        // the scroll lists' card always just before the function keys', the pet's last
+        private fun placed(pages: List<KeyShortcutPages.Page>) = pages.dropLast(1) + Scroll.page + pages.last() + Pet.page
+
+        private fun keyless(page: KeyShortcutPages.Page): KeylessCard? = KEYLESS.firstOrNull { it.page === page }
+
+        // ↶ and ⋮'s 全部恢复默认 have no View
+        private const val BOARD = "view:keys/board/"
+        private const val PRESETS = "view:keys/presets"
+        private const val FLIP = "view:keys/flip"
+        private const val MULTI = "view:keys/multi"
+
+        override fun searchEntries(context: Context): List<PageEntry> =
+            placed(KeyShortcutPages.all).map { PageEntry(context.getString(pageTitle(it)), BOARD + it.form) } +
+                // its tab only while it is added: the result says so where it is not
+                PageEntry(context.getString(R.string.im_stroke), BOARD + KeyShortcutPages.LAYOUT + KeyNames.STROKE, im = InputMethodCatalog.STROKE) +
+                KEYLESS.flatMap { it.entries(context) } + listOf(
+                PageEntry(context.getString(R.string.swipe_presets), PRESETS),
+                PageEntry(context.getString(R.string.swipe_flip_all), FLIP),
+                PageEntry(context.getString(R.string.swipe_multi_select), MULTI),
+                PageEntry(context.getString(R.string.undo), "view:keys/undo", where = R.string.search_where_undo),
+                PageEntry(context.getString(R.string.reset_all), "view:keys/reset_all", where = R.string.search_where_menu),
+            )
+
+        // 多选's bar exists only while keys are being chosen
+        override val notSearched = setOf(
+            R.string.select_all, R.string.swipe_flip, R.string.swipe_set_first, R.string.swipe_set_empty, R.string.swipe_reset, R.string.done,
+        )
+
+        private const val STATE_PAGE = "page"
+        private const val STATE_SELECTING = "selecting"
+        private const val STATE_SELECTED = "selected"
+
+        @VisibleForTesting
+        internal fun forgetUndo() {
+            undo = null
+        }
+
+        internal const val OtherKeyWidth = 44
+
+        internal fun pageTitle(page: KeyShortcutPages.Page) = when (page.form) {
+            KeyShortcutPreset.FULL -> R.string.shortcut_page_full
+            KeyShortcutPreset.NINE -> R.string.shortcut_page_nine
+            KeyShortcutPreset.GROUPED14 -> R.string.shortcut_page_g14
+            KeyShortcutPreset.GROUPED18 -> R.string.shortcut_page_g18
+            KeyShortcutPreset.ZHUYIN_NINE -> R.string.shortcut_page_zy9
+            KeyShortcutPreset.ZHUYIN_FULL -> R.string.shortcut_page_zyfull
+            KeyShortcutPreset.NUMBER -> R.string.shortcut_page_number
+            KeyShortcuts.FUNCTION -> R.string.shortcut_page_function
+            else -> KEYLESS.firstOrNull { it.page.form == page.form }?.title ?: error("no title for the shortcut page ${page.form}")
+        }
+
+        internal const val KEY_CARD_PAD_DP = 12
+        private const val FUNCTION_MIN_DP = 64
+
+        private val FUNCTION_COLUMNS = listOf(4, 3)
+
+        private const val OPAQUE = 255
+        private const val DIMMED = 97
+
+        // a later ask with this key supersedes earlier ones
+        private const val ASK_PAGE = "page"
+        private const val ASK_EDITOR = "editor"
+
+        private const val NOTE_DELAY_MS = 300L
+
+        internal val FunctionLabels = mapOf(
+            "space" to R.string.fn_key_space, "backspace" to R.string.fn_key_backspace, "return" to R.string.fn_key_return,
+            "shift" to R.string.fn_key_shift, "comma" to R.string.fn_key_comma, "period" to R.string.fn_key_period,
+            "symbols" to R.string.fn_key_symbols, "numbers" to R.string.fn_key_numbers, "lang" to R.string.fn_key_lang,
+            "retype" to R.string.fn_key_retype, "zero" to R.string.fn_key_zero, "separator" to R.string.fn_key_separator,
+        )
+    }
+}
+
+private fun wayName(ctx: Context, way: SwipeWay): String = ctx.getString(
+    when (way) {
+        SwipeWay.Up -> R.string.swipe_up
+        SwipeWay.Down -> R.string.swipe_down
+        SwipeWay.Left -> R.string.swipe_left
+        SwipeWay.Right -> R.string.swipe_right
+    },
+)
+
+/** The ways a key's dialog has cards for: a character key's left and right while switched on, though 滑行输入 takes them. */
+private fun shownWays(slotKey: String): List<SwipeWay> = with(AppPrefs.getInstance().keyboard) {
+    listOf(SwipeWay.Up, SwipeWay.Down) + if (!sideways(slotKey)) emptyList() else
+        listOfNotNull(SwipeWay.Left.takeIf { swipeLeft.getValue() }, SwipeWay.Right.takeIf { swipeRight.getValue() })
+}
+
+private fun wayTitle(ctx: Context, way: SwipeWay): String =
+    wayName(ctx, way).let { if (swipeWays().on(way)) it else ctx.getString(R.string.slot_card_off, it) }
+
+private fun section(ctx: Context, slots: SwipeSlots, slotKey: String, way: SwipeWay, presses: Boolean): SwipeSlotSection {
+    // a side switched on yet off: 滑行输入 takes it
+    val offNote = if (way.vertical) R.string.slot_card_off_note else R.string.swipe_sides_glide
+    return SwipeSlotSection(ctx, !swipeWays().on(way), slots.resolve(slotKey, way), offNote, presses)
+}
+
+// 只从没有下滑命令的键起笔: a command or text on a key's swipe down, left or right keeps strokes off it (Rust has_stroke_command)
+private fun startsNoStroke(way: SwipeWay, slot: SwipeSlot): Boolean {
+    val keyboard = AppPrefs.getInstance().keyboard
+    return way != SwipeWay.Up && keyboard.strokePlainKeys.getValue() && keyboard.keyDrawing.getValue() == KeyDrawing.StrokeFilter &&
+        swipeWays().on(way) && slot != SwipeSlot.First && slot != SwipeSlot.Empty
+}
+
+// a key typing a character, no function key (nor the comma or stop): Rust swipe_editor::sideways
+private fun sideways(slotKey: String) = SwipeSlots.typesAChar(slotKey) && !SwipeSlots.isFunction(slotKey)
+
+private fun plainNoted(ctx: Context, fate: String?, plain: Boolean) =
+    listOfNotNull(fate, ctx.getString(R.string.stroke_plain_keys_note).takeIf { plain }).joinToString("\n").ifEmpty { null }
+
+/** A card of no keys: its own view, glyph, badge and search rows, no 多选; each new one a row of the fragment's KEYLESS. */
+private abstract class KeylessCard(val page: KeyShortcutPages.Page, val row: String, @StringRes val title: Int, val glyphRows: Int) {
+    abstract fun badge(card: ChoiceCard)
+    abstract fun entries(ctx: Context): List<PageEntry>
+    abstract fun edited(): Int
+    abstract fun view(f: PopupOverridesFragment, ctx: Context): View
+}
+
+private fun askedKey(nav: NavController): SettingsRoute.KeyList? =
+    nav.currentBackStackEntry?.takeIf { it.destination.hasRoute<SettingsRoute.KeyList>() }?.toRoute()
+
+private fun bar(ctx: Context, buttons: List<View>) = FlexboxLayout(ctx).apply {
+    flexWrap = FlexWrap.WRAP
+    buttons.forEach { add(it, FlexboxLayout.LayoutParams(wrapContent, wrapContent).apply { marginEnd = ctx.dp(8) }) }
+}
+
+private data class PageKey(val name: String, val slotKey: String, val label: String)
+
+private data class LongPress(val id: KeyId, val board: String)
+
+// an app-tab name edits the app's key on the app's board; a name only layouts share uses its layout's board
+private fun longPressOf(page: KeyShortcutPages.Page, key: KeyShortcutPages.Key, name: String, sharedTab: KeyShortcutPages.Page?): LongPress? = when {
+    page.form != KeyShortcuts.FUNCTION ->
+        LongPress(KeyId.of(name), page.layout?.takeIf { sharedTab == null || sharedTab.layout != null } ?: KeyCaps.defaultBoard(name))
+    KeyDefaults.function(key.label) != null -> LongPress(KeyId.function(key.label), KeyCaps.defaultBoard(key.label))
+    else -> null
+}
+
+private fun resolverOf(ctx: Context, longPress: LongPress) =
+    KeyCaps.resolver(ctx, longPress.board) ?: null.also { Timber.w("no layout %s for the long press editor", longPress.board) }
+
+/** The key on the card tapped: a shared one's list may be another board's, its place is this one's. */
+private data class Placed(val name: String, val board: String, val title: String, val punctuation: Map<String, String>)

@@ -1,0 +1,133 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2021-2023 Fcitx5 for Android Contributors
+ */
+package org.fcitx.fcitx5.android.core
+
+import android.text.InputType
+import android.view.inputmethod.EditorInfo
+import org.fcitx.fcitx5.android.BuildConfig
+import org.fcitx.fcitx5.android.host.Capability
+import splitties.bitflags.hasFlag
+
+/**
+ * fcitx's capability bits ([capabilityflags.h](https://github.com/fcitx/fcitx5/blob/5.1.1/src/lib/fcitx-utils/capabilityflags.h)): those the host or the
+ * app reads, of its [Capability].
+ */
+enum class CapabilityFlag(bits: Long) {
+    NoFlag(0L),
+    Preedit(Capability.PREEDIT),
+    Password(Capability.PASSWORD),
+    ClientUnfocusCommit(Capability.CLIENT_UNFOCUS_COMMIT),
+    Email(Capability.EMAIL),
+    Url(Capability.URL),
+    Number(Capability.NUMBER),
+    NoSpellCheck(Capability.NO_SPELL_CHECK),
+    Sensitive(Capability.SENSITIVE),
+
+    CommitStringWithCursor(Capability.COMMIT_STRING_WITH_CURSOR),
+    Terminal(Capability.TERMINAL),
+    SameField(Capability.SAME_FIELD),
+
+    PasswordOrSensitive(Capability.PASSWORD_OR_SENSITIVE);
+
+    val flag: ULong = bits.toULong()
+}
+
+operator fun ULong.plus(other: CapabilityFlag) = or(other.flag)
+operator fun ULong.minus(other: CapabilityFlag) = and(other.flag.inv())
+
+@JvmInline
+value class CapabilityFlags constructor(val flags: ULong) {
+    companion object {
+        fun mergeFlags(arr: Array<out CapabilityFlag>): ULong =
+            arr.fold(CapabilityFlag.NoFlag.flag) { acc, it -> acc or it.flag }
+
+        val DefaultFlags = CapabilityFlags(
+            CapabilityFlag.Preedit,
+            CapabilityFlag.ClientUnfocusCommit,
+            CapabilityFlag.CommitStringWithCursor
+        )
+
+        /** A field of this app's own package is Sensitive: it learns nothing, as a 无痕 field. */
+        fun forField(info: EditorInfo, ownPackage: String): CapabilityFlags = fromEditorInfo(info).let {
+            val own = info.packageName == ownPackage &&
+                !(BuildConfig.DEBUG && info.privateImeOptions == TEST_HOST_FIELD)
+            if (own) CapabilityFlags(it.flags + CapabilityFlag.Sensitive) else it
+        }
+
+        /** Marks the debug TypingHostActivity's field, typed into as another app's though in this package. */
+        const val TEST_HOST_FIELD = "io.github.sraw.youmo.testHostField"
+
+        fun fromEditorInfo(info: EditorInfo): CapabilityFlags {
+            var flags = DefaultFlags.flags
+            info.imeOptions.let {
+                if (it.hasFlag(EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING)) {
+                    flags += CapabilityFlag.Sensitive
+                }
+            }
+            info.inputType.let {
+                when (it and InputType.TYPE_MASK_CLASS) {
+                    // a terminal: its lines are commands and passwords typed blind, so nothing is learned there
+                    InputType.TYPE_NULL -> {
+                        flags -= CapabilityFlag.Preedit
+                        flags += CapabilityFlag.Terminal
+                        flags += CapabilityFlag.Sensitive
+                    }
+                    InputType.TYPE_CLASS_TEXT -> {
+                        // NO_SUGGESTIONS is not read: chat apps set it to keep the system's spell check away, and only a
+                        // password, URL or email field keeps English's word hints out
+                        (it and InputType.TYPE_MASK_VARIATION).run {
+                            if (equals(InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS) ||
+                                equals(InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS)
+                            ) {
+                                flags += CapabilityFlag.Email
+                            }
+                            if (equals(InputType.TYPE_TEXT_VARIATION_PASSWORD) ||
+                                equals(InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD)
+                            ) {
+                                flags += CapabilityFlag.Password
+                            }
+                            if (equals(InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD)) {
+                                flags += CapabilityFlag.Sensitive
+                                // Password would open it in English; this keeps English's word hints out
+                                flags += CapabilityFlag.NoSpellCheck
+                            }
+                            if (equals(InputType.TYPE_TEXT_VARIATION_URI)) {
+                                flags += CapabilityFlag.Url
+                            }
+                        }
+                    }
+                    InputType.TYPE_CLASS_NUMBER -> {
+                        flags += CapabilityFlag.Number
+                        // a PIN: as a password
+                        if ((it and InputType.TYPE_MASK_VARIATION) == InputType.TYPE_NUMBER_VARIATION_PASSWORD) {
+                            flags += CapabilityFlag.Password
+                        }
+                    }
+                }
+            }
+            return CapabilityFlags(flags)
+        }
+
+        /** A shown password reaches fcitx only as [CapabilityFlag.Sensitive], so what the keyboard keeps out of passwords asks here. */
+        fun isPassword(info: EditorInfo): Boolean =
+            fromEditorInfo(info).has(CapabilityFlag.Password) ||
+                (info.inputType and (InputType.TYPE_MASK_CLASS or InputType.TYPE_MASK_VARIATION)) ==
+                (InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD)
+    }
+
+    constructor(vararg flags: CapabilityFlag) : this(mergeFlags(flags))
+
+    fun has(flag: ULong) = flags.hasFlag(flag)
+
+    fun has(flag: CapabilityFlag) = flags.hasFlag(flag.flag)
+
+    /** [has] needs all bits, which a field rarely has of a combined flag such as [CapabilityFlag.PasswordOrSensitive]. */
+    fun hasAny(flag: CapabilityFlag) = (flags and flag.flag) != 0UL
+
+    /** A password field the user may switch the input method in, for it alone; a PIN's stays on English. */
+    val choosesInPassword get() = has(CapabilityFlag.Password) && !has(CapabilityFlag.Number)
+
+    fun toLong() = flags.toLong()
+}

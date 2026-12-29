@@ -1,0 +1,6 @@
+# the page's test hashes and compares these as text: LF on every checkout (a CRLF one would fail it)
+* text eol=lf
+*.theme binary
+*.ttf binary
+*.png binary
+*.woff2 binary

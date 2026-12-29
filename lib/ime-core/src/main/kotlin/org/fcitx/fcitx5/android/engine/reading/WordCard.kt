@@ -1,0 +1,58 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+ */
+package org.fcitx.fcitx5.android.engine.reading
+
+/** A word's card (two to [MAX_CHARS] Han characters): its reading per code point in pinyin and zhuyin, and a row per Han character opening that character's card. */
+data class WordCard(
+    val text: String,
+    val pinyin: List<String>,
+    val zhuyin: List<String>,
+    val rows: List<Row>,
+) {
+    /** [reading]: what its card puts first. */
+    data class Row(val text: String, val pinyin: String, val zhuyin: String, val radical: String?, val strokes: Int?, val reading: CardReading?) {
+        /** One TalkBack sentence: 银，yín，部首 钅，11 画. */
+        fun spoken(words: CharCard.Words): String = listOfNotNull(
+            text,
+            pinyin.ifEmpty { null },
+            radical?.let { words.radical + it },
+            strokes?.let(words.strokes),
+        ).joinToString(words.comma)
+    }
+
+    /** For TalkBack: 银行，读音 yín háng; always pinyin, since TalkBack reads zhuyin a symbol at a time. */
+    fun spoken(words: CharCard.Words): String =
+        listOfNotNull(text, line(ReadingStyle.PINYIN).ifEmpty { null }?.let { words.readings + it }).joinToString(words.comma)
+
+    fun line(style: ReadingStyle): String = line(text, if (style == ReadingStyle.ZHUYIN) zhuyin else pinyin)
+
+    companion object {
+        /** Longer candidates get a reading line alone, no card. */
+        const val MAX_CHARS = 8
+
+        /** Each Han character's reading space-separated, non-Han runs as they are (卡拉OK kǎ lā OK); unknown readings left out. */
+        fun line(text: String, readings: List<String>): String {
+            val out = ArrayList<String>()
+            val run = StringBuilder()
+            var i = 0
+            var at = 0
+            while (at < text.length) {
+                val cp = text.codePointAt(at)
+                if (Character.isIdeographic(cp)) {
+                    if (run.isNotBlank()) out += run.trim().toString()
+                    run.clear()
+                    readings.getOrNull(i)?.takeIf { it.isNotEmpty() }?.let { out += it }
+                } else {
+                    run.appendCodePoint(cp)
+                }
+                at += Character.charCount(cp)
+                i++
+            }
+            if (run.isNotBlank()) out += run.trim().toString()
+            // nothing read: no line, not the text again
+            return if (readings.none { it.isNotEmpty() }) "" else out.joinToString(" ")
+        }
+    }
+}

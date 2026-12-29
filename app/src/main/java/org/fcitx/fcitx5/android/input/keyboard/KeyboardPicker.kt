@@ -1,0 +1,81 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+ */
+package org.fcitx.fcitx5.android.input.keyboard
+
+import android.content.Context
+import android.view.View
+import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.core.EngineState
+import org.fcitx.fcitx5.android.data.layout.CustomKeyboards
+import org.fcitx.fcitx5.android.data.prefs.AppPrefs
+import org.fcitx.fcitx5.android.engine.InputMethodCatalog
+import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
+import org.fcitx.fcitx5.android.engine.rs.RustImKeyboards
+import org.fcitx.fcitx5.android.input.IconMenu
+
+/** The input view is made anew for a pick. [im] is asked as it opens: the input method as the keyboard last heard. */
+class KeyboardPicker(private val context: Context, private val im: () -> String) {
+
+    data class Offered(val keyboard: ImKeyboard, val layout: CustomChoice? = null)
+
+    /** The one in use second; null where it has no choice. */
+    fun offered(): Pair<List<Offered>, Offered>? {
+        val name = im()
+        val scheme = EngineState.shuangpinScheme
+        val prefs = AppPrefs.getInstance().keyboard
+        val chosen = prefs.imKeyboards()
+        // listed now, a file or two read where changed
+        val all = prefs.offeredLayouts(chosen).listed(name, chosen, CustomKeyboards.all())
+        if (RustImKeyboards.choices(name, scheme).isEmpty() && !(own17(name, scheme) && RustImKeyboards.offers(name, scheme, all))) return null
+        val customs = RustImKeyboards.customs(name, scheme, all)
+        val builtIn = RustImKeyboards.choices(name, scheme).ifEmpty { listOf(ImKeyboard.FULL) }
+        val custom = chosen.customOf(name)
+        val current = when (val k = RustImKeyboards.effective(name, chosen.of(name), scheme, custom)) {
+            ImKeyboard.CUSTOM -> Offered(k, custom)
+            else -> Offered(k)
+        }
+        return builtIn.map { Offered(it) } + customs.map { Offered(ImKeyboard.CUSTOM, it) } to current
+    }
+
+    /** The user's layouts asked only for 双拼 under 乱序17, as last listed: no file read on the main thread as an input starts. */
+    fun offers(): Boolean {
+        val name = im()
+        val scheme = EngineState.shuangpinScheme
+        if (RustImKeyboards.choices(name, scheme).isNotEmpty()) return true
+        if (!own17(name, scheme)) return false
+        val prefs = AppPrefs.getInstance().keyboard
+        val chosen = prefs.imKeyboards { null }
+        return RustImKeyboards.offers(name, scheme, prefs.offeredLayouts(chosen).listed(name, chosen, CustomKeyboards.listed()))
+    }
+
+    // 双拼 under 乱序17: no keyboard of the app's to choose, only the user's layouts it may be typed on
+    private fun own17(name: String, scheme: ShuangpinScheme) = name == InputMethodCatalog.SHUANGPIN && RustImKeyboards.ownKeyboard(scheme)
+
+    /** Null where the input method has no choice. */
+    fun menu(anchor: View): IconMenu? {
+        val (choices, current) = offered() ?: return null
+        val name = im()
+        val rows = choices.map { offered ->
+            // as each page lists them; a layout of the user's, 「17 键（自定义）」
+            val label = offered.layout?.let { KeyboardLabels.custom(context, it) }
+                ?: context.getString(R.string.shuangpin_luan17).takeIf { own17(name, EngineState.shuangpinScheme) }
+                ?: KeyboardLabels.label(context, name, offered.keyboard, KeyboardLabels.builtInName(context, name, offered.keyboard))
+            IconMenu.Row(label, checked = offered.keyboard == current.keyboard && offered.layout?.id == current.layout?.id)
+        }
+        return IconMenu(anchor, rows) { pick(choices[it], current) }
+    }
+
+    /** [picked] from the list, [current] ticked. */
+    fun pick(picked: Offered, current: Offered) {
+        val name = im()
+        // the base ticked in place of a layout of the user's that does not read: picking it stores it; not 乱序17's own,
+        // which stands for a layout waiting for another scheme
+        val stored = AppPrefs.getInstance().keyboard.imKeyboards { null }.of(name)
+        val unread = picked.layout == null && stored == ImKeyboard.CUSTOM && !own17(name, EngineState.shuangpinScheme)
+        if (picked != current || unread) {
+            AppPrefs.getInstance().keyboard.setImKeyboard(name, picked.keyboard, picked.layout?.id)
+        }
+    }
+}

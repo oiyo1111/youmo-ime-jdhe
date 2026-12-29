@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="zh-CN" data-maker="theme">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- nothing leaves the browser: no request of any kind, so the line on the page is true; a link someone adds later is refused too.
+     Only the page's own scripts run (by their hashes: tools/assemble.mjs writes them, the page's test checks them) -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src blob: data:; font-src blob: data:; style-src 'unsafe-inline'; script-src 'wasm-unsafe-eval' {{script-hashes}}; connect-src blob: data:; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light dark">
+<title>幽默输入法 · 主题制作</title>
+<script id="youmo-ai">
+{{ai}}
+</script>
+<script id="youmo-tabs">
+{{tabs}}
+</script>
+<style>
+{{css}}
+/* this page's own: five tabs, over the editing on a computer; the preview folds away on a phone */
+#top button.name { background: none; padding: 4px 6px; }
+.crop-canvas { max-width: 100%; touch-action: none; display: block; }
+/* the pet preview: device pixels from the canvas's whole-number blocks without the browser smoothing them again */
+.pet-preview { width: 96px; height: 96px; image-rendering: pixelated; }
+.ways { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.ways li { border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
+.ways li[hidden] { display: none; }
+.ways b { display: block; }
+.ways .here { border-color: var(--accent); }
+/* which keys a change goes to */
+.scope { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 6px; }
+.scope button { padding: 7px 12px; }
+.scope button[aria-expanded="true"] { border-color: var(--accent); }
+.when { margin: 2px 0 6px; color: var(--warn); font-size: 13px; }
+.more-scope { border-left: 2px solid var(--line); padding-left: 8px; margin-bottom: 6px; }
+.more-scope[hidden] { display: none; }
+.swatch { width: 32px; height: 26px; border: 1px solid var(--line); border-radius: 4px; flex: none; background: linear-gradient(var(--c, transparent), var(--c, transparent)), repeating-conic-gradient(#ccc 0 25%, #fff 0 50%) 0 0 / 10px 10px; }
+.slider { display: inline-flex; align-items: center; gap: 8px; }
+.slider input[type="range"] { width: 160px; }
+.fold { border-top: 1px solid var(--line); margin-top: 8px; padding: 6px 0; }
+.fold > summary { cursor: pointer; font-weight: 600; font-size: 13px; padding: 4px 0; }
+/* whether the words read over the picture */
+.legible { border: 1px solid var(--line); border-left-width: 4px; border-radius: 6px; padding: 8px 12px; margin: 8px 0; }
+.legible p { margin: 0; }
+.legible.good { border-color: #2e9e5b; }
+.legible.bad { border-color: #d33c3c; }
+.legible button { margin-top: 8px; }
+/* a problem: what is wrong, and beside it its line of the source */
+#problems button { border: 0; background: none; padding: 4px 0; min-height: 0; text-align: left; font-size: 13px; color: inherit; }
+#problems button.said { text-decoration: underline; text-underline-offset: 3px; }
+#problems button.link { color: var(--accent); margin-left: 12px; font-size: 12px; }
+#problems li { cursor: default; }
+.row.spotted { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+.color input[type="color"].unset { opacity: .3; }
+.color .follows { flex-basis: 100%; font-size: 12px; }
+.pick-row button { background: var(--panel); }
+:focus-visible:not(h2) { outline: 2px solid var(--accent); outline-offset: 2px; }
+#edit { padding: 12px 16px 24px; background: var(--panel); }
+#edit .tab { max-width: 720px; }
+#tabs { margin: 0; background: var(--panel); }
+#sub { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+#sub[hidden] { display: none; }
+#sub h2 { margin: 0; font-size: 16px; }
+.list { display: flex; flex-direction: column; }
+.list button { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 4px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; text-align: left; white-space: normal; }
+.list button b { flex: 0 0 7em; }
+.list button span { flex: 1; font-size: 13px; }
+.list button::after { content: "›"; color: var(--muted); font-size: 18px; }
+.list button:hover { background: var(--soft); }
+#problems-area > summary { cursor: pointer; font-weight: 600; font-size: 13px; padding: 4px 0; }
+#problems button { white-space: normal; }
+#preview-area { justify-content: flex-start; background: var(--bg); }
+#board-now, #fold { display: none; }
+.color input[type="range"], .slider input[type="range"] { accent-color: var(--accent); }
+/* a picture beside each icon's name */
+.icon-thumb { width: 24px; height: 24px; flex: none; }
+.icons .row { border-bottom: 1px solid var(--line); }
+.icons .row .what { order: 1; color: var(--ink); }
+.icons .row > * { order: 2; }
+.icons .row > .icon-thumb { order: 0; }
+.icons .row > .muted { flex: 1; }
+#new-panel h3 { margin: 6px 0 0; font-size: 14px; }
+.shot canvas { background: var(--line); }
+.shot[hidden] { display: none !important; }
+#new-panel .cards:has(> [hidden]) { display: none; }
+#new-panel .lead { margin: 0; font-size: 13px; }
+/* a colour: its swatch, 不透明度 over its slider, the code only while 显示颜色代码 is on */
+.color .alpha { display: inline-flex; flex-direction: column; font-size: 11px; color: var(--muted); line-height: 1.2; }
+.color .expr { display: none; }
+body.codes .color .expr { display: inline-block; }
+.check { display: flex; align-items: center; gap: 8px; padding: 4px 0; font-size: 13px; }
+.check input { flex: none; }
+.codes-row { margin-top: 10px; color: var(--muted); }
+.row .under { flex-basis: 100%; }
+/* a theme that cannot be drawn: the last one drawn, faded, and why */
+#preview.stale { opacity: .35; }
+.stale-note { margin: 4px 0; font-size: 12px; color: var(--err); text-align: center; }
+.stale-note[hidden] { display: none; }
+#env-custom { display: flex; flex-direction: column; gap: 8px; }
+#env-custom[hidden] { display: none; }
+@media (max-width: 899px) {
+  #main { grid-template-rows: auto minmax(0, 1fr) auto auto; }
+  #edit { grid-row: 2; }
+  #problems-area { grid-row: 3; }
+  #tabs { grid-row: 4; }
+  #preview-area { height: 40vh; }
+  #preview-area.folded { height: auto; }
+  #preview-area.folded :is(#preview, #boards, #board-now, #add-pick, #picked) { display: none; }
+  #preview { max-height: calc(40vh - 62px); }
+  #preview-area.choosing #preview { max-height: calc(40vh - 112px); }
+  #boards { display: none; }
+  #preview-area.choosing #boards { display: flex; }
+  #preview-area.folded #boards { display: none; }
+  #board-now, #fold { display: block; }
+  .pick-row { width: 100%; margin-top: auto; }
+  .pick-row #fold { margin-left: auto; }
+  #tabs { gap: 0; border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+  #problems-area.none { display: none; }
+  #problems-area > summary { min-height: 40px; padding: 10px 0; }
+  #top > :is(#env, #help-button) { display: none; }
+  .menu { min-width: 180px; }
+  .menu button { font-size: 15px; padding: 8px 12px; }
+  input[type="range"] { min-height: 32px; }
+  .color input[type="color"], .swatch { width: 44px; height: 40px; }
+  .row { padding: 5px 0; }
+  .fold > summary { min-height: 40px; padding: 10px 0; }
+  #problems button { min-height: 40px; }
+}
+/* a phone on its side: the preview beside the editing, the tabs under the editing */
+@media (max-width: 899px) and (orientation: landscape) and (max-height: 560px) {
+  #main { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto auto; }
+  #preview-area, #preview-area.folded { grid-row: 1 / 4; grid-column: 1; height: auto; border-bottom: 0; border-right: 1px solid var(--line); }
+  #preview { max-height: calc(100vh - 130px - var(--pages) - var(--ai-tip)); }
+  #preview-area.choosing #preview { max-height: calc(100vh - 180px - var(--pages) - var(--ai-tip)); }
+  #edit { grid-row: 1; grid-column: 2; }
+  #problems-area { grid-row: 2; grid-column: 2; }
+  #tabs { grid-row: 3; grid-column: 2; }
+  #fold { display: none !important; }
+  #preview-area.folded :is(#preview, #board-now, #add-pick, #picked) { display: revert; }
+}
+@media (min-width: 900px) {
+  #main { grid-template-columns: minmax(0, 1fr) minmax(420px, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; }
+  #preview-area { grid-row: 1 / 3; }
+  #tabs { grid-row: 1; grid-column: 2; padding: 8px 16px; border-bottom: 1px solid var(--line); }
+  #edit { grid-row: 2; }
+  #problems-area { grid-row: 3; }
+  .menu .narrow { display: none; }
+}
+</style>
+<!-- the engine's fonts (tools/subset-fonts.py: Roboto's and Noto Sans SC's characters a keyboard shows) -->
+<style id="youmo-fonts">
+{{fonts}}
+</style>
+</head>
+<body>
+<nav id="pages" aria-label="做主题还是做键盘">
+  <a data-page="theme" href="./" aria-current="page">做主题</a>
+  <a data-page="layout" href="layout/">做键盘</a>
+</nav>
+<header id="top" inert>
+  <button id="file" aria-haspopup="menu">文件</button>
+  <div id="file-menu" class="menu" role="menu" hidden>
+    <button data-act="new" role="menuitem">新建…</button>
+    <button data-act="open" role="menuitem">打开文件…</button>
+    <button data-act="save" role="menuitem">保存 .theme</button>
+    <button data-act="env" role="menuitem" class="narrow">换手机看…</button>
+    <button data-act="help" role="menuitem" class="narrow">帮助</button>
+    <button data-ai="open" role="menuitem" class="narrow" aria-haspopup="dialog">让 AI 替你做主题…</button>
+  </div>
+  <button id="undo" title="撤销" aria-label="撤销">↶</button>
+  <button id="redo" title="重做" aria-label="重做">↷</button>
+  <button id="name" class="name" title="改名字"></button>
+  <span class="grow"></span>
+  <button id="dark" aria-pressed="false">浅色</button>
+  <button id="env" title="预览用的手机、横竖屏、输入法">换手机看</button>
+  <button id="help-button">帮助</button>
+  <button id="save" class="primary" title="Ctrl+S">保存</button>
+</header>
+<aside class="ai-tip" aria-label="让 AI 替你做">
+  <p><b>让 AI 替你做主题</b>：说出想要的样子，或给它一张图，它做好主题文件，在这里打开或导入 App 就能用。</p>
+  <a class="button" data-ai="download" href="https://sraw.github.io/youmo-ime/theme-maker/youmo-theme-layout.zip" download>下载技能包</a>
+  <button type="button" data-ai="open" aria-haspopup="dialog">怎么用</button>
+</aside>
+<div id="skin-note" class="skin-note" role="status" hidden>
+  <p id="skin-head">从别的输入法的皮肤转换而来。以下没有转过来：</p>
+  <ul id="skin-lines"></ul>
+  <p id="skin-layouts-text"></p>
+  <label id="skin-layouts-row"><input type="checkbox" id="skin-layouts"> 带上皮肤的键位</label>
+  <button type="button" id="skin-close">知道了</button>
+</div>
+<dialog id="busy" class="busy">正在转换……</dialog>
+<main id="main" inert>
+  <section id="preview-area">
+    <div id="boards" class="boards" role="radiogroup" aria-label="键盘"></div>
+    <canvas id="preview" tabindex="0" role="application" aria-label="键盘预览：方向键选要改的键" aria-describedby="picked"></canvas>
+    <p id="preview-stale" class="stale-note" role="status" hidden></p>
+    <div class="pick-row">
+      <button id="board-now" aria-expanded="false" aria-controls="boards" title="换一块键盘看"></button>
+      <span id="picked" class="muted" aria-live="polite"></span>
+      <span id="showing" class="muted"></span>
+      <button id="add-pick" aria-pressed="false" title="开着时点键是加选或取消（电脑上也可以按住 Shift 点）">加选</button>
+      <button id="fold" aria-expanded="true">收起预览</button>
+    </div>
+  </section>
+  <nav id="tabs" role="tablist">
+    <button role="tab" data-tab="colors">颜色</button>
+    <button role="tab" data-tab="background">背景</button>
+    <button role="tab" data-tab="keys">按键</button>
+    <button role="tab" data-tab="more">更多</button>
+    <button role="tab" data-tab="save">保存</button>
+  </nav>
+  <section id="edit">
+    <div id="sub" hidden><button type="button" data-tab="more">‹ 更多</button><h2 id="sub-name"></h2></div>
+    <div id="tab-source" class="tab">
+      <p class="muted">theme.xml 全文：改完即时重读，问题在下面列出，点「源码第 N 行」跳到那一行。</p>
+      <textarea id="source" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+    </div>
+  </section>
+  <details id="problems-area" open>
+    <summary>问题 <span id="count"></span></summary>
+    <ul id="problems"></ul>
+  </details>
+</main>
+<dialog id="env-panel">
+  <form method="dialog" id="env-form">
+    <h2>换手机看</h2>
+    <label>手机 <select id="env-device"></select></label>
+    <div id="env-custom" hidden>
+      <label>宽 px <input id="env-w" type="number" min="200" max="4000"></label>
+      <label>高 px <input id="env-h" type="number" min="200" max="4000"></label>
+      <label>密度 <input id="env-density" type="number" min="0.75" max="5" step="0.025"></label>
+    </div>
+    <label><input id="env-landscape" type="checkbox"> 横屏</label>
+    <label>形态 <select id="env-form-kind"></select></label>
+    <label>Shift <select id="env-shift"><option value="none">关</option><option value="once">一次</option><option value="lock">锁定</option></select></label>
+    <label>输入框 <select id="env-field"><option value="text">文本</option><option value="password">密码</option><option value="url">网址</option><option value="number">数字（含电话、日期）</option><option value="email">邮箱</option></select></label>
+    <label>输入法 <select id="env-ime"><option value="pinyin">拼音</option><option value="shuangpin">双拼</option><option value="english">英文</option><option value="wubi">五笔</option><option value="wubipinyin">五笔拼音</option><option value="cangjie">仓颉</option><option value="ziranma">自然码</option><option value="erbi">二笔</option><option value="stroke">笔画</option></select></label>
+    <label>显示 <select id="env-show"><option value="">只有键盘</option><option value="preview">按键气泡</option><option value="keys">长按弹出</option><option value="menu">菜单</option></select></label>
+    <label>候选栏样例 <select id="env-bar"><option value="">不显示</option><option value="idle">空闲（工具栏）</option><option value="typing">输入中（候选词）</option></select></label>
+    <label>面板样例 <select id="env-sheet"><option value="">不显示</option><option value="clipboard">剪贴板</option><option value="picker">符号、表情</option><option value="editing">编辑</option><option value="voice">语音</option></select></label>
+    <button value="close">完成</button>
+  </form>
+</dialog>
+<dialog id="new-panel">
+  <form method="dialog">
+    <h2 tabindex="-1" autofocus>新建主题</h2>
+    <p class="lead">给幽默输入法做键盘主题：做好存成 .theme 文件，在 App 里导入。还没装 App？<a href="https://github.com/Sraw/youmo-ime/releases/latest" target="_blank" rel="noopener">下载幽默输入法</a></p>
+    <aside class="ai-tip" aria-label="让 AI 替你做">
+      <p><b>让 AI 替你做主题</b>：说出想要的样子，或给它一张图，它做好主题文件，在这里打开或导入 App 就能用。</p>
+      <a class="button" data-ai="download" href="https://sraw.github.io/youmo-ime/theme-maker/youmo-theme-layout.zip" download>下载技能包</a>
+      <button type="button" data-ai="open" aria-haspopup="dialog">怎么用</button>
+    </aside>
+    <h3>用一张照片</h3>
+    <div class="cards"><button type="button" id="photo" aria-pressed="false" hidden></button></div>
+    <button type="button" id="from-image">选照片…</button>
+    <p class="muted">照片垫在键盘下面，颜色按它调好。在安卓和鸿蒙上显示；iPhone 键盘不显示背景图，只用颜色和按键样子。</p>
+    <details class="fold">
+      <summary>按键照哪个主题的样子、浅色还是深色</summary>
+      <div id="image-base" class="cards" role="radiogroup" aria-label="照片主题的按键样子"></div>
+      <div class="cards" role="radiogroup" aria-label="浅色还是深色"><label><input type="radio" name="image-tone" value="light" checked> 浅色</label><label><input type="radio" name="image-tone" value="dark"> 深色</label></div>
+    </details>
+    <label class="row new-name">名字 <input id="new-name" type="text" maxlength="64" placeholder="我的主题" autocomplete="off"></label>
+    <p class="muted">手机上有同名的主题时，导入会把它换掉：做第二个时换个名字。</p>
+    <h3>从做好的示例改</h3>
+    <div id="examples" class="cards"></div>
+    <h3>从内置主题改</h3>
+    <div id="builtins" class="cards"></div>
+    <p>或者 <button type="button" id="from-file">打开文件…</button>（.theme：4.0、3.0、2.1；别的输入法的皮肤：百度 .bds、.bdi、.bda，讯飞 .it，搜狗 .ssf，FlorisBoard .flex，同文 .yaml，以及装着它们的 .zip）。只把皮肤转成主题：<a href="convert/">皮肤转换</a></p>
+    <div class="foot"><button id="new-make" class="primary" value="make">新建</button><button value="cancel">取消</button></div>
+  </form>
+</dialog>
+<dialog id="export-panel">
+  <form method="dialog">
+    <h2>保存前检查</h2>
+    <p id="export-text"></p>
+    <ul id="export-list"></ul>
+    <button value="save">仍然保存</button> <button value="cancel">回去改</button>
+  </form>
+</dialog>
+<dialog id="saved-panel">
+  <form method="dialog">
+    <h2>已保存 <span id="saved-name"></span></h2>
+    <p id="saved-notes" class="muted" hidden></p>
+    <ul id="saved-ways" class="ways">
+      <li data-on="computer"><b>在电脑上</b>文件在电脑的「下载」文件夹里。先传到手机：用微信、QQ 发给自己，隔空投送，或数据线拷过去。</li>
+      <li data-on="android"><b>安卓</b>文件一般在「下载」里。打开幽默输入法 → 外观 → 主题 → 新增主题 → 导入主题文件，选这个文件，点「导入」，再点它的卡片用上。0.8.1 起也可以直接点下载好的文件（浏览器的下载、文件管理器、QQ、微信里都行），选用幽默输入法打开，看过确认框点「导入」。没有列出幽默输入法时，用上面的办法。</li>
+      <li data-on="harmony"><b>鸿蒙</b>文件一般在「下载」里。打开幽默输入法 → 设置 → 外观 → 主题 → 新增主题 → 导入主题文件，选这个文件，点「导入」。</li>
+      <li data-on="iphone"><b>iPhone</b>浏览器问要不要下载时点下载，文件存在「文件」App 的「下载」里。再打开幽默输入法 → 外观 → 导入主题文件，选它。</li>
+    </ul>
+    <p class="muted">App 说导入不了？在这里打开这个文件，看「问题」里写的原因。</p>
+    <button value="close">知道了</button>
+  </form>
+</dialog>
+<dialog id="ai-panel" aria-labelledby="ai-title">
+  <form method="dialog">
+    <h2 id="ai-title" tabindex="-1" autofocus>让 AI 替你做主题</h2>
+    <ol class="ai-steps">
+      {{ai-steps}}
+      <li><b>说你想要什么</b>
+        <p class="ai-say"><q id="ai-say">用幽默输入法的技能，给我做一个抹茶色的键盘主题，浅色、深色都要，按键圆一点。</q><button type="button" data-ai="copy">复制</button><span id="ai-copied" class="sr" role="status"></span></p>
+        <p>也可以给它一张图，说「照这张图的颜色做」。做好的 .theme 文件，在这里用「文件 › 打开文件…」看效果、接着改，或者直接导入 App。</p></li>
+    </ol>
+    <button value="close">知道了</button>
+  </form>
+</dialog>
+<dialog id="help-panel">
+  <form method="dialog">
+    <h2>怎么做一个主题</h2>
+    <ol>
+      <li>「文件 › 新建」：选一张照片、一个示例或内置主题，点「新建」；或者打开一个 .theme 文件（4.0、3.0、2.1 都行）；别的输入法的皮肤（百度、讯飞、搜狗手机版、FlorisBoard、同文）也能打开，转成主题再改。文件也可以直接拖进页面。</li>
+      <li>上面是预览，预览上方那一排换键盘，最后一个「打开 .layout…」看主题画在自己的布局文件上的样子；点一个键就改它，按住 Shift 点或先点「加选」可以选几个；「换手机看」换手机、横竖屏。手机上点「26 键」换键盘，点「收起预览」把预览收成一条。</li>
+      <li>「颜色」「背景」「按键」三页改得最多；字和图标、候选栏、弹出、面板和窗口、尺寸、动效、按键音、宠物、名字和作者在「更多」里；「更多 › 源码」是 theme.xml 全文。</li>
+      <li>「问题」里有错误时不能保存（App 会拒收），警告可以不管。点一条就到改它的地方。App 说导入不了？在这里打开这个文件，看「问题」里写的原因。</li>
+      <li>点「保存」（电脑上也可以按 Ctrl+S），再在手机上：打开幽默输入法 → 外观 → 主题 → 新增主题 → 导入主题文件（iPhone 上是 外观 → 导入主题文件）；安卓上也可以直接点这个文件，选用幽默输入法打开（0.8.1 起）。</li>
+    </ol>
+    <p>撤销、重做在顶栏；草稿自动存在这个浏览器里，下次打开会问要不要恢复；点最上面的「做键盘」去排键位，再点「做主题」回来，直接接着做。什么都不会上传。</p>
+    <p>主题文件每个元素、每个属性的说明：<a href="https://github.com/Sraw/youmo-ime/blob/main/docs/theme-format.md" target="_blank" rel="noopener">主题格式参考（docs/theme-format.md）</a>；
+      这个页面的用法：<a href="https://github.com/Sraw/youmo-ime/blob/main/docs/theme-maker.md" target="_blank" rel="noopener">docs/theme-maker.md</a>。</p>
+    <p><button type="button" data-ai="open" aria-haspopup="dialog">让 AI 替你做主题…</button></p>
+    <button value="close">知道了</button>
+  </form>
+</dialog>
+<dialog id="restore-panel" closedby="none">
+  <form method="dialog">
+    <p id="restore-text"></p>
+    <button value="restore">恢复</button> <button value="discard">丢弃草稿</button>
+  </form>
+</dialog>
+<!-- no accept: Android's picker greys out a suffix with no MIME type of its own (.theme, .layout, a skin's), so the file is checked once picked -->
+<input id="open-input" type="file" hidden>
+<input id="layout-input" type="file" hidden>
+<input id="any-input" type="file" hidden>
+<input id="image-input" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+<div id="toast" role="status" aria-live="polite"></div>
+<!-- generated by the app's tests (ThemeMakerFormatTest, EnginePaintTest): not edited by hand; -PupdateThemeMaker writes them -->
+<script type="application/json" id="youmo-format">
+{{youmo-format}}
+</script>
+<script type="application/json" id="youmo-engine-icons">
+{{youmo-engine-icons}}
+</script>
+<script type="application/json" id="youmo-bar-icons">
+{{youmo-bar-icons}}
+</script>
+<!-- the examples (060-render-p3 M4): web/theme-maker/examples/, put in by tools/assemble.mjs -->
+<script type="application/json" id="youmo-examples">
+{{examples}}
+</script>
+<!-- the drawing engine (060-render-p3 W1): the Rust engine's wasm module and the page's side of it (src/engine/), ./gradlew :lib:keyboard-scene:youmoEngine -->
+<script id="youmo-engine">
+{{engine}}
+</script>
+<script id="youmo-lib">
+{{lib}}
+</script>
+<script id="youmo-form">
+{{form}}
+</script>
+<script id="youmo-maker">
+{{maker}}
+</script>
+<script id="youmo-browser">
+{{browser}}
+</script>
+<script id="youmo-drawn">
+{{drawn}}
+</script>
+<script id="youmo-form-dom">
+{{form-dom}}
+</script>
+<script id="youmo-crops">
+{{crops}}
+</script>
+<script id="youmo-panels">
+{{panels}}
+</script>
+<script id="youmo-ui">
+{{ui}}
+</script>
+</body>
+</html>

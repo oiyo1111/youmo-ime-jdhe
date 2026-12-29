@@ -1,0 +1,22 @@
+[package]
+name = "youmo-scene"
+description = "youmo-ime's keyboard drawing engine: layouts, themes and the Scene"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+# none: the platform's text measuring comes in through `engine::TextMeasurer`
+[dependencies]
+
+[features]
+# Sogou's key for its encrypted skin container: Android and the web's page have it; iOS and HarmonyOS do not
+# ship it, so their binaries hold no key and no decryption
+sealed-skins = []
+
+[dev-dependencies]
+youmo-golden = { path = "../golden" }
+
+[lints]
+workspace = true

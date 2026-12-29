@@ -1,0 +1,29 @@
+[package]
+name = "youmo-engine-web"
+description = "The Scene bound for the theme maker's page: youmo-scene as a wasm module of two calls"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+name = "youmo_engine_web"
+crate-type = ["cdylib", "lib"]
+
+[dependencies]
+# sealed-skins: Sogou's key, for the page's WebCrypto. No other crate depends on this one, so the feature reaches none of
+# the iPhone's or HarmonyOS's libraries, which must not hold it (export compliance)
+youmo-scene = { path = "../scene", features = ["sealed-skins"] }
+youmo-skin-zip = { path = "../skin-zip" }
+
+[dev-dependencies]
+youmo-zip = { path = "../zip" }
+
+[lints.rust]
+# wasm.rs alone: the page's bytes come in and go out by pointer
+unsafe_code = "deny"
+unsafe_op_in_unsafe_fn = "deny"
+
+[lints.clippy]
+too_many_arguments = "allow"

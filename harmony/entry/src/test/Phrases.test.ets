@@ -1,0 +1,151 @@
+import { describe, expect, it } from '@ohos/hypium';
+import {
+  escapeValue, FormSave, importSaid, keyTyped, ListSaves, phraseSwitched, phraseAt, PHRASES, phraseTyped, phraseEntry, phraseError, PhraseItem, phrasesEdited
+} from '../main/ets/common/Phrases';
+import { Settings } from '../main/ets/common/Settings';
+import { Getter } from '../main/ets/common/SettingsFiles';
+import { preferences } from '@kit.ArkData';
+
+function p(key: string, order: number, value: string): PhraseItem {
+  return { key: key, order: order, value: value };
+}
+
+function texts(list: PhraseItem[]): string {
+  return list.map((x: PhraseItem) => `${x.key},${x.order}=${x.value}`).join('|');
+}
+
+export default function phrasesTest() {
+  describe('phrases', () => {
+    it('rowShowsTheFirstLineUpToTwentyCharacters', 0, () => {
+      expect(phraseEntry(p('dz', 1, '北京'), '北京', false)).assertEqual('dz,1=北京');
+      expect(phraseEntry(p('ml', 1, '第一行\n第二行'), '第一行\n第二行', false)).assertEqual('ml,1="第一行\\n第二行"');
+      expect(phraseEntry(p('long', -2, 'abcdefghijklmnopqrstuvwxyz'), 'abcdefghijklmnopqrstuvwxyz', false)).assertEqual('long,2=abcdefghijklm…');
+      expect(phraseEntry(p('sj', 1, '#$fullhour'), '$fullhour', true)).assertEqual('sj,1=$fullhour · 变量');
+      expect(escapeValue('a "b"\\')).assertEqual('"a \\"b\\"\\\\"');
+      expect(escapeValue('北京')).assertEqual('北京');
+    });
+
+    // @Uat("WD-136")
+    it('aPhraseTurnedOffStaysOffWhenEdited', 0, () => {
+      const list = [p('bjs', -2, '北京市'), p('dz', 1, '家')];
+      expect(texts(phrasesEdited(list, 0, phraseTyped(list[0], 'bjs', 2, '上海市')))).assertEqual('bjs,-2=上海市|dz,1=家');
+      expect(phraseTyped(list[1], 'dz', 3, '家').order).assertEqual(3);
+      expect(phraseTyped(undefined, 'xj', 1, '新').order).assertEqual(1);
+    });
+
+    it('aFormStaysUntilItIsSavedAndSavesOnceAtATime', 0, async () => {
+      const form = new FormSave();
+      let closed = 0;
+      let saves = 0;
+      let answer: (kept: boolean) => void = () => {};
+      const save = (): Promise<boolean> => {
+        saves++;
+        return new Promise<boolean>((done: (kept: boolean) => void) => {
+          answer = done;
+        });
+      };
+      const close = (): void => {
+        closed++;
+      };
+      const first = form.run(save, close);
+      await form.run(save, close);
+      expect(saves).assertEqual(1);
+      expect(closed).assertEqual(0);
+      answer(false);
+      await first;
+      expect(closed).assertEqual(0);
+      const again = form.run(save, close);
+      answer(true);
+      await again;
+      expect(saves).assertEqual(2);
+      expect(closed).assertEqual(1);
+    });
+
+    it('aSaveClosesNoFormOpenedSince', 0, async () => {
+      const form = new FormSave();
+      const closed: string[] = [];
+      const answers: ((kept: boolean) => void)[] = [];
+      const save = (): Promise<boolean> => new Promise<boolean>((done: (kept: boolean) => void) => {
+        answers.push(done);
+      });
+      form.opened();
+      const first = form.run(save, () => {
+        closed.push('first');
+      });
+      form.opened();
+      const second = form.run(save, () => {
+        closed.push('second');
+      });
+      expect(answers.length).assertEqual(2);
+      answers[0](true);
+      await first;
+      expect(closed.join()).assertEqual('');
+      answers[1](true);
+      await second;
+      expect(closed.join()).assertEqual('second');
+    });
+
+    it('aPhraseIsSwitchedBySign', 0, () => {
+      expect(phraseSwitched(p('dz', 3, '北京'), false).order).assertEqual(-3);
+      expect(phraseSwitched(p('dz', -3, '北京'), true).order).assertEqual(3);
+    });
+
+    it('keysAreLettersInLowerCase', 0, () => {
+      expect(keyTyped("D'z1;x")).assertEqual('dzx');
+    });
+
+    it('emptyKeyOrPhraseIsRefusedKeyFirst', 0, () => {
+      expect(phraseError(' ', '')).assertEqual('输入码不能为空');
+      expect(phraseError('dz', '')).assertEqual('短语不能为空');
+      expect(phraseError('dz', ' ') === undefined).assertTrue();
+    });
+
+    it('editsReplaceAddAndRemoveInPlace', 0, () => {
+      const list = [p('a', 1, 'A'), p('b', 1, 'B')];
+      // the list read anew under the form, its phrase moved or gone
+      expect(phraseAt([p('z', 1, 'Z')].concat(list), list[1])).assertEqual(2);
+      expect(phraseAt([list[0]], list[1])).assertEqual(-1);
+      expect(phraseAt(list, undefined)).assertEqual(-1);
+      expect(texts(phrasesEdited(list, 0, p('c', 2, 'C')))).assertEqual('c,2=C|b,1=B');
+      expect(texts(phrasesEdited(list, -1, p('c', 2, 'C')))).assertEqual('a,1=A|b,1=B|c,2=C');
+      expect(texts(list)).assertEqual('a,1=A|b,1=B');
+    });
+
+    it('anImportSaysWhatItAddedAndWhatHadNoRoom', 0, () => {
+      expect(importSaid({ added: [p('b', 1, 'B')], over: 0, most: 5000 })).assertEqual('导入了 1 条短语');
+      expect(importSaid({ added: [p('x', 1, 'X')], over: 2, most: 5000 }))
+        .assertEqual('导入了 1 条短语；另有 2 条没导入：导入最多加到 5000 条');
+    });
+
+    it('settingsReadThePhraseTextFromTheAppsFile', 0, () => {
+      const values = new Map<string, preferences.ValueType>([[PHRASES, 'dz,1=北京\n']]);
+      const get: Getter = (key: string, fallback: preferences.ValueType) => values.get(key) ?? fallback;
+      expect(Settings.from(get, get).phrases).assertEqual('dz,1=北京\n');
+      const none: Getter = (key: string, fallback: preferences.ValueType) => fallback;
+      expect(Settings.from(none, none).phrases).assertEqual('');
+    });
+
+    it('a_failed_save_shows_the_list_before_it_again_unless_a_later_save_was_made', 0, async (done: Function) => {
+      const saves = new ListSaves<string[]>();
+      let shown: string[] = ['a'];
+      const show = (l: string[]) => {
+        shown = l;
+      };
+      let failed = false;
+      await saves.save(shown, ['a', 'b'], show, () => Promise.reject(new Error('no'))).catch(() => {
+        failed = true;
+      });
+      expect(failed).assertTrue();
+      expect(shown.join()).assertEqual('a');
+      let fail: (e: Error) => void = () => {};
+      const first = saves.save(shown, ['a', 'c'], show, () => new Promise<void>((ok: () => void, no: (e: Error) => void) => {
+        fail = no;
+      }));
+      await saves.save(shown, ['a', 'c', 'd'], show, () => Promise.resolve());
+      fail(new Error('no'));
+      await first.catch(() => {});
+      expect(shown.join()).assertEqual('a,c,d');
+      done();
+    });
+  });
+}

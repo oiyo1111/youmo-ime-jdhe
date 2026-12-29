@@ -1,0 +1,66 @@
+false
+Fit(text=a, size=28.0)
+[a 28.0]
+false
+Fit(text=a, size=34.0)
+[a 34.0]
+false
+Fit(text=a, size=30.0)
+[a 30.0]
+false
+Fit(text=a, size=41.0)
+[a 41.0]
+false
+Fit(text=a, size=34.0)
+[a 34.0]
+false
+Fit(text=a, size=23.0)
+[a 23.0]
+false
+Fit(text=a, size=54.0)
+[a 54.0]
+false
+Fit(text=a, size=37.0)
+[a 37.0]
+false
+Fit(text=a, size=51.0)
+[a 51.0]
+false
+Fit(text=a, size=42.0)
+[a 42.0]
+false
+Fit(text=a, size=45.0)
+[a 45.0]
+false
+Fit(text=a, size=55.0)
+[a 55.0]
+false
+Fit(text=a, size=37.0)
+[a 37.0]
+false
+Fit(text=a, size=51.0)
+[a 51.0]
+false
+Fit(text=a, size=27.0)
+[a 27.0]
+false
+Fit(text=a, size=56.0)
+[a 56.0]
+false
+Fit(text=a, size=57.0)
+[a 57.0]
+false
+Fit(text=a, size=51.0)
+[a 51.0]
+false
+Fit(text=a, size=24.0)
+[a 24.0]
+false
+Fit(text=a, size=35.0)
+[a 35.0]
+61-260 77a4a40f5cf17f4f
+261-460 9f196681ffdfe5c4
+461-660 6d57363d6307bbc7
+661-860 9e7b4f410df7094e
+861-1060 8afc766164aac47a
+1061-1080 bc075b02e9417b2c

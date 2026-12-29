@@ -1,0 +1,1028 @@
+@halfwidth 0
+@chttrans engine-pinyin
+> activate 1
+> caps 8
+> focus 1
+e	imchanged	keyboard-us
+e	astyped	
+e	status	keyboard-us	0	
+> key 49 0
+e	key	49	0	49	0	-1
+= 0
+> commitcode
+= 0
+> type dwv
+e	key	100	0	100	0	-1
+e	key	119	0	119	0	-1
+e	key	118	0	118	0	-1
+= 0
+> type e
+e	key	101	0	101	0	-1
+= 0
+> type awh
+e	key	97	0	97	0	-1
+e	key	119	0	119	0	-1
+e	key	104	0	104	0	-1
+= 0
+> select 0
+= 0
+> im engine-shuangpin
+> key 44 0
+e	key	44	0	44	0	-1
+= 0
+> select 2
+= 0
+> key 65307 0
+e	key	65307	0	27	0	-1
+= 0
+> type iz
+e	key	105	0	105	0	-1
+e	key	122	0	122	0	-1
+= 0
+tick 300
+e	panel	@-1	En:0@-1	@-1	0	0
+e	candidates	0	0	0	0
+> key 49 0
+e	key	49	0	49	0	-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 0
+> type uh
+e	key	117	0	117	0	-1
+e	key	104	0	104	0	-1
+= 0
+> key 65363 0
+e	key	65363	0	0	0	-1
+= 0
+> type uu
+e	key	117	0	117	0	-1
+e	key	117	0	117	0	-1
+= 0
+> select 5
+= 0
+> enumerate 1
+e	imchanged	engine-pinyin
+e	switch	Enumerate	keyboard-us
+e	panel	@-1	拼:0@-1	@-1	0	0
+e	candidates	0	0	0	0
+e	status	engine-pinyin	0	!=！ "=“ #=# $=$ %=% '=‘ (=（ )=） ,=， .=。 :=： ;=； <=《 >=》 ?=？ [=【 \\=、 ]=】 ^=…… _=—— `=` {={ }=} ~=～
+s	3	chttrans	fcitx-chttrans-active	Traditional Chinese	1
+s	1	punctuation	fcitx-punc-active	Full width punctuation	1
+s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
+> act 2 11
+= 0
+> key 46 0
+e	commit	。	-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 1
+> activate 1
+> type w
+e	panel	w:0@1	@-1	@-1	0	1
+e	candidates	8	0	0	0
+c		京		
+c		亭		
+c		🔥		
+c		七		
+c		享		
+c		亪		
+c		亯		
+c		亮		
+= 1
+> type va
+e	panel	w v:0@3	@-1	@-1	0	1
+e	candidates	12	0	0	0
+c		京v		
+c		亭v		
+c		七v		
+c		亪v		
+c		享v		
+c		京		
+c		亭		
+c		七		
+c		亪		
+c		享		
+c		亯		
+c		亮		
+e	panel	w :0;ba:512@4	@-1	@-1	0	1
+e	candidates	12	0	0	0
+c		亭世		
+c		京世		
+c		亭丒		
+c		京丒		
+c		七世		
+c		京		
+c		亭		
+c		七		
+c		亪		
+c		享		
+c		亯		
+c		亮		
+= 1
+> select 4
+e	commit	七世	-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 1
+> type zou
+e	panel	z:0@1	@-1	@-1	0	1
+e	candidates	19	0	0	0
+c		仇		
+c		仈		
+c		丐		
+c		仁		
+c		僕		
+c		𠜎		
+c		仄		
+c		僅		
+c		丗		
+c		仃		
+c		什		
+c		絲		
+c		叢		
+c		仉		
+c		介		
+c		今		
+e	panel	z o:0@3	@-1	@-1	0	1
+e	candidates	24	0	0	0
+c		仇乵		
+c		仈乵		
+c		丐乵		
+c		僕乵		
+c		仇乸		
+c		仇		
+c		仈		
+c		丐		
+c		僕		
+c		𠜎		
+c		仄		
+c		僅		
+c		丗		
+c		仃		
+c		什		
+c		絲		
+e	panel	zou:0@3	@-1	@-1	0	1
+e	candidates	1	0	0	0
+c		zou		
+= 1
+? empty
+= 0
+> type g
+e	panel	zou g:0@5	@-1	@-1	0	1
+e	candidates	5	0	0	0
+c		zou乂		
+c		zou乀		
+c		zou丿		
+c		zou乄		
+c		zou舉		
+= 1
+> select 3
+e	commit	zou乄	-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 1
+? empty
+= 1
+> type oaz
+e	panel	o:0@1	@-1	@-1	0	1
+e	candidates	6	0	0	0
+c		乵		
+c		乸		
+c		乷		
+c		乹		
+c		乶		
+c		乺		
+e	panel	o a:0@3	@-1	@-1	0	1
+e	candidates	11	0	0	0
+c		乵丌		
+c		乵醜		
+c		乵萬		
+c		乵一		
+c		乵丅		
+c		乵		
+c		乸		
+c		乷		
+c		乹		
+c		乶		
+c		乺		
+e	panel	o a z:0@5	@-1	@-1	0	1
+e	candidates	12	0	0	0
+c		乵丌仇		
+c		乵丌仈		
+c		乵丌丐		
+c		乵一仇		
+c		乵丌仁		
+c		乵丌		
+c		乵		
+c		乸		
+c		乷		
+c		乹		
+c		乶		
+c		乺		
+= 1
+> type vew
+e	panel	o a z v:0@7	@-1	@-1	0	1
+e	candidates	12	0	0	0
+c		乵丌仇v		
+c		乵丌仈v		
+c		乵丌丐v		
+c		乵一仇v		
+c		乵丌僕v		
+c		乵丌		
+c		乵		
+c		乸		
+c		乷		
+c		乹		
+c		乶		
+c		乺		
+e	panel	o a z :0;ge:512@8	@-1	@-1	0	1
+e	candidates	12	0	0	0
+c		乵丌仇乀		
+c		乵丌仇丿		
+c		乵丌仈乀		
+c		乵丌仈丿		
+c		乵丌丐乀		
+c		乵丌		
+c		乵		
+c		乸		
+c		乷		
+c		乹		
+c		乶		
+c		乺		
+e	panel	o a z :0;ge:512; w:0@10	@-1	@-1	0	1
+e	candidates	12	0	0	0
+c		乵丌仇乀京		
+c		乵丌仈乀京		
+c		乵丌仇乀亭		
+c		乵丌仈乀亭		
+c		乵丌丐乀京		
+c		乵丌		
+c		乵		
+c		乸		
+c		乷		
+c		乹		
+c		乶		
+c		乺		
+= 1
+> key 49 0
+e	commit	乵丌仇乀京	-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 1
+> quick
+e	panel	@0	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	3	0	-1	0
+c		https://www.baidu.com	百度	
+c		https://www.sina.com.cn	新浪	
+c		+ Add		
+> type ou
+e	panel	o:0@1	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	2	0	0	0
+c		_(:з」∠)_	orz	
+c		user-over	over	
+e	panel	ou:0@2	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+> key 65363 0
+e	panel	ou:0@2	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+> type di
+e	panel	oud:0@3	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+e	panel	oudi:0@4	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+> type ah
+e	panel	oudia:0@5	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+e	panel	oudiah:0@6	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+> type sw
+e	panel	oudiahs:0@7	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+e	panel	oudiahsw:0@8	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+> type e
+e	panel	oudiahswe:0@9	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+> type ehw
+e	panel	oudiahswee:0@10	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+e	panel	oudiahsweeh:0@11	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+e	panel	oudiahsweehw:0@12	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+> type usg
+e	panel	oudiahsweehwu:0@13	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+e	panel	oudiahsweehwus:0@14	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+e	panel	oudiahsweehwusg:0@15	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+> key 65288 0
+e	panel	oudiahsweehwus:0@14	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+> key 65288 0
+e	panel	oudiahsweehwu:0@13	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+> type gv
+e	panel	oudiahsweehwug:0@14	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+e	panel	oudiahsweehwugv:0@15	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+> focus 1
+> action 3
+e	persist	conf	conf/chttrans.conf
+e	panel	oudiahsweehwugv:0@15	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+e	status	engine-pinyin	0	!=！ "=“ #=# $=$ %=% '=‘ (=（ )=） ,=， .=。 :=： ;=； <=《 >=》 ?=？ [=【 \\=、 ]=】 ^=…… _=—— `=` {={ }=} ~=～
+s	3	chttrans	fcitx-chttrans-inactive	Simplified Chinese	0
+s	1	punctuation	fcitx-punc-active	Full width punctuation	1
+s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
+> type d
+e	panel	oudiahsweehwugvd:0@16	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+> unicode
+e	panel	:0@-1	Unicode: (Type to search unicode by code or description):0@-1	@-1	0	0
+e	candidates	0	0	-1	0
+> im engine-shuangpin
+> type ggd
+e	panel	g:0@1	Unicode: :0@-1	@-1	0	0
+e	candidates	2	0	0	0
+c		g	LATIN SMALL LETTER G	
+c		C	LATIN CAPITAL LETTER C	
+e	panel	gg:0@2	Unicode: :0@-1	@-1	0	0
+e	candidates	50	0	0	0
+c		ॻ	DEVANAGARI LETTER GGA	
+c		ᄁ	HANGUL CHOSEONG SSANGKIYEOK	
+c		ᆩ	HANGUL JONGSEONG SSANGKIYEOK	
+c		ጘ	ETHIOPIC SYLLABLE GGA	
+c		ጙ	ETHIOPIC SYLLABLE GGU	
+c		ጚ	ETHIOPIC SYLLABLE GGI	
+c		ጛ	ETHIOPIC SYLLABLE GGAA	
+c		ጜ	ETHIOPIC SYLLABLE GGEE	
+c		ጝ	ETHIOPIC SYLLABLE GGE	
+c		ጞ	ETHIOPIC SYLLABLE GGO	
+c		ጟ	ETHIOPIC SYLLABLE GGWAA	
+c		ⶓ	ETHIOPIC SYLLABLE GGWA	
+c		ⶔ	ETHIOPIC SYLLABLE GGWI	
+c		ⶕ	ETHIOPIC SYLLABLE GGWEE	
+c		ⶖ	ETHIOPIC SYLLABLE GGWE	
+c		ꈔ	YI SYLLABLE GGIT	
+e	panel	ggd:0@3	Unicode: :0@-1	@-1	0	0
+e	candidates	0	0	-1	0
+= 1
+> type uia
+e	panel	ggdu:0@4	Unicode: :0@-1	@-1	0	0
+e	candidates	0	0	-1	0
+e	panel	ggdui:0@5	Unicode: :0@-1	@-1	0	0
+e	candidates	0	0	-1	0
+e	panel	ggduia:0@6	Unicode: :0@-1	@-1	0	0
+e	candidates	0	0	-1	0
+= 1
+> key 65364 0
+e	panel	ggduia:0@6	Unicode: :0@-1	@-1	0	0
+e	candidates	0	0	-1	0
+= 1
+> droppred
+= 0
+> select 0
+= 0
+> type su
+e	panel	ggduias:0@7	Unicode: :0@-1	@-1	0	0
+e	candidates	0	0	-1	0
+e	panel	ggduiasu:0@8	Unicode: :0@-1	@-1	0	0
+e	candidates	0	0	-1	0
+= 1
+> reset
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+> type ns
+e	panel	n:0@1	@-1	@-1	0	1
+e	candidates	8	0	0	0
+c		乴		
+c		乭		
+c		乲		
+c		买		
+c		乮		
+c		乳		
+c		乯		
+c		乬		
+e	panel	n s:0@3	@-1	@-1	0	1
+e	candidates	13	0	0	0
+c		乴于		
+c		乴亃		
+c		乴予		
+c		乴二		
+c		乴丅		
+c		乴		
+c		乭		
+c		买		
+c		乮		
+c		乳		
+c		乲		
+c		乯		
+c		乬		
+= 1
+> type a
+e	panel	n sa:0@4	@-1	@-1	0	1
+e	candidates	13	0	0	0
+c		乴sa		
+c		乭sa		
+c		买sa		
+c		乮sa		
+c		乳sa		
+c		乴		
+c		乭		
+c		买		
+c		乮		
+c		乳		
+c		乲		
+c		乯		
+c		乬		
+= 1
+> quick
+e	panel	@0	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	3	0	-1	0
+c		https://www.baidu.com	百度	
+c		https://www.sina.com.cn	新浪	
+c		+ Add		
+tick 3000
+> select 1
+e	commit	https://www.sina.com.cn	-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 1
+> type he
+e	panel	n sa h:0@6	@-1	@-1	0	1
+e	candidates	13	0	0	0
+c		乴sa义		
+c		乭sa义		
+c		乴sa之		
+c		乭sa之		
+c		乴sa乇		
+c		乴		
+c		乭		
+c		买		
+c		乮		
+c		乳		
+c		乲		
+c		乯		
+c		乬		
+e	panel	n sa he:0@7	@-1	@-1	0	1
+e	candidates	13	0	0	0
+c		乴sa之		
+c		乭sa之		
+c		买sa之		
+c		乮sa之		
+c		乳sa之		
+c		乴		
+c		乭		
+c		买		
+c		乮		
+c		乳		
+c		乲		
+c		乯		
+c		乬		
+= 1
+> type a
+e	panel	n sa he a:0@9	@-1	@-1	0	1
+e	candidates	13	0	0	0
+c		乴sa之丑		
+c		乴sa之万		
+c		乴sa之一		
+c		乴sa之丅		
+c		乴sa之下		
+c		乴		
+c		乭		
+c		买		
+c		乮		
+c		乳		
+c		乲		
+c		乯		
+c		乬		
+= 1
+> type gs
+e	panel	n sa he :0;ag:512@10	@-1	@-1	0	1
+e	candidates	13	0	0	0
+c		乴sa之丑		
+c		乴sa之丏		
+c		乭sa之丑		
+c		乴sa之丐		
+c		乭sa之丏		
+c		乴		
+c		乭		
+c		买		
+c		乮		
+c		乳		
+c		乲		
+c		乯		
+c		乬		
+e	panel	n sa he a g s:0@13	@-1	@-1	0	1
+e	candidates	13	0	0	0
+c		乴sa之一乀于		
+c		乴sa之丅乀于		
+c		乴sa之一乀亃		
+c		乴sa之一乀予		
+c		乭sa之一乀于		
+c		乴		
+c		乭		
+c		买		
+c		乮		
+c		乳		
+c		乲		
+c		乯		
+c		乬		
+= 1
+> type gn
+e	panel	n sa he a g s g:0@15	@-1	@-1	0	1
+e	candidates	13	0	0	0
+c		乴sa之一乀二乂		
+c		乴sa之一乀二乀		
+c		乴sa之一乀于乂		
+c		乴sa之一乀亅乂		
+c		乴sa之一乀丅乂		
+c		乴		
+c		乭		
+c		买		
+c		乮		
+c		乳		
+c		乲		
+c		乯		
+c		乬		
+e	panel	n sa he a g s g n:0@17	@-1	@-1	0	1
+e	candidates	13	0	0	0
+c		乴sa之一乀二乀乴		
+c		乴sa之一乀于乀乴		
+c		乴sa之一乀亅乀乴		
+c		乴sa之一乀丅乀乴		
+c		乴sa之丅乀二乀乴		
+c		乴		
+c		乭		
+c		买		
+c		乮		
+c		乳		
+c		乲		
+c		乯		
+c		乬		
+= 1
+> key 65288 0
+e	panel	n sa he a g s g:0@15	@-1	@-1	0	1
+e	candidates	13	0	0	0
+c		乴sa之一乀二乂		
+c		乴sa之一乀二乀		
+c		乴sa之一乀于乂		
+c		乴sa之一乀亅乂		
+c		乴sa之一乀丅乂		
+c		乴		
+c		乭		
+c		买		
+c		乮		
+c		乳		
+c		乲		
+c		乯		
+c		乬		
+= 1
+tick 10
+> type e
+e	panel	n sa he a g s ge:0@16	@-1	@-1	0	1
+e	candidates	13	0	0	0
+c		乴sa之一乀二乀		
+c		乴sa之一乀于乀		
+c		乴sa之一乀亅乀		
+c		乴sa之一乀二丿		
+c		乴sa之一乀丅乀		
+c		乴		
+c		乭		
+c		买		
+c		乮		
+c		乳		
+c		乲		
+c		乯		
+c		乬		
+= 1
+> focusoutin
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+e	imchanged	engine-pinyin
+e	astyped	
+e	status	engine-pinyin	0	!=！ "=“ #=# $=$ %=% '=‘ (=（ )=） ,=， .=。 :=： ;=； <=《 >=》 ?=？ [=【 \\=、 ]=】 ^=…… _=—— `=` {={ }=} ~=～
+s	3	chttrans	fcitx-chttrans-inactive	Simplified Chinese	0
+s	1	punctuation	fcitx-punc-active	Full width punctuation	1
+s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
+> select 4
+= 0
+tick 3000
+> type as
+e	panel	a:0@1	@-1	@-1	0	1
+e	candidates	20	0	0	0
+c		丑		
+c		万		
+c		😀		
+c		😁		
+c		一		
+c		丅		
+c		下		
+c		丏		
+c		七		
+c		丐		
+c		丌		
+c		丈		
+c		三		
+c		上		
+c		不		
+c		丆		
+e	panel	a s:0@3	@-1	@-1	0	1
+e	candidates	23	0	0	0
+c		一于		
+c		丅于		
+c		一亃		
+c		一予		
+c		丅亃		
+c		丑		
+c		一		
+c		丅		
+c		下		
+c		七		
+c		丐		
+c		丌		
+c		万		
+c		丈		
+c		丏		
+c		三		
+= 1
+> key 32 0
+e	commit	一于	-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 1
+> type iw
+e	panel	i:0@1	@-1	@-1	0	1
+e	candidates	1	0	0	0
+c		i		
+e	panel	i w:0@3	@-1	@-1	0	1
+e	candidates	5	0	0	0
+c		i京		
+c		i亭		
+c		i七		
+c		i享		
+c		i亪		
+= 1
+> key 46 4
+e	persist	conf	conf/punctuation.conf
+e	tip	Punctuation: Full width punctuation is disabled.
+e	status	engine-pinyin	0	
+s	3	chttrans	fcitx-chttrans-inactive	Simplified Chinese	0
+s	1	punctuation	fcitx-punc-inactive	Half width punctuation	0
+s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
+= 1
+> droppred
+= 0
+> key 32 0
+e	commit	i京	-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 1
+> select 0
+= 0
+> key 46 4
+e	persist	conf	conf/punctuation.conf
+e	tip	Punctuation: Full width punctuation is enabled.
+e	status	engine-pinyin	0	!=！ "=“ #=# $=$ %=% '=‘ (=（ )=） ,=， .=。 :=： ;=； <=《 >=》 ?=？ [=【 \\=、 ]=】 ^=…… _=—— `=` {={ }=} ~=～
+s	3	chttrans	fcitx-chttrans-inactive	Simplified Chinese	0
+s	1	punctuation	fcitx-punc-active	Full width punctuation	1
+s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
+= 1
+> select 2
+= 0
+> action 1
+e	persist	conf	conf/punctuation.conf
+e	status	engine-pinyin	0	
+s	3	chttrans	fcitx-chttrans-inactive	Simplified Chinese	0
+s	1	punctuation	fcitx-punc-inactive	Half width punctuation	0
+s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
+> type ddw
+e	panel	d:0@1	@-1	@-1	0	1
+e	candidates	22	0	0	0
+c		丯		
+c		丰		
+c		丫		
+c		临		
+c		丵		
+c		丶		
+c		丬		
+c		丱		
+c		並		
+c		丧		
+c		丩		
+c		丨		
+c		丣		
+c		个		
+c		丷		
+c		中		
+e	panel	d d:0@3	@-1	@-1	0	1
+e	candidates	27	0	0	0
+c		丰丯		
+c		丰丰		
+c		丰丫		
+c		丰临		
+c		丰丵		
+c		丯		
+c		丰		
+c		丫		
+c		临		
+c		丶		
+c		丬		
+c		丱		
+c		並		
+c		丧		
+c		丩		
+c		丨		
+e	panel	d d w:0@5	@-1	@-1	0	1
+e	candidates	27	0	0	0
+c		丰丰京		
+c		丰丰亭		
+c		丬丰京		
+c		丰丬京		
+c		丰临京		
+c		丯		
+c		丰		
+c		丫		
+c		临		
+c		丶		
+c		丬		
+c		丱		
+c		並		
+c		丧		
+c		丩		
+c		丨		
+= 1
+> select 4
+e	commit	丰临京	-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 1
+> type v
+e	panel	v:0@1	@-1	@-1	0	1
+e	candidates	1	0	0	0
+c		v		
+= 1
+> focusoutin
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+e	imchanged	engine-pinyin
+e	astyped	
+e	status	engine-pinyin	0	
+s	3	chttrans	fcitx-chttrans-inactive	Simplified Chinese	0
+s	1	punctuation	fcitx-punc-inactive	Half width punctuation	0
+s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
+> type wau
+e	panel	w:0@1	@-1	@-1	0	1
+e	candidates	8	0	0	0
+c		京		
+c		亭		
+c		🔥		
+c		七		
+c		享		
+c		亪		
+c		亯		
+c		亮		
+e	panel	wa:0@2	@-1	@-1	0	1
+e	candidates	1	0	0	0
+c		wa		
+e	panel	wau:0@3	@-1	@-1	0	1
+e	candidates	1	0	0	0
+c		wau		
+= 1
+> page 1
+tick 3000
+> im engine-shuangpin
+> type iz
+e	panel	wa :0;yi:512@5	@-1	@-1	0	1
+e	candidates	5	0	0	0
+c		wa丑		
+c		wa人		
+c		wa亻		
+c		wa亼		
+c		waui		
+e	panel	wa :0;yi:512; z:0@7	@-1	@-1	0	1
+e	candidates	5	0	0	0
+c		wa丑仇		
+c		wa丑仈		
+c		wa丑丐		
+c		wa丑仁		
+c		wa丑仆		
+= 1
+> type gew
+e	panel	wa :0;yi:512; z g:0@9	@-1	@-1	0	1
+e	candidates	5	0	0	0
+c		wa丑仇乂		
+c		wa丑仇乀		
+c		wa丑仈乂		
+c		wa丑仇丿		
+c		wa丑仈乀		
+e	panel	wa :0;yi:512; z ge:0@10	@-1	@-1	0	1
+e	candidates	5	0	0	0
+c		wa丑仇乀		
+c		wa丑仇丿		
+c		wa丑仈乀		
+c		wa丑仈丿		
+c		wa丑丐乀		
+e	panel	wa :0;yi:512; z ge w:0@12	@-1	@-1	0	1
+e	candidates	5	0	0	0
+c		wa丑仇乀京		
+c		wa丑仈乀京		
+c		wa丑仇乀亭		
+c		wa丑仈乀亭		
+c		wa丑丐乀京		
+= 1
+> toggle
+e	commit	wauizgew	-1
+e	imchanged	keyboard-us
+e	switch	Trigger	engine-pinyin
+e	panel	@-1	En:0@-1	@-1	0	0
+e	candidates	0	0	0	0
+e	status	keyboard-us	0	
+> type dei
+e	key	100	0	100	0	-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+e	key	101	0	101	0	-1
+e	key	105	0	105	0	-1
+= 0
+> select 1
+= 0
+> key 65293 0
+e	key	65293	0	13	0	-1
+= 0
+> unicode
+e	panel	:0@-1	Unicode: (Type to search unicode by code or description):0@-1	@-1	0	0
+e	candidates	0	0	-1	0
+> action 1
+e	persist	conf	conf/punctuation.conf
+e	status	keyboard-us	0	
+> key 32 0
+e	panel	 :0@1	Unicode: :0@-1	@-1	0	0
+e	candidates	2	0	0	0
+c		 	SPACE	
+c			<control>	
+= 1
+> key 44 0
+e	panel	 ,:0@2	Unicode: :0@-1	@-1	0	0
+e	candidates	0	0	-1	0
+= 1
+> commitcode
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 1
+> type azd
+e	panel	 ,a:0@3	Unicode: :0@-1	@-1	0	0
+e	candidates	0	0	-1	0
+e	panel	 ,az:0@4	Unicode: :0@-1	@-1	0	0
+e	candidates	0	0	-1	0
+e	panel	 ,azd:0@5	Unicode: :0@-1	@-1	0	0
+e	candidates	0	0	-1	0
+= 1
+> droppred
+= 0
+> type gn
+e	panel	 ,azdg:0@6	Unicode: :0@-1	@-1	0	0
+e	candidates	0	0	-1	0
+e	panel	 ,azdgn:0@7	Unicode: :0@-1	@-1	0	0
+e	candidates	0	0	-1	0
+= 1
+> type ue
+e	panel	 ,azdgnu:0@8	Unicode: :0@-1	@-1	0	0
+e	candidates	0	0	-1	0
+e	panel	 ,azdgnue:0@9	Unicode: :0@-1	@-1	0	0
+e	candidates	0	0	-1	0
+= 1
+> focusoutin
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+e	imchanged	keyboard-us
+e	astyped	
+e	status	keyboard-us	0	
+> cursor 3
+? candidates 2 4
+= 0
+> im engine-wubi
+> type u
+e	key	117	0	117	0	-1
+= 0
+> caps 34
+e	imchanged	engine-pinyin
+e	status	engine-pinyin	0	!=！ "=“ #=# $=$ %=% '=‘ (=（ )=） ,=， .=。 :=： ;=； <=《 >=》 ?=？ [=【 \\=、 ]=】 ^=…… _=—— `=` {={ }=} ~=～
+s	3	chttrans	fcitx-chttrans-inactive	Simplified Chinese	0
+s	1	punctuation	fcitx-punc-active	Full width punctuation	1
+s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
+> action 3
+e	persist	conf	conf/chttrans.conf
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+e	status	engine-pinyin	0	!=！ "=“ #=# $=$ %=% '=‘ (=（ )=） ,=， .=。 :=： ;=； <=《 >=》 ?=？ [=【 \\=、 ]=】 ^=…… _=—— `=` {={ }=} ~=～
+s	3	chttrans	fcitx-chttrans-active	Traditional Chinese	1
+s	1	punctuation	fcitx-punc-active	Full width punctuation	1
+s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
+> type hug
+e	panel	h:0@1	@-1	@-1	0	1
+e	candidates	6	0	0	0
+c		義		
+c		之		
+c		乇		
+c		與		
+c		麼		
+c		乊		
+e	panel	hu:0@2	@-1	@-1	0	1
+e	candidates	1	0	0	0
+c		hu		
+e	panel	hu g:0@4	@-1	@-1	0	1
+e	candidates	5	0	0	0
+c		hu乂		
+c		hu乀		
+c		hu丿		
+c		hu乄		
+c		hu舉		
+= 1
+> key 46 0
+e	commit	hu乂	-1
+e	commit	。	-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 1
+> type oi
+e	panel	o:0@1	@-1	@-1	0	1
+e	candidates	6	0	0	0
+c		乵		
+c		乸		
+c		乷		
+c		乹		
+c		乶		
+c		乺		
+e	panel	ou:512@2	@-1	@-1	0	1
+e	candidates	6	0	0	0
+c		乸		
+c		乷		
+c		乹		
+c		乶		
+c		乺		
+c		乵		
+= 1
+> select 5
+e	panel	乵i:0@2	@-1	@-1	0	1
+e	candidates	1	0	0	0
+c		i		
+= 1
+> type n
+e	panel	乵i n:0@4	@-1	@-1	0	1
+e	candidates	5	0	0	0
+c		i乴		
+c		i乭		
+c		i乲		
+c		i買		
+c		i乮		
+= 1
+> type ed
+e	panel	乵i n e:0@6	@-1	@-1	0	1
+e	candidates	5	0	0	0
+c		i乭丼		
+c		i乭麗		
+c		i買丼		
+c		i乭丸		
+c		i買麗		
+e	panel	乵i n :0;er:512@7	@-1	@-1	0	1
+e	candidates	5	0	0	0
+c		i乭丼		
+c		i乭麗		
+c		i買丼		
+c		i乭丼丯		
+c		i乭丸		
+= 1
+> reset
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+> key 70 5
+e	persist	conf	conf/chttrans.conf
+e	tip	Switch to Simplified Chinese: Simplified Chinese is enabled.
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+e	status	engine-pinyin	0	!=！ "=“ #=# $=$ %=% '=‘ (=（ )=） ,=， .=。 :=： ;=； <=《 >=》 ?=？ [=【 \\=、 ]=】 ^=…… _=—— `=` {={ }=} ~=～
+s	3	chttrans	fcitx-chttrans-inactive	Simplified Chinese	0
+s	1	punctuation	fcitx-punc-active	Full width punctuation	1
+s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
+= 1
+> type v
+e	panel	v:0@1	@-1	@-1	0	1
+e	candidates	1	0	0	0
+c		v		
+= 1

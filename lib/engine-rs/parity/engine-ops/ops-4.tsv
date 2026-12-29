@@ -1,0 +1,91 @@
+@settings
+e	engine-pinyin	0	115	1
+=		s	0	0	1	1	0	41	0	1		0	0	-1	0	0	-1	0	0
+c	于	亃	予	二	丅	亅	亟
+e	engine-pinyin	0	104	1
+=		sh	0	0	1	1	0	41	0	1		0	0	-1	0	0	-1	0	0
+c	于	亃	予	二	丅	亅	亟
+e	engine-pinyin	0	97	1
+=		sha	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	亃	丅	亅	亄	丈	亂
+e	engine-pinyin	0	110	1
+=		shan	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	亃	丅	亅	亄	丈	亂
+e	engine-pinyin	0	103	1
+=		shang	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	亃	丅	亅	亄	丈	亂
+e	engine-pinyin	0	120	1
+=		shang x	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	亅亸	丅亸	亃亸	亄亸	亅亶	亃	丅
+e	engine-pinyin	0	105	1
+=		shang xi	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	亅亸	丅亸	亃亸	亅亰	丅亰	亃	丅
+e	engine-pinyin	0	97	1
+=		shang xia	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	亅亸	丅亸	亃亸	亄亸	亅亶	亃	丅
+?cand	engine-pinyin	0	4
+Q	亅亸		
+Q	丅亸		
+Q	亃亸		
+Q	亄亸		
+!pin	engine-pinyin	0	*
+L	Done	1
+e	engine-pinyin	6	0	1
+=	亅亸		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	0	100	1
+=		d	0	0	1	1	0	22	0	1		0	0	-1	0	0	-1	0	0
+c	丯	丰	丫	临	丵	丶	丬
+e	engine-pinyin	0	97	1
+=		da	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	丘	严	两	丣
+e	engine-pinyin	0	106	1
+=		da j	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	丘乓	丘乑	两乓	两乑	严乓	丘	严
+e	engine-pinyin	0	105	1
+=		da ji	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	丘乓	丘乑	两乓	两乑	严乓	丘	严
+e	engine-pinyin	0	97	1
+=		da jia	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	丘乌	两乌	丘乎	严乌	两乎	丘	严
+?cand	engine-pinyin	0	4
+Q	丘乌		
+Q	两乌		
+Q	丘乎		
+Q	严乌		
+!pin	engine-pinyin	0	*
+L	Done	2
+e	engine-pinyin	6	0	1
+=	丘乌		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	丒丳亓
+!list	PINS
+L	Listed	2
+I	qp	dajia		丘乌	da jia	0
+I	qp	shangxia		亅亸	shang xiang	0
+@import	export.txt	﻿		# youmo-words 1	你们 ni men	好的 hao de	你们 ni'men	中国 zhong guo	!中国 zhong guo	~ 好了 hao'le 3.0	~ 我们 wo'men 2.0	~ 好了 hao'le 5.0	!丅亸 shang xia	!一 yi	!丅亸 shang xiang	!丅亸 shang xia
+Q	2	4	0	2	0
+?words	ADDED
+Q	你们	ni men	0	-2147483648	-2147483648	0
+Q	好的	hao de	0	-2147483648	-2147483648	1
+?words	LEARNED
+Q	好了	hao le	0	20428	0	1
+Q	我们	wo men	0	20428	0	2
+?words	BLOCKED
+Q	中国	zhong guo	0	-2147483648	-2147483648	0
+Q	丅亸	shang xia	0	-2147483648	-2147483648	0
+Q	一	yi	0	-2147483648	-2147483648	0
+Q	丅亸	shang xiang	0	-2147483648	-2147483648	0
+?counts
+Q	2	2	4
+?export
+Q	你们 ni'men
+Q	好的 hao'de
+Q	~ 好了 hao'le 5.0
+Q	~ 我们 wo'men 2.0
+Q	!中国 zhong'guo
+Q	!丅亸 shang'xia
+Q	!一 yi
+Q	!丅亸 shang'xiang
+!list	PINS
+L	Listed	2
+I	qp	dajia		丘乌	da jia	0
+I	qp	shangxia		亅亸	shang xiang	0

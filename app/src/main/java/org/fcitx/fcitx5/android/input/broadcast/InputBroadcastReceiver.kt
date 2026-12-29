@@ -1,0 +1,46 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2021-2023 Fcitx5 for Android Contributors
+ */
+package org.fcitx.fcitx5.android.input.broadcast
+
+import android.view.inputmethod.EditorInfo
+import org.fcitx.fcitx5.android.core.CapabilityFlags
+import org.fcitx.fcitx5.android.core.FormattedText
+import org.fcitx.fcitx5.android.core.InputMethodEntry
+import org.fcitx.fcitx5.android.host.HostEvent
+import org.fcitx.fcitx5.android.host.StatusEntry
+import org.fcitx.fcitx5.android.input.wm.InputWindow
+import org.mechdancer.dependency.DynamicScope
+
+interface InputBroadcastReceiver {
+
+    fun onScopeSetupFinished(scope: DynamicScope) {}
+
+    fun onStartInput(info: EditorInfo, capFlags: CapabilityFlags) {}
+
+    fun onFinishInput() {}
+
+    fun onClientPreeditUpdate(data: FormattedText) {}
+
+    fun onInputPanelUpdate(data: HostEvent.InputPanel) {}
+
+    fun onImeUpdate(ime: InputMethodEntry) {}
+
+    fun onCandidateUpdate(data: HostEvent.Candidates) {}
+
+    fun onStatusAreaUpdate(entries: List<StatusEntry>) {}
+
+    fun onSelectionUpdate(start: Int, end: Int) {}
+
+    fun onWindowAttached(window: InputWindow) {}
+
+    fun onWindowDetached(window: InputWindow) {}
+
+    fun onPunctuationUpdate(mapping: Map<String, String>) {}
+
+    fun onPreeditEmptyStateUpdate(empty: Boolean) {}
+
+    fun onReturnKeyDrawableUpdate(appearance: ReturnKeyAppearance) {}
+
+}

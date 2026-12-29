@@ -1,0 +1,284 @@
+button_vibration_press_milliseconds	enabled	haptic_on_keypress=t:Disabled		false
+button_vibration_press_milliseconds	enabled	haptic_on_keypress=t:FollowingSystem		true
+button_vibration_press_milliseconds	enabled	haptic_on_keypress=t:Enabled		true
+button_vibration_press_milliseconds	enabled	haptic_on_keypress=-		true
+button_vibration_long_press_milliseconds	enabled	haptic_on_keypress=t:Disabled		false
+button_vibration_long_press_milliseconds	enabled	haptic_on_keypress=t:FollowingSystem		true
+button_vibration_long_press_milliseconds	enabled	haptic_on_keypress=t:Enabled		true
+button_vibration_long_press_milliseconds	enabled	haptic_on_keypress=-		true
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:0;button_vibration_press_milliseconds=i:0;haptic_on_keypress=t:Disabled		false
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:1;button_vibration_press_milliseconds=i:0;haptic_on_keypress=t:Disabled		false
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=-;button_vibration_press_milliseconds=i:0;haptic_on_keypress=t:Disabled		false
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:0;button_vibration_press_milliseconds=i:1;haptic_on_keypress=t:Disabled		false
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:1;button_vibration_press_milliseconds=i:1;haptic_on_keypress=t:Disabled		false
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=-;button_vibration_press_milliseconds=i:1;haptic_on_keypress=t:Disabled		false
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:0;button_vibration_press_milliseconds=-;haptic_on_keypress=t:Disabled		false
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:1;button_vibration_press_milliseconds=-;haptic_on_keypress=t:Disabled		false
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=-;button_vibration_press_milliseconds=-;haptic_on_keypress=t:Disabled		false
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:0;button_vibration_press_milliseconds=i:0;haptic_on_keypress=t:FollowingSystem		false
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:1;button_vibration_press_milliseconds=i:0;haptic_on_keypress=t:FollowingSystem		false
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=-;button_vibration_press_milliseconds=i:0;haptic_on_keypress=t:FollowingSystem		false
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:0;button_vibration_press_milliseconds=i:1;haptic_on_keypress=t:FollowingSystem		false
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:1;button_vibration_press_milliseconds=i:1;haptic_on_keypress=t:FollowingSystem		false
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=-;button_vibration_press_milliseconds=i:1;haptic_on_keypress=t:FollowingSystem		false
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:0;button_vibration_press_milliseconds=-;haptic_on_keypress=t:FollowingSystem		false
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:1;button_vibration_press_milliseconds=-;haptic_on_keypress=t:FollowingSystem		false
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=-;button_vibration_press_milliseconds=-;haptic_on_keypress=t:FollowingSystem		false
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:0;button_vibration_press_milliseconds=i:0;haptic_on_keypress=t:Enabled		false
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:1;button_vibration_press_milliseconds=i:0;haptic_on_keypress=t:Enabled		false
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=-;button_vibration_press_milliseconds=i:0;haptic_on_keypress=t:Enabled		false
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:0;button_vibration_press_milliseconds=i:1;haptic_on_keypress=t:Enabled		false
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:1;button_vibration_press_milliseconds=i:1;haptic_on_keypress=t:Enabled		false
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=-;button_vibration_press_milliseconds=i:1;haptic_on_keypress=t:Enabled		false
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:0;button_vibration_press_milliseconds=-;haptic_on_keypress=t:Enabled		false
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:1;button_vibration_press_milliseconds=-;haptic_on_keypress=t:Enabled		false
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=-;button_vibration_press_milliseconds=-;haptic_on_keypress=t:Enabled		false
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:0;button_vibration_press_milliseconds=i:0;haptic_on_keypress=-		false
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:1;button_vibration_press_milliseconds=i:0;haptic_on_keypress=-		false
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=-;button_vibration_press_milliseconds=i:0;haptic_on_keypress=-		false
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:0;button_vibration_press_milliseconds=i:1;haptic_on_keypress=-		false
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:1;button_vibration_press_milliseconds=i:1;haptic_on_keypress=-		false
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=-;button_vibration_press_milliseconds=i:1;haptic_on_keypress=-		false
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:0;button_vibration_press_milliseconds=-;haptic_on_keypress=-		false
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:1;button_vibration_press_milliseconds=-;haptic_on_keypress=-		false
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=-;button_vibration_press_milliseconds=-;haptic_on_keypress=-		false
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:0;button_vibration_press_milliseconds=i:0;haptic_on_keypress=t:Disabled	amplitude_control	false
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:1;button_vibration_press_milliseconds=i:0;haptic_on_keypress=t:Disabled	amplitude_control	false
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=-;button_vibration_press_milliseconds=i:0;haptic_on_keypress=t:Disabled	amplitude_control	false
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:0;button_vibration_press_milliseconds=i:1;haptic_on_keypress=t:Disabled	amplitude_control	false
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:1;button_vibration_press_milliseconds=i:1;haptic_on_keypress=t:Disabled	amplitude_control	false
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=-;button_vibration_press_milliseconds=i:1;haptic_on_keypress=t:Disabled	amplitude_control	false
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:0;button_vibration_press_milliseconds=-;haptic_on_keypress=t:Disabled	amplitude_control	false
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:1;button_vibration_press_milliseconds=-;haptic_on_keypress=t:Disabled	amplitude_control	false
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=-;button_vibration_press_milliseconds=-;haptic_on_keypress=t:Disabled	amplitude_control	false
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:0;button_vibration_press_milliseconds=i:0;haptic_on_keypress=t:FollowingSystem	amplitude_control	false
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:1;button_vibration_press_milliseconds=i:0;haptic_on_keypress=t:FollowingSystem	amplitude_control	true
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=-;button_vibration_press_milliseconds=i:0;haptic_on_keypress=t:FollowingSystem	amplitude_control	true
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:0;button_vibration_press_milliseconds=i:1;haptic_on_keypress=t:FollowingSystem	amplitude_control	true
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:1;button_vibration_press_milliseconds=i:1;haptic_on_keypress=t:FollowingSystem	amplitude_control	true
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=-;button_vibration_press_milliseconds=i:1;haptic_on_keypress=t:FollowingSystem	amplitude_control	true
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:0;button_vibration_press_milliseconds=-;haptic_on_keypress=t:FollowingSystem	amplitude_control	true
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:1;button_vibration_press_milliseconds=-;haptic_on_keypress=t:FollowingSystem	amplitude_control	true
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=-;button_vibration_press_milliseconds=-;haptic_on_keypress=t:FollowingSystem	amplitude_control	true
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:0;button_vibration_press_milliseconds=i:0;haptic_on_keypress=t:Enabled	amplitude_control	false
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:1;button_vibration_press_milliseconds=i:0;haptic_on_keypress=t:Enabled	amplitude_control	true
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=-;button_vibration_press_milliseconds=i:0;haptic_on_keypress=t:Enabled	amplitude_control	true
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:0;button_vibration_press_milliseconds=i:1;haptic_on_keypress=t:Enabled	amplitude_control	true
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:1;button_vibration_press_milliseconds=i:1;haptic_on_keypress=t:Enabled	amplitude_control	true
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=-;button_vibration_press_milliseconds=i:1;haptic_on_keypress=t:Enabled	amplitude_control	true
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:0;button_vibration_press_milliseconds=-;haptic_on_keypress=t:Enabled	amplitude_control	true
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:1;button_vibration_press_milliseconds=-;haptic_on_keypress=t:Enabled	amplitude_control	true
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=-;button_vibration_press_milliseconds=-;haptic_on_keypress=t:Enabled	amplitude_control	true
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:0;button_vibration_press_milliseconds=i:0;haptic_on_keypress=-	amplitude_control	false
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:1;button_vibration_press_milliseconds=i:0;haptic_on_keypress=-	amplitude_control	true
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=-;button_vibration_press_milliseconds=i:0;haptic_on_keypress=-	amplitude_control	true
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:0;button_vibration_press_milliseconds=i:1;haptic_on_keypress=-	amplitude_control	true
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:1;button_vibration_press_milliseconds=i:1;haptic_on_keypress=-	amplitude_control	true
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=-;button_vibration_press_milliseconds=i:1;haptic_on_keypress=-	amplitude_control	true
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:0;button_vibration_press_milliseconds=-;haptic_on_keypress=-	amplitude_control	true
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:1;button_vibration_press_milliseconds=-;haptic_on_keypress=-	amplitude_control	true
+button_vibration_press_amplitude	enabled	button_vibration_long_press_milliseconds=-;button_vibration_press_milliseconds=-;haptic_on_keypress=-	amplitude_control	true
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:0;button_vibration_press_milliseconds=i:0;haptic_on_keypress=t:Disabled		false
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:1;button_vibration_press_milliseconds=i:0;haptic_on_keypress=t:Disabled		false
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=-;button_vibration_press_milliseconds=i:0;haptic_on_keypress=t:Disabled		false
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:0;button_vibration_press_milliseconds=i:1;haptic_on_keypress=t:Disabled		false
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:1;button_vibration_press_milliseconds=i:1;haptic_on_keypress=t:Disabled		false
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=-;button_vibration_press_milliseconds=i:1;haptic_on_keypress=t:Disabled		false
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:0;button_vibration_press_milliseconds=-;haptic_on_keypress=t:Disabled		false
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:1;button_vibration_press_milliseconds=-;haptic_on_keypress=t:Disabled		false
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=-;button_vibration_press_milliseconds=-;haptic_on_keypress=t:Disabled		false
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:0;button_vibration_press_milliseconds=i:0;haptic_on_keypress=t:FollowingSystem		false
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:1;button_vibration_press_milliseconds=i:0;haptic_on_keypress=t:FollowingSystem		false
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=-;button_vibration_press_milliseconds=i:0;haptic_on_keypress=t:FollowingSystem		false
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:0;button_vibration_press_milliseconds=i:1;haptic_on_keypress=t:FollowingSystem		false
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:1;button_vibration_press_milliseconds=i:1;haptic_on_keypress=t:FollowingSystem		false
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=-;button_vibration_press_milliseconds=i:1;haptic_on_keypress=t:FollowingSystem		false
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:0;button_vibration_press_milliseconds=-;haptic_on_keypress=t:FollowingSystem		false
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:1;button_vibration_press_milliseconds=-;haptic_on_keypress=t:FollowingSystem		false
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=-;button_vibration_press_milliseconds=-;haptic_on_keypress=t:FollowingSystem		false
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:0;button_vibration_press_milliseconds=i:0;haptic_on_keypress=t:Enabled		false
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:1;button_vibration_press_milliseconds=i:0;haptic_on_keypress=t:Enabled		false
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=-;button_vibration_press_milliseconds=i:0;haptic_on_keypress=t:Enabled		false
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:0;button_vibration_press_milliseconds=i:1;haptic_on_keypress=t:Enabled		false
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:1;button_vibration_press_milliseconds=i:1;haptic_on_keypress=t:Enabled		false
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=-;button_vibration_press_milliseconds=i:1;haptic_on_keypress=t:Enabled		false
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:0;button_vibration_press_milliseconds=-;haptic_on_keypress=t:Enabled		false
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:1;button_vibration_press_milliseconds=-;haptic_on_keypress=t:Enabled		false
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=-;button_vibration_press_milliseconds=-;haptic_on_keypress=t:Enabled		false
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:0;button_vibration_press_milliseconds=i:0;haptic_on_keypress=-		false
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:1;button_vibration_press_milliseconds=i:0;haptic_on_keypress=-		false
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=-;button_vibration_press_milliseconds=i:0;haptic_on_keypress=-		false
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:0;button_vibration_press_milliseconds=i:1;haptic_on_keypress=-		false
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:1;button_vibration_press_milliseconds=i:1;haptic_on_keypress=-		false
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=-;button_vibration_press_milliseconds=i:1;haptic_on_keypress=-		false
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:0;button_vibration_press_milliseconds=-;haptic_on_keypress=-		false
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:1;button_vibration_press_milliseconds=-;haptic_on_keypress=-		false
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=-;button_vibration_press_milliseconds=-;haptic_on_keypress=-		false
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:0;button_vibration_press_milliseconds=i:0;haptic_on_keypress=t:Disabled	amplitude_control	false
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:1;button_vibration_press_milliseconds=i:0;haptic_on_keypress=t:Disabled	amplitude_control	false
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=-;button_vibration_press_milliseconds=i:0;haptic_on_keypress=t:Disabled	amplitude_control	false
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:0;button_vibration_press_milliseconds=i:1;haptic_on_keypress=t:Disabled	amplitude_control	false
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:1;button_vibration_press_milliseconds=i:1;haptic_on_keypress=t:Disabled	amplitude_control	false
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=-;button_vibration_press_milliseconds=i:1;haptic_on_keypress=t:Disabled	amplitude_control	false
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:0;button_vibration_press_milliseconds=-;haptic_on_keypress=t:Disabled	amplitude_control	false
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:1;button_vibration_press_milliseconds=-;haptic_on_keypress=t:Disabled	amplitude_control	false
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=-;button_vibration_press_milliseconds=-;haptic_on_keypress=t:Disabled	amplitude_control	false
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:0;button_vibration_press_milliseconds=i:0;haptic_on_keypress=t:FollowingSystem	amplitude_control	false
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:1;button_vibration_press_milliseconds=i:0;haptic_on_keypress=t:FollowingSystem	amplitude_control	true
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=-;button_vibration_press_milliseconds=i:0;haptic_on_keypress=t:FollowingSystem	amplitude_control	true
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:0;button_vibration_press_milliseconds=i:1;haptic_on_keypress=t:FollowingSystem	amplitude_control	true
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:1;button_vibration_press_milliseconds=i:1;haptic_on_keypress=t:FollowingSystem	amplitude_control	true
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=-;button_vibration_press_milliseconds=i:1;haptic_on_keypress=t:FollowingSystem	amplitude_control	true
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:0;button_vibration_press_milliseconds=-;haptic_on_keypress=t:FollowingSystem	amplitude_control	true
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:1;button_vibration_press_milliseconds=-;haptic_on_keypress=t:FollowingSystem	amplitude_control	true
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=-;button_vibration_press_milliseconds=-;haptic_on_keypress=t:FollowingSystem	amplitude_control	true
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:0;button_vibration_press_milliseconds=i:0;haptic_on_keypress=t:Enabled	amplitude_control	false
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:1;button_vibration_press_milliseconds=i:0;haptic_on_keypress=t:Enabled	amplitude_control	true
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=-;button_vibration_press_milliseconds=i:0;haptic_on_keypress=t:Enabled	amplitude_control	true
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:0;button_vibration_press_milliseconds=i:1;haptic_on_keypress=t:Enabled	amplitude_control	true
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:1;button_vibration_press_milliseconds=i:1;haptic_on_keypress=t:Enabled	amplitude_control	true
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=-;button_vibration_press_milliseconds=i:1;haptic_on_keypress=t:Enabled	amplitude_control	true
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:0;button_vibration_press_milliseconds=-;haptic_on_keypress=t:Enabled	amplitude_control	true
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:1;button_vibration_press_milliseconds=-;haptic_on_keypress=t:Enabled	amplitude_control	true
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=-;button_vibration_press_milliseconds=-;haptic_on_keypress=t:Enabled	amplitude_control	true
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:0;button_vibration_press_milliseconds=i:0;haptic_on_keypress=-	amplitude_control	false
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:1;button_vibration_press_milliseconds=i:0;haptic_on_keypress=-	amplitude_control	true
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=-;button_vibration_press_milliseconds=i:0;haptic_on_keypress=-	amplitude_control	true
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:0;button_vibration_press_milliseconds=i:1;haptic_on_keypress=-	amplitude_control	true
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:1;button_vibration_press_milliseconds=i:1;haptic_on_keypress=-	amplitude_control	true
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=-;button_vibration_press_milliseconds=i:1;haptic_on_keypress=-	amplitude_control	true
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:0;button_vibration_press_milliseconds=-;haptic_on_keypress=-	amplitude_control	true
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=i:1;button_vibration_press_milliseconds=-;haptic_on_keypress=-	amplitude_control	true
+button_vibration_long_press_amplitude	enabled	button_vibration_long_press_milliseconds=-;button_vibration_press_milliseconds=-;haptic_on_keypress=-	amplitude_control	true
+vibration_strength_level	enabled	haptic_on_keypress=t:Disabled		false
+vibration_strength_level	enabled	haptic_on_keypress=t:FollowingSystem		true
+vibration_strength_level	enabled	haptic_on_keypress=t:Enabled		true
+vibration_strength_level	enabled	haptic_on_keypress=-		true
+key_sound_source	enabled	sound_on_keypress=t:Disabled		false
+key_sound_source	enabled	sound_on_keypress=t:FollowingSystem		true
+key_sound_source	enabled	sound_on_keypress=t:Enabled		true
+key_sound_source	enabled	sound_on_keypress=-		true
+button_sound_volume	enabled	sound_on_keypress=t:Disabled		false
+button_sound_volume	enabled	sound_on_keypress=t:FollowingSystem		true
+button_sound_volume	enabled	sound_on_keypress=t:Enabled		true
+button_sound_volume	enabled	sound_on_keypress=-		true
+clipboard_limit	enabled	clipboard_enable=b:true		true
+clipboard_limit	enabled	clipboard_enable=b:false		false
+clipboard_limit	enabled	clipboard_enable=-		false
+clipboard_move_used_first	enabled	clipboard_enable=b:true		true
+clipboard_move_used_first	enabled	clipboard_enable=b:false		false
+clipboard_move_used_first	enabled	clipboard_enable=-		false
+clipboard_suggestion	enabled	clipboard_enable=b:true		true
+clipboard_suggestion	enabled	clipboard_enable=b:false		false
+clipboard_suggestion	enabled	clipboard_enable=-		false
+clipboard_clear_urls	enabled	clipboard_enable=b:true		true
+clipboard_clear_urls	enabled	clipboard_enable=b:false		false
+clipboard_clear_urls	enabled	clipboard_enable=-		false
+split_dock	enabled			false
+split_dock	enabled		split_dock_offered	true
+wide_side	enabled	split_dock=t:Full		false
+wide_side	enabled	split_dock=t:Right		false
+wide_side	enabled	split_dock=t:Left		false
+wide_side	enabled	split_dock=-		false
+wide_side	enabled	split_dock=t:Full	split_dock_offered	false
+wide_side	enabled	split_dock=t:Right	split_dock_offered	true
+wide_side	enabled	split_dock=t:Left	split_dock_offered	true
+wide_side	enabled	split_dock=-	split_dock_offered	true
+toolbar_fills_code_row	enabled	code_row_style=t:Embedded		true
+toolbar_fills_code_row	enabled	code_row_style=t:Floating		false
+toolbar_fills_code_row	enabled	code_row_style=t:InField		false
+toolbar_fills_code_row	enabled	code_row_style=-		false
+toolbar_fills_code_row	enabled	code_row_style=t:Embedded	code_row_inside	true
+toolbar_fills_code_row	enabled	code_row_style=t:Floating	code_row_inside	true
+toolbar_fills_code_row	enabled	code_row_style=t:InField	code_row_inside	true
+toolbar_fills_code_row	enabled	code_row_style=-	code_row_inside	true
+light_mode_theme	enabled	follow_system_dark_mode=b:true		true
+light_mode_theme	enabled	follow_system_dark_mode=b:false		false
+light_mode_theme	enabled	follow_system_dark_mode=-		false
+dark_mode_theme	enabled	follow_system_dark_mode=b:true		true
+dark_mode_theme	enabled	follow_system_dark_mode=b:false		false
+dark_mode_theme	enabled	follow_system_dark_mode=-		false
+stroke_lift	shown	key_drawing=t:StrokeFilter		true
+stroke_lift	shown	key_drawing=t:Glide		false
+stroke_lift	shown	key_drawing=t:Off		false
+stroke_lift	shown	key_drawing=-		false
+stroke_plain_keys	shown	key_drawing=t:StrokeFilter		true
+stroke_plain_keys	shown	key_drawing=t:Glide		false
+stroke_plain_keys	shown	key_drawing=t:Off		false
+stroke_plain_keys	shown	key_drawing=-		false
+AuxCodeButton	shown	AuxCode=t:Ziranma		true
+AuxCodeButton	shown	AuxCode=t:Moran		true
+AuxCodeButton	shown	AuxCode=t:Moqi		true
+AuxCodeButton	shown	AuxCode=t:Hexing		true
+AuxCodeButton	shown	AuxCode=t:Huma		true
+AuxCodeButton	shown	AuxCode=t:Wubi86		true
+AuxCodeButton	shown	AuxCode=t:Wubi98		true
+AuxCodeButton	shown	AuxCode=t:Imported		true
+AuxCodeButton	shown	AuxCode=t:Off		false
+AuxCodeButton	shown	AuxCode=-		false
+AuxCodeMode	shown	AuxCode=t:Ziranma		true
+AuxCodeMode	shown	AuxCode=t:Moran		true
+AuxCodeMode	shown	AuxCode=t:Moqi		true
+AuxCodeMode	shown	AuxCode=t:Hexing		true
+AuxCodeMode	shown	AuxCode=t:Huma		true
+AuxCodeMode	shown	AuxCode=t:Wubi86		true
+AuxCodeMode	shown	AuxCode=t:Wubi98		true
+AuxCodeMode	shown	AuxCode=t:Imported		true
+AuxCodeMode	shown	AuxCode=t:Off		false
+AuxCodeMode	shown	AuxCode=-		false
+AuxCodeDirect	shown	AuxCode=t:Ziranma		true
+AuxCodeDirect	shown	AuxCode=t:Moran		true
+AuxCodeDirect	shown	AuxCode=t:Moqi		true
+AuxCodeDirect	shown	AuxCode=t:Hexing		true
+AuxCodeDirect	shown	AuxCode=t:Huma		true
+AuxCodeDirect	shown	AuxCode=t:Wubi86		true
+AuxCodeDirect	shown	AuxCode=t:Wubi98		true
+AuxCodeDirect	shown	AuxCode=t:Imported		true
+AuxCodeDirect	shown	AuxCode=t:Off		false
+AuxCodeDirect	shown	AuxCode=-		false
+FuzzyEven	shown	Fuzzy/AN_ANG=-;Fuzzy/C_CH=-;Fuzzy/EN_ENG=-;Fuzzy/F_H=-;Fuzzy/IAN_IANG=-;Fuzzy/IN_ING=-;Fuzzy/L_N=-;Fuzzy/L_R=-;Fuzzy/S_SH=-;Fuzzy/UAN_UANG=-;Fuzzy/U_OU=-;Fuzzy/V_U=-;Fuzzy/Z_ZH=-		false
+FuzzyEven	shown	Fuzzy/AN_ANG=b:false;Fuzzy/C_CH=-;Fuzzy/EN_ENG=-;Fuzzy/F_H=-;Fuzzy/IAN_IANG=-;Fuzzy/IN_ING=-;Fuzzy/L_N=-;Fuzzy/L_R=-;Fuzzy/S_SH=-;Fuzzy/UAN_UANG=-;Fuzzy/U_OU=-;Fuzzy/V_U=-;Fuzzy/Z_ZH=-		false
+FuzzyEven	shown	Fuzzy/AN_ANG=b:true;Fuzzy/C_CH=-;Fuzzy/EN_ENG=-;Fuzzy/F_H=-;Fuzzy/IAN_IANG=-;Fuzzy/IN_ING=-;Fuzzy/L_N=-;Fuzzy/L_R=-;Fuzzy/S_SH=-;Fuzzy/UAN_UANG=-;Fuzzy/U_OU=-;Fuzzy/V_U=-;Fuzzy/Z_ZH=-		true
+FuzzyEven	shown	Fuzzy/AN_ANG=-;Fuzzy/C_CH=b:false;Fuzzy/EN_ENG=-;Fuzzy/F_H=-;Fuzzy/IAN_IANG=-;Fuzzy/IN_ING=-;Fuzzy/L_N=-;Fuzzy/L_R=-;Fuzzy/S_SH=-;Fuzzy/UAN_UANG=-;Fuzzy/U_OU=-;Fuzzy/V_U=-;Fuzzy/Z_ZH=-		false
+FuzzyEven	shown	Fuzzy/AN_ANG=-;Fuzzy/C_CH=b:true;Fuzzy/EN_ENG=-;Fuzzy/F_H=-;Fuzzy/IAN_IANG=-;Fuzzy/IN_ING=-;Fuzzy/L_N=-;Fuzzy/L_R=-;Fuzzy/S_SH=-;Fuzzy/UAN_UANG=-;Fuzzy/U_OU=-;Fuzzy/V_U=-;Fuzzy/Z_ZH=-		true
+FuzzyEven	shown	Fuzzy/AN_ANG=-;Fuzzy/C_CH=-;Fuzzy/EN_ENG=b:false;Fuzzy/F_H=-;Fuzzy/IAN_IANG=-;Fuzzy/IN_ING=-;Fuzzy/L_N=-;Fuzzy/L_R=-;Fuzzy/S_SH=-;Fuzzy/UAN_UANG=-;Fuzzy/U_OU=-;Fuzzy/V_U=-;Fuzzy/Z_ZH=-		false
+FuzzyEven	shown	Fuzzy/AN_ANG=-;Fuzzy/C_CH=-;Fuzzy/EN_ENG=b:true;Fuzzy/F_H=-;Fuzzy/IAN_IANG=-;Fuzzy/IN_ING=-;Fuzzy/L_N=-;Fuzzy/L_R=-;Fuzzy/S_SH=-;Fuzzy/UAN_UANG=-;Fuzzy/U_OU=-;Fuzzy/V_U=-;Fuzzy/Z_ZH=-		true
+FuzzyEven	shown	Fuzzy/AN_ANG=-;Fuzzy/C_CH=-;Fuzzy/EN_ENG=-;Fuzzy/F_H=b:false;Fuzzy/IAN_IANG=-;Fuzzy/IN_ING=-;Fuzzy/L_N=-;Fuzzy/L_R=-;Fuzzy/S_SH=-;Fuzzy/UAN_UANG=-;Fuzzy/U_OU=-;Fuzzy/V_U=-;Fuzzy/Z_ZH=-		false
+FuzzyEven	shown	Fuzzy/AN_ANG=-;Fuzzy/C_CH=-;Fuzzy/EN_ENG=-;Fuzzy/F_H=b:true;Fuzzy/IAN_IANG=-;Fuzzy/IN_ING=-;Fuzzy/L_N=-;Fuzzy/L_R=-;Fuzzy/S_SH=-;Fuzzy/UAN_UANG=-;Fuzzy/U_OU=-;Fuzzy/V_U=-;Fuzzy/Z_ZH=-		true
+FuzzyEven	shown	Fuzzy/AN_ANG=-;Fuzzy/C_CH=-;Fuzzy/EN_ENG=-;Fuzzy/F_H=-;Fuzzy/IAN_IANG=b:false;Fuzzy/IN_ING=-;Fuzzy/L_N=-;Fuzzy/L_R=-;Fuzzy/S_SH=-;Fuzzy/UAN_UANG=-;Fuzzy/U_OU=-;Fuzzy/V_U=-;Fuzzy/Z_ZH=-		false
+FuzzyEven	shown	Fuzzy/AN_ANG=-;Fuzzy/C_CH=-;Fuzzy/EN_ENG=-;Fuzzy/F_H=-;Fuzzy/IAN_IANG=b:true;Fuzzy/IN_ING=-;Fuzzy/L_N=-;Fuzzy/L_R=-;Fuzzy/S_SH=-;Fuzzy/UAN_UANG=-;Fuzzy/U_OU=-;Fuzzy/V_U=-;Fuzzy/Z_ZH=-		true
+FuzzyEven	shown	Fuzzy/AN_ANG=-;Fuzzy/C_CH=-;Fuzzy/EN_ENG=-;Fuzzy/F_H=-;Fuzzy/IAN_IANG=-;Fuzzy/IN_ING=b:false;Fuzzy/L_N=-;Fuzzy/L_R=-;Fuzzy/S_SH=-;Fuzzy/UAN_UANG=-;Fuzzy/U_OU=-;Fuzzy/V_U=-;Fuzzy/Z_ZH=-		false
+FuzzyEven	shown	Fuzzy/AN_ANG=-;Fuzzy/C_CH=-;Fuzzy/EN_ENG=-;Fuzzy/F_H=-;Fuzzy/IAN_IANG=-;Fuzzy/IN_ING=b:true;Fuzzy/L_N=-;Fuzzy/L_R=-;Fuzzy/S_SH=-;Fuzzy/UAN_UANG=-;Fuzzy/U_OU=-;Fuzzy/V_U=-;Fuzzy/Z_ZH=-		true
+FuzzyEven	shown	Fuzzy/AN_ANG=-;Fuzzy/C_CH=-;Fuzzy/EN_ENG=-;Fuzzy/F_H=-;Fuzzy/IAN_IANG=-;Fuzzy/IN_ING=-;Fuzzy/L_N=b:false;Fuzzy/L_R=-;Fuzzy/S_SH=-;Fuzzy/UAN_UANG=-;Fuzzy/U_OU=-;Fuzzy/V_U=-;Fuzzy/Z_ZH=-		false
+FuzzyEven	shown	Fuzzy/AN_ANG=-;Fuzzy/C_CH=-;Fuzzy/EN_ENG=-;Fuzzy/F_H=-;Fuzzy/IAN_IANG=-;Fuzzy/IN_ING=-;Fuzzy/L_N=b:true;Fuzzy/L_R=-;Fuzzy/S_SH=-;Fuzzy/UAN_UANG=-;Fuzzy/U_OU=-;Fuzzy/V_U=-;Fuzzy/Z_ZH=-		true
+FuzzyEven	shown	Fuzzy/AN_ANG=-;Fuzzy/C_CH=-;Fuzzy/EN_ENG=-;Fuzzy/F_H=-;Fuzzy/IAN_IANG=-;Fuzzy/IN_ING=-;Fuzzy/L_N=-;Fuzzy/L_R=b:false;Fuzzy/S_SH=-;Fuzzy/UAN_UANG=-;Fuzzy/U_OU=-;Fuzzy/V_U=-;Fuzzy/Z_ZH=-		false
+FuzzyEven	shown	Fuzzy/AN_ANG=-;Fuzzy/C_CH=-;Fuzzy/EN_ENG=-;Fuzzy/F_H=-;Fuzzy/IAN_IANG=-;Fuzzy/IN_ING=-;Fuzzy/L_N=-;Fuzzy/L_R=b:true;Fuzzy/S_SH=-;Fuzzy/UAN_UANG=-;Fuzzy/U_OU=-;Fuzzy/V_U=-;Fuzzy/Z_ZH=-		true
+FuzzyEven	shown	Fuzzy/AN_ANG=-;Fuzzy/C_CH=-;Fuzzy/EN_ENG=-;Fuzzy/F_H=-;Fuzzy/IAN_IANG=-;Fuzzy/IN_ING=-;Fuzzy/L_N=-;Fuzzy/L_R=-;Fuzzy/S_SH=b:false;Fuzzy/UAN_UANG=-;Fuzzy/U_OU=-;Fuzzy/V_U=-;Fuzzy/Z_ZH=-		false
+FuzzyEven	shown	Fuzzy/AN_ANG=-;Fuzzy/C_CH=-;Fuzzy/EN_ENG=-;Fuzzy/F_H=-;Fuzzy/IAN_IANG=-;Fuzzy/IN_ING=-;Fuzzy/L_N=-;Fuzzy/L_R=-;Fuzzy/S_SH=b:true;Fuzzy/UAN_UANG=-;Fuzzy/U_OU=-;Fuzzy/V_U=-;Fuzzy/Z_ZH=-		true
+FuzzyEven	shown	Fuzzy/AN_ANG=-;Fuzzy/C_CH=-;Fuzzy/EN_ENG=-;Fuzzy/F_H=-;Fuzzy/IAN_IANG=-;Fuzzy/IN_ING=-;Fuzzy/L_N=-;Fuzzy/L_R=-;Fuzzy/S_SH=-;Fuzzy/UAN_UANG=b:false;Fuzzy/U_OU=-;Fuzzy/V_U=-;Fuzzy/Z_ZH=-		false
+FuzzyEven	shown	Fuzzy/AN_ANG=-;Fuzzy/C_CH=-;Fuzzy/EN_ENG=-;Fuzzy/F_H=-;Fuzzy/IAN_IANG=-;Fuzzy/IN_ING=-;Fuzzy/L_N=-;Fuzzy/L_R=-;Fuzzy/S_SH=-;Fuzzy/UAN_UANG=b:true;Fuzzy/U_OU=-;Fuzzy/V_U=-;Fuzzy/Z_ZH=-		true
+FuzzyEven	shown	Fuzzy/AN_ANG=-;Fuzzy/C_CH=-;Fuzzy/EN_ENG=-;Fuzzy/F_H=-;Fuzzy/IAN_IANG=-;Fuzzy/IN_ING=-;Fuzzy/L_N=-;Fuzzy/L_R=-;Fuzzy/S_SH=-;Fuzzy/UAN_UANG=-;Fuzzy/U_OU=b:false;Fuzzy/V_U=-;Fuzzy/Z_ZH=-		false
+FuzzyEven	shown	Fuzzy/AN_ANG=-;Fuzzy/C_CH=-;Fuzzy/EN_ENG=-;Fuzzy/F_H=-;Fuzzy/IAN_IANG=-;Fuzzy/IN_ING=-;Fuzzy/L_N=-;Fuzzy/L_R=-;Fuzzy/S_SH=-;Fuzzy/UAN_UANG=-;Fuzzy/U_OU=b:true;Fuzzy/V_U=-;Fuzzy/Z_ZH=-		true
+FuzzyEven	shown	Fuzzy/AN_ANG=-;Fuzzy/C_CH=-;Fuzzy/EN_ENG=-;Fuzzy/F_H=-;Fuzzy/IAN_IANG=-;Fuzzy/IN_ING=-;Fuzzy/L_N=-;Fuzzy/L_R=-;Fuzzy/S_SH=-;Fuzzy/UAN_UANG=-;Fuzzy/U_OU=-;Fuzzy/V_U=b:false;Fuzzy/Z_ZH=-		false
+FuzzyEven	shown	Fuzzy/AN_ANG=-;Fuzzy/C_CH=-;Fuzzy/EN_ENG=-;Fuzzy/F_H=-;Fuzzy/IAN_IANG=-;Fuzzy/IN_ING=-;Fuzzy/L_N=-;Fuzzy/L_R=-;Fuzzy/S_SH=-;Fuzzy/UAN_UANG=-;Fuzzy/U_OU=-;Fuzzy/V_U=b:true;Fuzzy/Z_ZH=-		true
+FuzzyEven	shown	Fuzzy/AN_ANG=-;Fuzzy/C_CH=-;Fuzzy/EN_ENG=-;Fuzzy/F_H=-;Fuzzy/IAN_IANG=-;Fuzzy/IN_ING=-;Fuzzy/L_N=-;Fuzzy/L_R=-;Fuzzy/S_SH=-;Fuzzy/UAN_UANG=-;Fuzzy/U_OU=-;Fuzzy/V_U=-;Fuzzy/Z_ZH=b:false		false
+FuzzyEven	shown	Fuzzy/AN_ANG=-;Fuzzy/C_CH=-;Fuzzy/EN_ENG=-;Fuzzy/F_H=-;Fuzzy/IAN_IANG=-;Fuzzy/IN_ING=-;Fuzzy/L_N=-;Fuzzy/L_R=-;Fuzzy/S_SH=-;Fuzzy/UAN_UANG=-;Fuzzy/U_OU=-;Fuzzy/V_U=-;Fuzzy/Z_ZH=b:true		true
+ShuangpinUnpairedSlips	enabled	Abbreviations=b:true		false
+ShuangpinUnpairedSlips	enabled	Abbreviations=b:false		true
+ShuangpinUnpairedSlips	enabled	Abbreviations=-		true
+pinyin_nine_keys	shown			false
+pinyin_nine_keys	shown		pinyin_nine_drawn	true
+english_nine_keys	shown			false
+english_nine_keys	shown		english_nine_drawn	true
+Wubi/AutoSelect	enabled	Wubi/Sentence=b:true		false
+Wubi/AutoSelect	enabled	Wubi/Sentence=b:false		true
+Wubi/AutoSelect	enabled	Wubi/Sentence=-		true
+Wubi/TopOnNext	enabled	Wubi/Sentence=b:true		false
+Wubi/TopOnNext	enabled	Wubi/Sentence=b:false		true
+Wubi/TopOnNext	enabled	Wubi/Sentence=-		true
+WubiPinyin/AutoSelect	enabled	WubiPinyin/Sentence=b:true		false
+WubiPinyin/AutoSelect	enabled	WubiPinyin/Sentence=b:false		true
+WubiPinyin/AutoSelect	enabled	WubiPinyin/Sentence=-		true
+WubiPinyin/TopOnNext	enabled	WubiPinyin/Sentence=b:true		false
+WubiPinyin/TopOnNext	enabled	WubiPinyin/Sentence=b:false		true
+WubiPinyin/TopOnNext	enabled	WubiPinyin/Sentence=-		true

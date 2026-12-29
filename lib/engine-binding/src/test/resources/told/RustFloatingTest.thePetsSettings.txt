@@ -1,0 +1,61 @@
+[false, true, @1, [null, null, null]]
+[false, true, @1, [null, null, null]]
+[false, false, @1\ntap	clear, [Clear, null, null]]
+[false, true, @1\ntap	swipe_select, [null, null, null]]
+[false, true, @1, [null, null, null]]
+[false, false, @1\ndouble	clear, [null, Clear, null]]
+[false, true, @1\ndouble	swipe_select, [null, null, null]]
+[false, true, @1, [null, null, null]]
+[false, false, @1\nswipe	clear, [null, null, Clear]]
+[false, true, @1\nswipe	swipe_select, [null, null, null]]
+[false, true, @1]
+null
+@1
+@1\nport-docked	0.1235	-0.3333
+null
+@1
+@1\nland-docked	0.1235	-0.3333
+null
+@1
+@1\nport-floating	0.1235	-0.3333
+null
+@1
+@1\nland-floating	0.1235	-0.3333
+[false, true, @1, [null, null, null]]
+[false, true, @1, [null, null, null]]
+[false, false, @1\ntap	clear, [Clear, null, null]]
+[false, true, @1\ntap	swipe_select, [null, null, null]]
+[false, true, @1, [null, null, null]]
+[false, false, @1\ndouble	clear, [null, Clear, null]]
+[false, true, @1\ndouble	swipe_select, [null, null, null]]
+[false, true, @1, [null, null, null]]
+[false, false, @1\nswipe	clear, [null, null, Clear]]
+[false, true, @1\nswipe	swipe_select, [null, null, null]]
+[false, true, @1]
+null
+@1
+@1\nport-docked	0.1235	-0.3333
+null
+@1
+@1\nland-docked	0.1235	-0.3333
+null
+@1
+@1\nport-floating	0.1235	-0.3333
+null
+@1
+@1\nland-floating	0.1235	-0.3333
+[false, true, @1, [null, null, null]]
+[false, true, @1, [null, null, null]]
+[false, false, @1\ntap	clear, [Clear, null, null]]
+[false, true, @1\ntap	swipe_select, [null, null, null]]
+[false, true, @1, [null, null, null]]
+[false, false, @1\ndouble	clear, [null, Clear, null]]
+[false, true, @1\ndouble	swipe_select, [null, null, null]]
+[false, true, @1, [null, null, null]]
+[false, false, @1\nswipe	clear, [null, null, Clear]]
+[false, true, @1\nswipe	swipe_select, [null, null, null]]
+[false, true, @1]
+null
+@1
+@1\nport-docked	0.1235	-0.3333
+61-163 7f02a65cd6d4425c

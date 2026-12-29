@@ -1,0 +1,527 @@
+scene 1080x702 board 0,0,861,702
+base
+  fill rect(0,0,1080,702) #ffeceff1
+slot side-buttons 861,0,1080,702
+key q kind=letter a11y="q，1"
+  bounds 0,0,86,176
+  shape rect(7.88,18.38,78.13,157.63 r=10.5,10.5,10.5,10.5)
+  hit rect(0,0,86,176)
+  anchor 43,88 up 0,-1
+  actions send="q"
+  text label="q" alt="1"
+  shortcut="full/q"
+  normal
+    shadow rect(7.88,18.38,78.13,160.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
+    fill rect(7.88,18.38,78.13,157.63 r=10.5,10.5,10.5,10.5) #fffbfbfc
+    text "q" 24.89,110.64 system 400 60.38 #ff37474f
+    text "1" 51.38,47.78 system 700 28 #ff7a858a
+  pressed
+    +2 fill rect(7.88,18.38,78.13,157.63 r=10.5,10.5,10.5,10.5) #1f000000
+key w kind=letter a11y="w，2"
+  bounds 86,0,172,176
+  shape rect(93.88,18.38,164.13,157.63 r=10.5,10.5,10.5,10.5)
+  hit rect(86,0,172,176)
+  anchor 129,88 up 0,-1
+  actions send="w"
+  text label="w" alt="2"
+  shortcut="full/w"
+  normal
+    shadow rect(93.88,18.38,164.13,160.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
+    fill rect(93.88,18.38,164.13,157.63 r=10.5,10.5,10.5,10.5) #fffbfbfc
+    text "w" 110.89,110.64 system 400 60.38 #ff37474f
+    text "2" 137.38,47.78 system 700 28 #ff7a858a
+  pressed
+    +2 fill rect(93.88,18.38,164.13,157.63 r=10.5,10.5,10.5,10.5) #1f000000
+key e kind=letter a11y="e，3"
+  bounds 172,0,258,176
+  shape rect(179.88,18.38,250.13,157.63 r=10.5,10.5,10.5,10.5)
+  hit rect(172,0,258,176)
+  anchor 215,88 up 0,-1
+  actions send="e"
+  text label="e" alt="3"
+  shortcut="full/e"
+  normal
+    shadow rect(179.88,18.38,250.13,160.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
+    fill rect(179.88,18.38,250.13,157.63 r=10.5,10.5,10.5,10.5) #fffbfbfc
+    text "e" 196.89,110.64 system 400 60.38 #ff37474f
+    text "3" 223.38,47.78 system 700 28 #ff7a858a
+  pressed
+    +2 fill rect(179.88,18.38,250.13,157.63 r=10.5,10.5,10.5,10.5) #1f000000
+key r kind=letter a11y="r，4"
+  bounds 258,0,344,176
+  shape rect(265.88,18.38,336.13,157.63 r=10.5,10.5,10.5,10.5)
+  hit rect(258,0,344,176)
+  anchor 301,88 up 0,-1
+  actions send="r"
+  text label="r" alt="4"
+  shortcut="full/r"
+  normal
+    shadow rect(265.88,18.38,336.13,160.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
+    fill rect(265.88,18.38,336.13,157.63 r=10.5,10.5,10.5,10.5) #fffbfbfc
+    text "r" 282.89,110.64 system 400 60.38 #ff37474f
+    text "4" 309.38,47.78 system 700 28 #ff7a858a
+  pressed
+    +2 fill rect(265.88,18.38,336.13,157.63 r=10.5,10.5,10.5,10.5) #1f000000
+key t kind=letter a11y="t，5"
+  bounds 344,0,431,176
+  shape rect(351.88,18.38,423.13,157.63 r=10.5,10.5,10.5,10.5)
+  hit rect(344,0,431,176)
+  anchor 387.5,88 up 0,-1
+  actions send="t"
+  text label="t" alt="5"
+  shortcut="full/t"
+  normal
+    shadow rect(351.88,18.38,423.13,160.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
+    fill rect(351.88,18.38,423.13,157.63 r=10.5,10.5,10.5,10.5) #fffbfbfc
+    text "t" 369.39,110.64 system 400 60.38 #ff37474f
+    text "5" 396.38,47.78 system 700 28 #ff7a858a
+  pressed
+    +2 fill rect(351.88,18.38,423.13,157.63 r=10.5,10.5,10.5,10.5) #1f000000
+key y kind=letter a11y="y，6"
+  bounds 431,0,517,176
+  shape rect(438.88,18.38,509.13,157.63 r=10.5,10.5,10.5,10.5)
+  hit rect(431,0,517,176)
+  anchor 474,88 up 0,-1
+  actions send="y"
+  text label="y" alt="6"
+  shortcut="full/y"
+  normal
+    shadow rect(438.88,18.38,509.13,160.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
+    fill rect(438.88,18.38,509.13,157.63 r=10.5,10.5,10.5,10.5) #fffbfbfc
+    text "y" 455.89,110.64 system 400 60.38 #ff37474f
+    icon redo 446,23,475,52 #ff7a858a
+    text "6" 482.38,47.78 system 700 28 #ff7a858a
+  pressed
+    +2 fill rect(438.88,18.38,509.13,157.63 r=10.5,10.5,10.5,10.5) #1f000000
+key u kind=letter a11y="u，7"
+  bounds 517,0,603,176
+  shape rect(524.88,18.38,595.13,157.63 r=10.5,10.5,10.5,10.5)
+  hit rect(517,0,603,176)
+  anchor 560,88 up 0,-1
+  actions send="u"
+  text label="u" alt="7"
+  shortcut="full/u"
+  normal
+    shadow rect(524.88,18.38,595.13,160.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
+    fill rect(524.88,18.38,595.13,157.63 r=10.5,10.5,10.5,10.5) #fffbfbfc
+    text "u" 541.89,110.64 system 400 60.38 #ff37474f
+    text "7" 568.38,47.78 system 700 28 #ff7a858a
+  pressed
+    +2 fill rect(524.88,18.38,595.13,157.63 r=10.5,10.5,10.5,10.5) #1f000000
+key i kind=letter a11y="i，8"
+  bounds 603,0,689,176
+  shape rect(610.88,18.38,681.13,157.63 r=10.5,10.5,10.5,10.5)
+  hit rect(603,0,689,176)
+  anchor 646,88 up 0,-1
+  actions send="i"
+  text label="i" alt="8"
+  shortcut="full/i"
+  normal
+    shadow rect(610.88,18.38,681.13,160.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
+    fill rect(610.88,18.38,681.13,157.63 r=10.5,10.5,10.5,10.5) #fffbfbfc
+    text "i" 627.89,110.64 system 400 60.38 #ff37474f
+    text "8" 654.38,47.78 system 700 28 #ff7a858a
+  pressed
+    +2 fill rect(610.88,18.38,681.13,157.63 r=10.5,10.5,10.5,10.5) #1f000000
+key o kind=letter a11y="o，9"
+  bounds 689,0,775,176
+  shape rect(696.88,18.38,767.13,157.63 r=10.5,10.5,10.5,10.5)
+  hit rect(689,0,775,176)
+  anchor 732,88 up 0,-1
+  actions send="o"
+  text label="o" alt="9"
+  shortcut="full/o"
+  normal
+    shadow rect(696.88,18.38,767.13,160.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
+    fill rect(696.88,18.38,767.13,157.63 r=10.5,10.5,10.5,10.5) #fffbfbfc
+    text "o" 713.89,110.64 system 400 60.38 #ff37474f
+    text "9" 740.38,47.78 system 700 28 #ff7a858a
+  pressed
+    +2 fill rect(696.88,18.38,767.13,157.63 r=10.5,10.5,10.5,10.5) #1f000000
+key p kind=letter a11y="p，0"
+  bounds 775,0,861,176
+  shape rect(782.88,18.38,853.13,157.63 r=10.5,10.5,10.5,10.5)
+  hit rect(775,0,861,176)
+  anchor 818,88 up 0,-1
+  actions send="p"
+  text label="p" alt="0"
+  shortcut="full/p"
+  normal
+    shadow rect(782.88,18.38,853.13,160.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
+    fill rect(782.88,18.38,853.13,157.63 r=10.5,10.5,10.5,10.5) #fffbfbfc
+    text "p" 799.89,110.64 system 400 60.38 #ff37474f
+    text "0" 826.38,47.78 system 700 28 #ff7a858a
+  pressed
+    +2 fill rect(782.88,18.38,853.13,157.63 r=10.5,10.5,10.5,10.5) #1f000000
+key a kind=letter a11y="a，@"
+  bounds 43,176,129,351
+  shape rect(50.88,194.38,121.13,332.63 r=10.5,10.5,10.5,10.5)
+  hit rect(0,176,129,351)
+  anchor 86,263.5 up 0,-1
+  actions send="a"
+  text label="a" alt="@"
+  shortcut="full/a"
+  normal
+    shadow rect(50.88,194.38,121.13,335.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
+    fill rect(50.88,194.38,121.13,332.63 r=10.5,10.5,10.5,10.5) #fffbfbfc
+    text "a" 67.89,286.14 system 400 60.38 #ff37474f
+    icon select-all 58,199,87,228 #ff7a858a
+    text "@" 94.38,223.78 system 700 28 #ff7a858a
+  pressed
+    +2 fill rect(50.88,194.38,121.13,332.63 r=10.5,10.5,10.5,10.5) #1f000000
+key s kind=letter a11y="s，*"
+  bounds 129,176,215,351
+  shape rect(136.88,194.38,207.13,332.63 r=10.5,10.5,10.5,10.5)
+  hit rect(129,176,215,351)
+  anchor 172,263.5 up 0,-1
+  actions send="s"
+  text label="s" alt="*"
+  shortcut="full/s"
+  normal
+    shadow rect(136.88,194.38,207.13,335.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
+    fill rect(136.88,194.38,207.13,332.63 r=10.5,10.5,10.5,10.5) #fffbfbfc
+    text "s" 153.89,286.14 system 400 60.38 #ff37474f
+    text "*" 180.38,223.78 system 700 28 #ff7a858a
+  pressed
+    +2 fill rect(136.88,194.38,207.13,332.63 r=10.5,10.5,10.5,10.5) #1f000000
+key d kind=letter a11y="d，+"
+  bounds 215,176,301,351
+  shape rect(222.88,194.38,293.13,332.63 r=10.5,10.5,10.5,10.5)
+  hit rect(215,176,301,351)
+  anchor 258,263.5 up 0,-1
+  actions send="d"
+  text label="d" alt="+"
+  shortcut="full/d"
+  normal
+    shadow rect(222.88,194.38,293.13,335.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
+    fill rect(222.88,194.38,293.13,332.63 r=10.5,10.5,10.5,10.5) #fffbfbfc
+    text "d" 239.89,286.14 system 400 60.38 #ff37474f
+    text "+" 266.38,223.78 system 700 28 #ff7a858a
+  pressed
+    +2 fill rect(222.88,194.38,293.13,332.63 r=10.5,10.5,10.5,10.5) #1f000000
+key f kind=letter a11y="f，-"
+  bounds 301,176,387,351
+  shape rect(308.88,194.38,379.13,332.63 r=10.5,10.5,10.5,10.5)
+  hit rect(301,176,387,351)
+  anchor 344,263.5 up 0,-1
+  actions send="f"
+  text label="f" alt="-"
+  shortcut="full/f"
+  normal
+    shadow rect(308.88,194.38,379.13,335.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
+    fill rect(308.88,194.38,379.13,332.63 r=10.5,10.5,10.5,10.5) #fffbfbfc
+    text "f" 325.89,286.14 system 400 60.38 #ff37474f
+    text "-" 352.38,223.78 system 700 28 #ff7a858a
+  pressed
+    +2 fill rect(308.88,194.38,379.13,332.63 r=10.5,10.5,10.5,10.5) #1f000000
+key g kind=letter a11y="g，="
+  bounds 387,176,474,351
+  shape rect(394.88,194.38,466.13,332.63 r=10.5,10.5,10.5,10.5)
+  hit rect(387,176,474,351)
+  anchor 430.5,263.5 up 0,-1
+  actions send="g"
+  text label="g" alt="="
+  shortcut="full/g"
+  normal
+    shadow rect(394.88,194.38,466.13,335.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
+    fill rect(394.88,194.38,466.13,332.63 r=10.5,10.5,10.5,10.5) #fffbfbfc
+    text "g" 412.39,286.14 system 400 60.38 #ff37474f
+    text "=" 439.38,223.78 system 700 28 #ff7a858a
+  pressed
+    +2 fill rect(394.88,194.38,466.13,332.63 r=10.5,10.5,10.5,10.5) #1f000000
+key h kind=letter a11y="h，/"
+  bounds 474,176,560,351
+  shape rect(481.88,194.38,552.13,332.63 r=10.5,10.5,10.5,10.5)
+  hit rect(474,176,560,351)
+  anchor 517,263.5 up 0,-1
+  actions send="h"
+  text label="h" alt="/"
+  shortcut="full/h"
+  normal
+    shadow rect(481.88,194.38,552.13,335.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
+    fill rect(481.88,194.38,552.13,332.63 r=10.5,10.5,10.5,10.5) #fffbfbfc
+    text "h" 498.89,286.14 system 400 60.38 #ff37474f
+    text "/" 525.38,223.78 system 700 28 #ff7a858a
+  pressed
+    +2 fill rect(481.88,194.38,552.13,332.63 r=10.5,10.5,10.5,10.5) #1f000000
+key j kind=letter a11y="j，#"
+  bounds 560,176,646,351
+  shape rect(567.88,194.38,638.13,332.63 r=10.5,10.5,10.5,10.5)
+  hit rect(560,176,646,351)
+  anchor 603,263.5 up 0,-1
+  actions send="j"
+  text label="j" alt="#"
+  shortcut="full/j"
+  normal
+    shadow rect(567.88,194.38,638.13,335.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
+    fill rect(567.88,194.38,638.13,332.63 r=10.5,10.5,10.5,10.5) #fffbfbfc
+    text "j" 584.89,286.14 system 400 60.38 #ff37474f
+    text "#" 611.38,223.78 system 700 28 #ff7a858a
+  pressed
+    +2 fill rect(567.88,194.38,638.13,332.63 r=10.5,10.5,10.5,10.5) #1f000000
+key k kind=letter a11y="k，（"
+  bounds 646,176,732,351
+  shape rect(653.88,194.38,724.13,332.63 r=10.5,10.5,10.5,10.5)
+  hit rect(646,176,732,351)
+  anchor 689,263.5 up 0,-1
+  actions send="k"
+  text label="k" alt="（"
+  shortcut="full/k"
+  normal
+    shadow rect(653.88,194.38,724.13,335.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
+    fill rect(653.88,194.38,724.13,332.63 r=10.5,10.5,10.5,10.5) #fffbfbfc
+    text "k" 670.89,286.14 system 400 60.38 #ff37474f
+    text "（" 685.62,223.78 system 700 28 #ff7a858a
+  pressed
+    +2 fill rect(653.88,194.38,724.13,332.63 r=10.5,10.5,10.5,10.5) #1f000000
+key l kind=letter a11y="l，）"
+  bounds 732,176,818,351
+  shape rect(739.88,194.38,810.13,332.63 r=10.5,10.5,10.5,10.5)
+  hit rect(732,176,861,351)
+  anchor 775,263.5 up 0,-1
+  actions send="l"
+  text label="l" alt="）"
+  shortcut="full/l"
+  normal
+    shadow rect(739.88,194.38,810.13,335.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
+    fill rect(739.88,194.38,810.13,332.63 r=10.5,10.5,10.5,10.5) #fffbfbfc
+    text "l" 756.89,286.14 system 400 60.38 #ff37474f
+    text "）" 771.62,223.78 system 700 28 #ff7a858a
+  pressed
+    +2 fill rect(739.88,194.38,810.13,332.63 r=10.5,10.5,10.5,10.5) #1f000000
+key shift kind=function role=shift a11y="a11y_key_shift"
+  bounds 0,351,129,527
+  shape rect(7.88,369.38,121.13,508.63 r=10.5,10.5,10.5,10.5)
+  hit rect(0,351,129,527)
+  anchor 64.5,439 up 0,-1
+  actions double-tap="caps:lock" send="caps"
+  shortcut="fn/shift"
+  normal
+    shadow rect(7.88,369.38,121.13,511.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
+    fill rect(7.88,369.38,121.13,508.63 r=10.5,10.5,10.5,10.5) #ffdfe2e4
+    icon shift 33,407.5,96,470.5 #ff7a858a
+  pressed
+    +2 fill rect(7.88,369.38,121.13,508.63 r=10.5,10.5,10.5,10.5) #1f000000
+key z kind=letter a11y="z，'"
+  bounds 129,351,215,527
+  shape rect(136.88,369.38,207.13,508.63 r=10.5,10.5,10.5,10.5)
+  hit rect(129,351,215,527)
+  anchor 172,439 up 0,-1
+  actions send="z"
+  text label="z" alt="'"
+  shortcut="full/z"
+  normal
+    shadow rect(136.88,369.38,207.13,511.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
+    fill rect(136.88,369.38,207.13,508.63 r=10.5,10.5,10.5,10.5) #fffbfbfc
+    text "z" 153.89,461.64 system 400 60.38 #ff37474f
+    icon undo 144,374,173,403 #ff7a858a
+    text "'" 180.38,398.78 system 700 28 #ff7a858a
+  pressed
+    +2 fill rect(136.88,369.38,207.13,508.63 r=10.5,10.5,10.5,10.5) #1f000000
+key x kind=letter a11y="x，："
+  bounds 215,351,301,527
+  shape rect(222.88,369.38,293.13,508.63 r=10.5,10.5,10.5,10.5)
+  hit rect(215,351,301,527)
+  anchor 258,439 up 0,-1
+  actions send="x"
+  text label="x" alt="："
+  shortcut="full/x"
+  normal
+    shadow rect(222.88,369.38,293.13,511.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
+    fill rect(222.88,369.38,293.13,508.63 r=10.5,10.5,10.5,10.5) #fffbfbfc
+    text "x" 239.89,461.64 system 400 60.38 #ff37474f
+    icon content-cut 230.4,374.63,259.4,403.63 #ff7a858a
+    text "：" 255.58,398.78 system 700 28 #ff7a858a
+  pressed
+    +2 fill rect(222.88,369.38,293.13,508.63 r=10.5,10.5,10.5,10.5) #1f000000
+key c kind=letter a11y="c，\""
+  bounds 301,351,387,527
+  shape rect(308.88,369.38,379.13,508.63 r=10.5,10.5,10.5,10.5)
+  hit rect(301,351,387,527)
+  anchor 344,439 up 0,-1
+  actions send="c"
+  text label="c" alt="\""
+  shortcut="full/c"
+  normal
+    shadow rect(308.88,369.38,379.13,511.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
+    fill rect(308.88,369.38,379.13,508.63 r=10.5,10.5,10.5,10.5) #fffbfbfc
+    text "c" 325.89,461.64 system 400 60.38 #ff37474f
+    icon content-copy 316,374,345,403 #ff7a858a
+    text "\"" 352.38,398.78 system 700 28 #ff7a858a
+  pressed
+    +2 fill rect(308.88,369.38,379.13,508.63 r=10.5,10.5,10.5,10.5) #1f000000
+key v kind=letter a11y="v，？"
+  bounds 387,351,474,527
+  shape rect(394.88,369.38,466.13,508.63 r=10.5,10.5,10.5,10.5)
+  hit rect(387,351,474,527)
+  anchor 430.5,439 up 0,-1
+  actions send="v"
+  text label="v" alt="？"
+  shortcut="full/v"
+  normal
+    shadow rect(394.88,369.38,466.13,511.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
+    fill rect(394.88,369.38,466.13,508.63 r=10.5,10.5,10.5,10.5) #fffbfbfc
+    text "v" 412.39,461.64 system 400 60.38 #ff37474f
+    icon content-paste 403.2,374.63,432.2,403.63 #ff7a858a
+    text "？" 427.18,398.78 system 700 28 #ff7a858a
+  pressed
+    +2 fill rect(394.88,369.38,466.13,508.63 r=10.5,10.5,10.5,10.5) #1f000000
+key b kind=letter a11y="b，！"
+  bounds 474,351,560,527
+  shape rect(481.88,369.38,552.13,508.63 r=10.5,10.5,10.5,10.5)
+  hit rect(474,351,560,527)
+  anchor 517,439 up 0,-1
+  actions send="b"
+  text label="b" alt="！"
+  shortcut="full/b"
+  normal
+    shadow rect(481.88,369.38,552.13,511.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
+    fill rect(481.88,369.38,552.13,508.63 r=10.5,10.5,10.5,10.5) #fffbfbfc
+    text "b" 498.89,461.64 system 400 60.38 #ff37474f
+    text "！" 513.62,398.78 system 700 28 #ff7a858a
+  pressed
+    +2 fill rect(481.88,369.38,552.13,508.63 r=10.5,10.5,10.5,10.5) #1f000000
+key n kind=letter a11y="n，～"
+  bounds 560,351,646,527
+  shape rect(567.88,369.38,638.13,508.63 r=10.5,10.5,10.5,10.5)
+  hit rect(560,351,646,527)
+  anchor 603,439 up 0,-1
+  actions send="n"
+  text label="n" alt="～"
+  shortcut="full/n"
+  normal
+    shadow rect(567.88,369.38,638.13,511.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
+    fill rect(567.88,369.38,638.13,508.63 r=10.5,10.5,10.5,10.5) #fffbfbfc
+    text "n" 584.89,461.64 system 400 60.38 #ff37474f
+    text "～" 599.62,398.78 system 700 28 #ff7a858a
+  pressed
+    +2 fill rect(567.88,369.38,638.13,508.63 r=10.5,10.5,10.5,10.5) #1f000000
+key m kind=letter a11y="m，\\"
+  bounds 646,351,732,527
+  shape rect(653.88,369.38,724.13,508.63 r=10.5,10.5,10.5,10.5)
+  hit rect(646,351,732,527)
+  anchor 689,439 up 0,-1
+  actions send="m"
+  text label="m" alt="\\"
+  shortcut="full/m"
+  normal
+    shadow rect(653.88,369.38,724.13,511.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
+    fill rect(653.88,369.38,724.13,508.63 r=10.5,10.5,10.5,10.5) #fffbfbfc
+    text "m" 670.89,461.64 system 400 60.38 #ff37474f
+    text "\\" 697.38,398.78 system 700 28 #ff7a858a
+  pressed
+    +2 fill rect(653.88,369.38,724.13,508.63 r=10.5,10.5,10.5,10.5) #1f000000
+key backspace kind=function role=backspace a11y="a11y_key_backspace"
+  bounds 732,351,861,527
+  shape rect(739.88,369.38,853.13,508.63 r=10.5,10.5,10.5,10.5)
+  hit rect(732,351,861,527)
+  anchor 796.5,439 up 0,-1
+  actions repeat="true" send="sym:BackSpace" swipe-axis="both"
+  sound=delete shortcut="fn/backspace"
+  normal
+    shadow rect(739.88,369.38,853.13,511.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
+    fill rect(739.88,369.38,853.13,508.63 r=10.5,10.5,10.5,10.5) #ffdfe2e4
+    icon backspace 765,407.5,828,470.5 #ff7a858a
+    icon delete-sweep 816,374,845,403 #ff7a858a
+    icon restore 747,374,776,403 #ff7a858a
+  pressed
+    +2 fill rect(739.88,369.38,853.13,508.63 r=10.5,10.5,10.5,10.5) #1f000000
+key symbols kind=function role=symbols a11y="符"
+  bounds 0,527,103,702
+  shape rect(7.88,545.38,95.13,683.63 r=10.5,10.5,10.5,10.5)
+  hit rect(0,527,103,702)
+  anchor 51.5,614.5 up 0,-1
+  actions send="layout:Symbol"
+  text label="符"
+  shortcut="fn/symbols"
+  normal
+    shadow rect(7.88,545.38,95.13,686.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
+    fill rect(7.88,545.38,95.13,683.63 r=10.5,10.5,10.5,10.5) #ffdfe2e4
+    text "符" 29.45,630.25 system 700 42 #ff7a858a
+  pressed
+    +2 fill rect(7.88,545.38,95.13,683.63 r=10.5,10.5,10.5,10.5) #1f000000
+key numbers kind=function role=numbers a11y="123"
+  bounds 103,527,207,702
+  shape rect(110.88,545.38,199.13,683.63 r=10.5,10.5,10.5,10.5)
+  hit rect(103,527,207,702)
+  anchor 155,614.5 up 0,-1
+  actions send="layout:Number"
+  text label="123"
+  shortcut="fn/numbers"
+  normal
+    shadow rect(110.88,545.38,199.13,686.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
+    fill rect(110.88,545.38,199.13,683.63 r=10.5,10.5,10.5,10.5) #ffdfe2e4
+    text "123" 115,630.25 system 700 42 #ff7a858a
+  pressed
+    +2 fill rect(110.88,545.38,199.13,683.63 r=10.5,10.5,10.5,10.5) #1f000000
+key comma kind=function role=comma a11y="，"
+  bounds 207,527,293,702
+  shape rect(214.88,545.38,285.13,683.63 r=10.5,10.5,10.5,10.5)
+  hit rect(207,527,293,702)
+  anchor 250,614.5 up 0,-1
+  actions send=","
+  text label="，"
+  shortcut="fn/comma"
+  normal
+    shadow rect(214.88,545.38,285.13,686.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
+    fill rect(214.88,545.38,285.13,683.63 r=10.5,10.5,10.5,10.5) #ffdfe2e4
+    text "，" 219.81,637.14 system 400 60.38 #ff7a858a
+  pressed
+    +2 fill rect(214.88,545.38,285.13,683.63 r=10.5,10.5,10.5,10.5) #1f000000
+key space kind=space role=space a11y="空格，拼音"
+  bounds 293,527,560,702
+  shape rect(300.88,545.38,552.13,683.63 r=10.5,10.5,10.5,10.5)
+  hit rect(293,527,560,702)
+  anchor 426.5,614.5 up 0,-1
+  actions send="sym:space" swipe-axis="both"
+  text label="拼音"
+  sound=space shortcut="fn/space"
+  normal
+    shadow rect(300.88,545.38,552.13,686.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
+    fill rect(300.88,545.38,552.13,683.63 r=10.5,10.5,10.5,10.5) #fffbfbfc
+    text "拼音" 392,627.3 system 400 34.13 #ff37474f
+    icon cursor-move 515,550,544,579 #ff7a858a
+  pressed
+    +2 fill rect(300.88,545.38,552.13,683.63 r=10.5,10.5,10.5,10.5) #1f000000
+key period kind=function role=period a11y="。"
+  bounds 560,527,646,702
+  shape rect(567.88,545.38,638.13,683.63 r=10.5,10.5,10.5,10.5)
+  hit rect(560,527,646,702)
+  anchor 603,614.5 up 0,-1
+  actions send="."
+  text label="。"
+  shortcut="fn/period"
+  normal
+    shadow rect(567.88,545.38,638.13,686.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
+    fill rect(567.88,545.38,638.13,683.63 r=10.5,10.5,10.5,10.5) #ffdfe2e4
+    text "。" 572.81,637.14 system 400 60.38 #ff7a858a
+  pressed
+    +2 fill rect(567.88,545.38,638.13,683.63 r=10.5,10.5,10.5,10.5) #1f000000
+key lang kind=letter role=lang a11y="a11y_key_switch_language"
+  bounds 646,527,732,702
+  shape rect(653.88,545.38,724.13,683.63 r=10.5,10.5,10.5,10.5)
+  hit rect(646,527,732,702)
+  anchor 689,614.5 up 0,-1
+  actions send="lang"
+  shortcut="fn/lang"
+  normal
+    shadow rect(653.88,545.38,724.13,686.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
+    fill rect(653.88,545.38,724.13,683.63 r=10.5,10.5,10.5,10.5) #fffbfbfc
+    icon language 657.5,583,720.5,646 #ff7a858a
+  pressed
+    +2 fill rect(653.88,545.38,724.13,683.63 r=10.5,10.5,10.5,10.5) #1f000000
+key enter kind=enter role=enter a11y="换行"
+  bounds 732,527,861,702
+  shape rect(739.88,545.38,853.13,683.63 r=10.5,10.5,10.5,10.5)
+  hit rect(732,527,861,702)
+  anchor 796.5,614.5 up 0,-1
+  actions send="sym:Return"
+  sound=return shortcut="fn/return"
+  menu "Newline" icon=enter do="newline"
+  menu "Emoji" icon=emoji do="picker:"
+  normal
+    shadow rect(739.88,545.38,853.13,686.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
+    fill rect(739.88,545.38,853.13,683.63 r=10.5,10.5,10.5,10.5) #ff5cb5ab
+    icon enter 765,583,828,646 #ffffffff
+  pressed
+    +2 fill rect(739.88,545.38,853.13,683.63 r=10.5,10.5,10.5,10.5) #1f000000
