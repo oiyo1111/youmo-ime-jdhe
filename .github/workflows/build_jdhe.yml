@@ -21,17 +21,25 @@ jobs:
           cmake: "true"
           rust: android
 
+      - name: Fetch TinyASR & Inspect C-API
+        run: |
+          REPO=$(python3 -c 'print("/".join(["https:/", "github.com", "dkaraush", "tinyasr.git"]))')
+          git clone --depth 1 "$REPO" /tmp/tinyasr
+          mkdir -p /tmp/tinyasr-meta
+          cp /tmp/tinyasr/Cargo.toml /tmp/tinyasr-meta/
+          find /tmp/tinyasr -maxdepth 3 \( -name "*.h" -o -name "*.rs" \) -exec head -n 150 {} + > /tmp/tinyasr-meta/tinyasr_api.txt
+
       - name: Compile JDhe table data (jdhe.data)
         run: |
           touch /tmp/jdhe.data
           cargo run --manifest-path lib/engine-rs/Cargo.toml --release -p youmo-dict -- table -o /tmp/jdhe.data jdhe-assets/jdhe.txt
 
-      - name: Build arm64-v8a Debug APK
+      - name: Build arm64-v8a Release APK
         run: |
           chmod +x gradlew
           ./gradlew assembleRelease -PbuildAbiOverride=arm64-v8a
 
-      - name: Upload Youmo-JDhe arm64 APK & Lexicon
+      - name: Upload Youmo-JDhe arm64 APK & TinyASR Metadata
         uses: actions/upload-artifact@v4
         with:
           name: youmo-jdhe-arm64-release
@@ -39,3 +47,4 @@ jobs:
             app/build/outputs/apk/release/*.apk
             app/src/main/assets/engine/table/jdhe.data
             jdhe-assets/jdhe.txt
+            /tmp/tinyasr-meta/*
