@@ -526,6 +526,8 @@
     <string name="voice_end_mark_by_spaces">With “Punctuation as spaces” on, nothing at the end</string>
     <string name="voice_pause_playback">Pause playback while talking</string>
     <string name="voice_pause_playback_summary">Music and videos in other apps pause while you speak and go on afterwards</string>
+    <string name="voice_use_tinyasr">TinyASR 轻量语音引擎</string>
+    <string name="voice_use_tinyasr_summary">使用约 35 MiB 的 TinyASR 离线模型替代或补充官方语音包</string>
     <string name="voice_input">Voice input</string>
     <string name="voice_permission_needed">Voice input needs the microphone allowed first: phone Settings → Apps → Youmo IME → Permissions</string>
     <string name="voice_permission_locked">Voice input works once the phone is unlocked</string>

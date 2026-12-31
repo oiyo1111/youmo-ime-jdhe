@@ -4,6 +4,11 @@ on:
   push:
     branches: [ main, master ]
   workflow_dispatch:
+    inputs:
+      tinyasr_ref:
+        description: 'TinyASR Git branch/tag/commit (default: main)'
+        required: false
+        default: 'main'
 
 jobs:
   build:
@@ -21,13 +26,23 @@ jobs:
           cmake: "true"
           rust: android
 
-      - name: Fetch TinyASR & Inspect C-API
+      - name: Build TinyASR & JNI Bridge (arm64-v8a, 16KB aligned)
         run: |
+          REF="${{ github.event.inputs.tinyasr_ref }}"
+          [ -z "$REF" ] && REF="main"
           REPO=$(python3 -c 'print("/".join(["https:/", "github.com", "dkaraush", "tinyasr.git"]))')
-          git clone --depth 1 "$REPO" /tmp/tinyasr
-          mkdir -p /tmp/tinyasr-meta
-          cp /tmp/tinyasr/Cargo.toml /tmp/tinyasr-meta/
-          find /tmp/tinyasr -maxdepth 3 \( -name "*.h" -o -name "*.rs" \) -exec head -n 150 {} + > /tmp/tinyasr-meta/tinyasr_api.txt
+          git clone --depth 1 --branch "$REF" "$REPO" /tmp/tinyasr
+          python3 -c 'p="/tmp/tinyasr/Cargo.toml"; open(p,"w").write(open(p).read().replace("[\"rlib\", \"staticlib\"]","[\"cdylib\"]"))'
+          export RUSTFLAGS="-C link-arg=-Wl,-z,max-page-size=16384"
+          cargo ndk -t arm64-v8a build --manifest-path /tmp/tinyasr/Cargo.toml --release --features c-api
+          NDK_BIN=$(find "$ANDROID_HOME/ndk" -maxdepth 4 -path "*/toolchains/llvm/prebuilt/linux-x86_64/bin" | head -n 1)
+          OUT_DIR="app/src/main/jniLibs/arm64-v8a"
+          mkdir -p "$OUT_DIR"
+          cp /tmp/tinyasr/target/aarch64-linux-android/release/libtinyasr.so "$OUT_DIR/libtinyasr.so"
+          "$NDK_BIN/aarch64-linux-android26-clang" -shared -O2 -fPIC -Wl,-z,max-page-size=16384 \
+            -I/tmp/tinyasr/include native-tinyasr/tinyasr_jni.c -L"$OUT_DIR" -ltinyasr -o "$OUT_DIR/libyoumo_tinyasr_jni.so"
+          "$NDK_BIN/llvm-strip" --strip-all "$OUT_DIR/libtinyasr.so" "$OUT_DIR/libyoumo_tinyasr_jni.so"
+          ls -lh "$OUT_DIR"
 
       - name: Compile JDhe table data (jdhe.data)
         run: |
@@ -39,7 +54,7 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleRelease -PbuildAbiOverride=arm64-v8a
 
-      - name: Upload Youmo-JDhe arm64 APK & TinyASR Metadata
+      - name: Upload Youmo-JDhe arm64 APK & Lexicon
         uses: actions/upload-artifact@v4
         with:
           name: youmo-jdhe-arm64-release
@@ -47,4 +62,3 @@ jobs:
             app/build/outputs/apk/release/*.apk
             app/src/main/assets/engine/table/jdhe.data
             jdhe-assets/jdhe.txt
-            /tmp/tinyasr-meta/*

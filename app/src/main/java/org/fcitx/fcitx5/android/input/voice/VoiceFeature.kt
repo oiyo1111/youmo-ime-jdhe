@@ -66,6 +66,7 @@ object VoiceFeature {
     }
 
     internal fun packReady(context: Context, open: Boolean): Boolean {
+        if (VoiceEngine.useTinyAsr) return true
         val status = PackStore.status(PackKind.VOICE)
         // one may well be there, unread: no page to import it
         if (PackStore.unloaded) {
@@ -172,6 +173,7 @@ object VoiceFeature {
         status: PackStatus = PackStore.status(PackKind.VOICE),
         funLoads: () -> Boolean = ::funLoads,
     ): String {
+        if (VoiceEngine.tinyAsrSwitchOn) return "TinyASR 轻量引擎 · " + TinyAsrStore.statusSummary()
         val manifest = status.manifest ?: return context.getString(R.string.voice_engine_none)
         // the microphone refuses it: what the 资源包 card says, not 「当前」
         if (status !is PackStatus.Ready) {

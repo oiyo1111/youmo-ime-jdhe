@@ -515,6 +515,8 @@
     <string name="voice_end_mark_by_spaces">开着「标点换成空格」时句末什么都不加</string>
     <string name="voice_pause_playback">说话时暂停播放</string>
     <string name="voice_pause_playback_summary">说话时其他应用的音乐、视频暂停，说完继续</string>
+    <string name="voice_use_tinyasr">TinyASR 轻量语音引擎</string>
+    <string name="voice_use_tinyasr_summary">使用约 35 MiB 的 TinyASR 离线模型（无需官方语音包，极速低内存）</string>
     <string name="voice_input">语音输入</string>
     <string name="voice_permission_needed">语音输入要先允许使用麦克风：手机设置 → 应用 → 幽默输入法 → 权限</string>
     <string name="voice_permission_locked">手机解锁后才能用语音输入</string>

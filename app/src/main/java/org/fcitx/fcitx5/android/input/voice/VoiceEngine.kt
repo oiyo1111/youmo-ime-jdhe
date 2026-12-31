@@ -75,6 +75,7 @@ object VoiceEngine {
          * [version]: the pack's, which its speed is learnt by ([VoiceFunCalibration]); [hints]: [asr]'s calls told to the
          * phone's ADPF, closed with it.
          */
+        class TinyAsr(val handle: TinyAsrModelHandle, dir: File?) : Models(null, dir)
         class Fun(val asr: FunAsr, polisher: VoicePolisher?, dir: File?, val version: Int) : Models(polisher, dir) {
             internal val hints = FunHints.of(asr)
         }
@@ -82,6 +83,7 @@ object VoiceEngine {
         // under [lock], no talk holding them
         fun release() {
             when (this) {
+                is TinyAsr -> handle.release()
                 is Xasr -> recognizer.release()
                 is Fun -> {
                     hints.close()
@@ -94,9 +96,22 @@ object VoiceEngine {
 
     const val XASR = "xasr"
     const val FUN = "fun"
+    const val TINYASR = "tinyasr"
 
     /** The voice pack's engine; null without a usable one. */
-    fun engine(): String? = engineOf(PackStore.status(PackKind.VOICE))
+    val tinyAsrSwitchOn: Boolean
+        get() = org.fcitx.fcitx5.android.data.prefs.AppPrefs.getInstance().keyboard.voiceUseTinyAsr.getValue()
+
+    val useTinyAsr: Boolean
+        get() = tinyAsrSwitchOn && TinyAsrStore.isReady && TinyAsrNative.available
+
+    fun resetTinyAsr() {
+        synchronized(lock) {
+            if (models is Models.TinyAsr && users == 0) unload()
+        }
+    }
+
+    fun engine(): String? = if (useTinyAsr) TINYASR else engineOf(PackStore.status(PackKind.VOICE))
 
     private val lock = Any()
     // written under [lock]; read without it by offerVad (the capture thread), which must not wait out a model load
@@ -138,10 +153,28 @@ object VoiceEngine {
     }
 
     /** The models in and of the pack in now: [acquire] reads nothing. Without the lock, which a load holds. */
-    fun warm(): Boolean = models.let { it != null && !modelsOutdated(users, it.dir, true, PackStore.dir(PackKind.VOICE)) }
+    fun warm(): Boolean = if (useTinyAsr) models is Models.TinyAsr else models.let { it != null && !modelsOutdated(users, it.dir, true, PackStore.dir(PackKind.VOICE)) }
 
     /** On a worker thread; PackUnavailableException without the voice pack; [loading] before the models are read in. [release] when done. */
     fun acquire(loading: () -> Unit = {}): Models = synchronized(lock) {
+        main.removeCallbacks(letGo)
+        if (useTinyAsr) {
+            if (models != null && models !is Models.TinyAsr && users == 0) unload()
+            users++
+            return@synchronized try {
+                models ?: run {
+                    loading()
+                    val err = arrayOfNulls<String>(1)
+                    val ptr = TinyAsrNative.nativeLoad(TinyAsrStore.asrFile.absolutePath, TinyAsrStore.vadFile.absolutePath, err)
+                    check(ptr != 0L) { "TinyASR load failed: ${err[0] ?: "unknown"}" }
+                    Models.TinyAsr(TinyAsrModelHandle(ptr), TinyAsrStore.dir).also { models = it }
+                }
+            } catch (@Suppress("TooGenericExceptionCaught") t: Throwable) {
+                users--
+                throw t
+            }
+        }
+        if (models is Models.TinyAsr && users == 0) unload()
         main.removeCallbacks(letGo)
         // a voice pack imported since: the new one's, once no talk holds the old
         val (dir, status) = onePack({ PackStore.status(PackKind.VOICE) }) { PackStore.dir(PackKind.VOICE) }

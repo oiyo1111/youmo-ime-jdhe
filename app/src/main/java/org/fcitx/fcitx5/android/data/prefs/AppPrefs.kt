@@ -367,6 +367,7 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         }
 
         val voicePausePlayback = switch(R.string.voice_pause_playback, "voice_pause_playback", true, R.string.voice_pause_playback_summary)
+        val voiceUseTinyAsr = switch(R.string.voice_use_tinyasr, "voice_use_tinyasr", true, R.string.voice_use_tinyasr_summary)
         val voiceSensitivity = enumList(R.string.voice_sensitivity, "voice_sensitivity", VoiceSensitivity.Normal)
 
         init {

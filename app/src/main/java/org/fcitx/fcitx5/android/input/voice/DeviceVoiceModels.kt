@@ -124,6 +124,7 @@ internal class DeviceVoiceModels(
     @Volatile
     private var models: VoiceEngine.Models? = null
     private var stream: XasrDecoding? = null
+    private var tinyStream: TinyAsrDecoding? = null
     private var funCalls: FunCalls? = null
     private var heatWatch: AutoCloseable? = null
     @Volatile
@@ -231,6 +232,11 @@ internal class DeviceVoiceModels(
                 }
                 keptUnlessClosed(watch::close) { heatWatch = watch }
                 VoiceFunCalibration.of(appContext).load(loaded.version).rs
+            }
+            is VoiceEngine.Models.TinyAsr -> {
+                val made = TinyAsrDecoding(loaded.handle)
+                keptUnlessClosed(made::release) { tinyStream = made }
+                RsCalibration(0.0, 0.0, 0.0, 0)
             }
             is VoiceEngine.Models.Xasr -> {
                 // may overlap the last talk's tail decoding on voice-run: CreateStream shares only the hotwords graph, under
@@ -408,10 +414,10 @@ internal class DeviceVoiceModels(
     }
 
     override fun feed(samples: FloatArray): List<RsVoiceEvent> =
-        checkNotNull(stream) { "fed before the base model loaded" }.feed(samples)
+        tinyStream?.feed(samples) ?: checkNotNull(stream) { "fed before the base model loaded" }.feed(samples)
 
     override fun finish(padding: Int): List<RsVoiceEvent> =
-        checkNotNull(stream) { "finished before the base model loaded" }.finish(padding)
+        tinyStream?.finish(padding) ?: checkNotNull(stream) { "finished before the base model loaded" }.finish(padding)
 
     override fun tag(text: IntArray): RsLabels? {
         val polisher = models?.polisher ?: return null
@@ -459,6 +465,8 @@ internal class DeviceVoiceModels(
         heatWatch?.close()
         stream?.stream?.release()
         stream = null
+        tinyStream?.release()
+        tinyStream = null
         // the debug slow-down is not this phone's speed
         if (loaded is VoiceEngine.Models.Fun && calibration != null && slow <= 1.0) {
             VoiceFunCalibration.of(appContext).save(loaded.version, calibration.kt)
