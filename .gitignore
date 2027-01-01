@@ -97,3 +97,8 @@ textpack/src/main/assets/
 
 # release packages with their symbols (tools/keep-release.sh)
 /releases/
+
+# Auto-generated build artifacts
+app/src/main/assets/engine/table/jdhe.data
+app/src/main/jniLibs/
+*.save
