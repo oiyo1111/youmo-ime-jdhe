@@ -28,12 +28,23 @@ jobs:
 
       - name: Build TinyASR & JNI Bridge (arm64-v8a, 16KB aligned)
         run: |
+          set -e
           REF="${{ github.event.inputs.tinyasr_ref }}"
           [ -z "$REF" ] && REF="main"
           REPO=$(python3 -c 'print("/".join(["https:/", "github.com", "dkaraush", "tinyasr.git"]))')
           git clone --depth 1 --branch "$REF" "$REPO" /tmp/tinyasr
+          python3 - << 'PY'
+          p = "/tmp/tinyasr/Cargo.toml"
+          txt = open(p).read()
+          if "crate-type" in txt:
+              import re
+              txt = re.sub(r'crate-type\s*=\s*\[[^\]]*\]', 'crate-type = ["cdylib"]', txt)
+          else:
+              txt = txt.replace('[lib]', '[lib]\ncrate-type = ["cdylib"]')
+          open(p, "w").write(txt)
+          PY
           export RUSTFLAGS="-C link-arg=-Wl,-z,max-page-size=16384"
-          (cd /tmp/tinyasr && cargo ndk -t arm64-v8a rustc --release --features c-api -- --crate-type cdylib)
+          (cd /tmp/tinyasr && cargo ndk -t arm64-v8a build --release --features c-api)
           NDK_BIN=$(find "$ANDROID_HOME/ndk" -maxdepth 4 -path "*/toolchains/llvm/prebuilt/linux-x86_64/bin" | head -n 1)
           OUT_DIR="app/src/main/jniLibs/arm64-v8a"
           mkdir -p "$OUT_DIR"
