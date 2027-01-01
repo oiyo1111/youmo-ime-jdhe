@@ -45,7 +45,8 @@ jobs:
           PY
           export RUSTFLAGS="-C link-arg=-Wl,-z,max-page-size=16384"
           (cd /tmp/tinyasr && cargo ndk -t arm64-v8a build --release --features c-api)
-          NDK_BIN=$(find "$ANDROID_HOME/ndk" -maxdepth 4 -path "*/toolchains/llvm/prebuilt/linux-x86_64/bin" | head -n 1)
+          NDK_BIN=$(find "${ANDROID_NDK_HOME:-}" "${ANDROID_NDK_ROOT:-}" "${ANDROID_HOME:-/usr/local/lib/android/sdk}/ndk" /opt/android-sdk/ndk -maxdepth 5 -path "*/toolchains/llvm/prebuilt/linux-x86_64/bin" 2>/dev/null | sort -V | tail -n 1)
+          [ -n "$NDK_BIN" ] || { echo "Error: NDK_BIN not found"; env | grep -i android; exit 1; }
           OUT_DIR="app/src/main/jniLibs/arm64-v8a"
           mkdir -p "$OUT_DIR"
           cp /tmp/tinyasr/target/aarch64-linux-android/release/libtinyasr.so "$OUT_DIR/libtinyasr.so"
