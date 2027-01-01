@@ -104,7 +104,11 @@ class VoiceSettingsFragment : ManagedPreferenceFragment(AppPrefs.getInstance().k
             // the last line said till the pack is read anew, a blank one at first or in another language: the row keeps its height
             summary = lastEngineLine?.takeIf { it.first == ctx.resources.configuration.locales }?.second ?: " "
             setOnPreferenceClickListener {
-                navigateWithAnim(SettingsRoute.Packs)
+                if (AppPrefs.getInstance().keyboard.voiceUseTinyAsr.getValue()) {
+                    pickTinyAsrFiles.launch(arrayOf("*/*"))
+                } else {
+                    navigateWithAnim(SettingsRoute.Packs)
+                }
                 true
             }
         }
@@ -180,6 +184,20 @@ class VoiceSettingsFragment : ManagedPreferenceFragment(AppPrefs.getInstance().k
 
     private fun section(screen: PreferenceScreen, @StringRes title: Int): PreferenceCategory =
         checkNotNull(screen.findPreference(ManagedPreferenceCategory.sectionKey(title)))
+
+    private val pickTinyAsrFiles = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+        if (uris.isNullOrEmpty()) return@registerForActivityResult
+        val ctx = context ?: return@registerForActivityResult
+        lifecycleScope.launch {
+            val res = withContext(Dispatchers.IO) { TinyAsrStore.importFromUris(ctx, uris) }
+            res.onSuccess { msg ->
+                Toast.makeText(ctx, msg, Toast.LENGTH_LONG).show()
+                refresh()
+            }.onFailure { err ->
+                Toast.makeText(ctx, "导入失败: ${err.message}", Toast.LENGTH_LONG).show()
+            }
+        }
+    }
 
     private val askMicrophone = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) showProbe() else context?.toast(R.string.voice_probe_no_mic)
@@ -266,7 +284,7 @@ class VoiceSettingsFragment : ManagedPreferenceFragment(AppPrefs.getInstance().k
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 // the card says only that an import goes on: not each percent of it
-                combine(PackStore.state, PackImports.running.map { it != null }.distinctUntilChanged()) { _, _ -> }.collect { refresh() }
+                combine(PackStore.state, PackImports.running.map { it != null }.distinctUntilChanged(), TinyAsrStore.revision) { _, _, _ -> }.collect { refresh() }
             }
         }
     }
@@ -280,7 +298,8 @@ class VoiceSettingsFragment : ManagedPreferenceFragment(AppPrefs.getInstance().k
     // a status of a pack being imported is the one before it: the page changes once PackStore says it is in
     private fun show(status: PackStatus = PackStore.status(PackKind.VOICE)) {
         val availability = VoiceAvailability.of(status, VoiceFeature.lastFunLoads)
-        for (row in settings) row.isEnabled = availability.usable
+        val tinyReady = VoiceEngine.useTinyAsr
+        for (row in settings) row.isEnabled = availability.usable || tinyReady
         // 标点换成空格 puts no end mark: the row says so, its value kept
         val keyboard = AppPrefs.getInstance().keyboard
         endMark?.let { row ->
@@ -289,7 +308,7 @@ class VoiceSettingsFragment : ManagedPreferenceFragment(AppPrefs.getInstance().k
             row.summaryProvider = if (spaced) null else ListPreference.SimpleSummaryProvider.getInstance()
             if (spaced) row.setSummary(R.string.voice_end_mark_by_spaces)
         }
-        card.said = availability.card(importing = PackImports.running.value != null)
+        card.said = if (tinyReady) null else availability.card(importing = PackImports.running.value != null)
         howToTalk.summary = getString(startLine(howToStart()))
     }
 
