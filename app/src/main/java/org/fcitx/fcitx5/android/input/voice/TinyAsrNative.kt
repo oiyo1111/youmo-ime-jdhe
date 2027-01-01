@@ -30,7 +30,7 @@ internal object TinyAsrNative {
     @JvmStatic external fun nativeSessionFree(sessionPtr: Long)
 }
 
-internal class TinyAsrModelHandle(val ptr: Long) {
+class TinyAsrModelHandle(val ptr: Long) {
     fun release() { if (ptr != 0L) TinyAsrNative.nativeFree(ptr) }
 }
 
