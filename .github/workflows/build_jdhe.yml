@@ -34,7 +34,7 @@ jobs:
           git clone --depth 1 --branch "$REF" "$REPO" /tmp/tinyasr
           python3 -c 'p="/tmp/tinyasr/Cargo.toml"; open(p,"w").write(open(p).read().replace("[\"rlib\", \"staticlib\"]","[\"cdylib\"]"))'
           export RUSTFLAGS="-C link-arg=-Wl,-z,max-page-size=16384"
-          cargo ndk -C /tmp/tinyasr -t arm64-v8a build --release --features c-api
+          (cd /tmp/tinyasr && cargo ndk -t arm64-v8a build --release --features c-api)
           NDK_BIN=$(find "$ANDROID_HOME/ndk" -maxdepth 4 -path "*/toolchains/llvm/prebuilt/linux-x86_64/bin" | head -n 1)
           OUT_DIR="app/src/main/jniLibs/arm64-v8a"
           mkdir -p "$OUT_DIR"
