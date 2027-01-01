@@ -121,7 +121,7 @@ impl<'d> Shelf<'d> {
     pub fn table(&self, im: &str) -> Result<Option<TableDictionary<'static>>, LoadError> {
         let Some(m) = table_method(im) else { return Ok(None) };
         let file = format!("{TABLE_DIR}/{}", m.file);
-        let bytes = if m.file == "jdhe.data" { crate::data::Bytes::Owned(include_bytes!("/tmp/jdhe.data").to_vec()) } else { self.blobs.load(&file).map_err(|error| LoadError::Io { file: file.clone(), error })? };
+        let bytes = self.blobs.load(&file).map_err(|error| LoadError::Io { file: file.clone(), error })?;
         let read = CodeTable::owning(bytes, false).and_then(TableDictionary::new);
         read.map(Some).map_err(|error| LoadError::Format { file, error })
     }
