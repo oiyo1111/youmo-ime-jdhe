@@ -71,6 +71,7 @@ class VoiceSettingsFragment : ManagedPreferenceFragment(AppPrefs.getInstance().k
 
     private lateinit var card: CardPreference
     private lateinit var pack: Preference
+    private lateinit var tinyAsrModel: Preference
     private lateinit var howToTalk: Preference
     private lateinit var asks: SwitchPreferenceCompat
     private lateinit var probe: Preference
@@ -104,15 +105,24 @@ class VoiceSettingsFragment : ManagedPreferenceFragment(AppPrefs.getInstance().k
             // the last line said till the pack is read anew, a blank one at first or in another language: the row keeps its height
             summary = lastEngineLine?.takeIf { it.first == ctx.resources.configuration.locales }?.second ?: " "
             setOnPreferenceClickListener {
-                if (AppPrefs.getInstance().keyboard.voiceUseTinyAsr.getValue()) {
-                    pickTinyAsrFiles.launch(arrayOf("*/*"))
-                } else {
-                    navigateWithAnim(SettingsRoute.Packs)
-                }
+                navigateWithAnim(SettingsRoute.Packs)
                 true
             }
         }
         screen.addPreference(pack)
+        tinyAsrModel = Preference(ctx).apply {
+            key = "voice_tinyasr_model"
+            isIconSpaceReserved = false
+            isSingleLineTitle = false
+            isPersistent = false
+            title = "TinyASR 离线模型"
+            summary = TinyAsrStore.statusSummary()
+            setOnPreferenceClickListener {
+                pickTinyAsrFiles.launch(arrayOf("*/*"))
+                true
+            }
+        }
+        screen.addPreference(tinyAsrModel)
         build(screen)
         val keyboard = AppPrefs.getInstance().keyboard
         howToTalk = Preference(ctx).apply {
@@ -323,6 +333,7 @@ class VoiceSettingsFragment : ManagedPreferenceFragment(AppPrefs.getInstance().k
             val line = withContext(Dispatchers.IO) { VoiceFeature.engineLine(ctx, status) { VoiceFeature.lastFunLoads ?: VoiceFeature.funLoads() } }
             lastEngineLine = ctx.resources.configuration.locales to line
             pack.summary = line
+            tinyAsrModel.summary = TinyAsrStore.statusSummary()
             show(status)
         }
     }
