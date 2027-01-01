@@ -32,7 +32,7 @@ jobs:
           [ -z "$REF" ] && REF="main"
           REPO=$(python3 -c 'print("/".join(["https:/", "github.com", "dkaraush", "tinyasr.git"]))')
           git clone --depth 1 --branch "$REF" "$REPO" /tmp/tinyasr
-          python3 -c 'p="/tmp/tinyasr/Cargo.toml"; open(p,"w").write(open(p).read().replace("[\"rlib\", \"staticlib\"]","[\"cdylib\"]"))'
+          python3 -c 'import re; p="/tmp/tinyasr/Cargo.toml"; open(p,"w").write(re.sub(r"crate-type\s*=\s*\[[^\]]*\]", "crate-type = [\"cdylib\"]", open(p).read()))'
           export RUSTFLAGS="-C link-arg=-Wl,-z,max-page-size=16384"
           (cd /tmp/tinyasr && cargo ndk -t arm64-v8a build --release --features c-api)
           NDK_BIN=$(find "$ANDROID_HOME/ndk" -maxdepth 4 -path "*/toolchains/llvm/prebuilt/linux-x86_64/bin" | head -n 1)
