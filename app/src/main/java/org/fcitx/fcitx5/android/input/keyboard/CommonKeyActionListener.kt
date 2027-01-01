@@ -468,7 +468,7 @@ class CommonKeyActionListener :
                         }
                         SpaceLongPressBehavior.ShowPicker -> showInputMethodPicker()
                         // hold to talk: the keyboard stays, the key's finger followed till it lifts
-                        SpaceLongPressBehavior.Voice -> if (behavior.talks(PackStore.ready(PackKind.VOICE), service.inPasswordField)) {
+                        SpaceLongPressBehavior.Voice -> if (behavior.talks(org.fcitx.fcitx5.android.input.voice.VoiceEngine.voiceReady, service.inPasswordField)) {
                             VoiceFeature.hold(inputView, action.pointer) { text ->
                                 listener.onKeyAction(KeyAction.CommitAction(text, voice = true), KeyActionListener.Source.Keyboard)
                             }

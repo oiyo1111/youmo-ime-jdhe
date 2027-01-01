@@ -102,6 +102,7 @@ object VoiceEngine {
     val tinyAsrSwitchOn: Boolean
         get() = org.fcitx.fcitx5.android.data.prefs.AppPrefs.getInstance().keyboard.voiceUseTinyAsr.getValue()
 
+    val voiceReady: Boolean get() = useTinyAsr || PackStore.ready(PackKind.VOICE)
     val useTinyAsr: Boolean
         get() = tinyAsrSwitchOn && TinyAsrStore.isReady && TinyAsrNative.available
 

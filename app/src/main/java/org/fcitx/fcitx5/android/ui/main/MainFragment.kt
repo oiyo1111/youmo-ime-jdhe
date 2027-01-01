@@ -118,7 +118,7 @@ class MainFragment : PaddingPreferenceFragment() {
         val row = findPreference<Preference>(VOICE_KEY) ?: return
         val ctx = requireContext()
         val status = PackStore.status(PackKind.VOICE)
-        fun said() = VoiceFeature.homeLine(ctx, VoiceAvailability.of(status, VoiceFeature.lastFunLoads))
+        fun said() = if (org.fcitx.fcitx5.android.input.voice.VoiceEngine.useTinyAsr) "已就绪 · TinyASR 轻量离线引擎" else VoiceFeature.homeLine(ctx, VoiceAvailability.of(status, VoiceFeature.lastFunLoads))
         row.summary = said()
         readingVoice?.cancel()
         // read once a process: whether the library loads does not change in it

@@ -94,7 +94,7 @@ class VoiceBoard(
     fun showsIn(info: EditorInfo?, password: Boolean = info != null && CapabilityFlags.isPassword(info)): Boolean = RustVoiceBoard.shown(
         on = prefs.voiceBoardOn.getValue(),
         aside = aside,
-        voicePack = PackStore.ready(PackKind.VOICE),
+        voicePack = org.fcitx.fcitx5.android.input.voice.VoiceEngine.voiceReady,
         textPack = PackStore.ready(PackKind.TEXT),
         onScreen = true,
         password = password,

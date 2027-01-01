@@ -314,11 +314,11 @@ abstract class BaseKeyboard(
 
     // a microphone on every space, or no one would know
     private fun updateSpaceBadges(behavior: SpaceLongPressBehavior) {
-        val voice = behavior.talks(PackStore.ready(PackKind.VOICE), inPasswordField)
+        val voice = behavior.talks(org.fcitx.fcitx5.android.input.voice.VoiceEngine.voiceReady, inPasswordField)
         holdsToTalk = voice
         canvas?.invalidateScene()
         // a long press that does nothing here buzzes for nothing either
-        val takes = spaceLongPressTakesTouch(behavior, PackStore.ready(PackKind.VOICE), inPasswordField)
+        val takes = spaceLongPressTakesTouch(behavior, org.fcitx.fcitx5.android.input.voice.VoiceEngine.voiceReady, inPasswordField)
         spaceKeys.forEach { it.keyGesture.longPressFeedbackEnabled = takes }
     }
 
@@ -401,7 +401,7 @@ abstract class BaseKeyboard(
         val g = key.keyGesture
         spaceKeys.add(key)
         // as updateSpaceBadges sets it: a key wired after it ran would buzz for nothing otherwise
-        g.longPressFeedbackEnabled = spaceLongPressTakesTouch(spaceLongPress.getValue(), PackStore.ready(PackKind.VOICE), inPasswordField)
+        g.longPressFeedbackEnabled = spaceLongPressTakesTouch(spaceLongPress.getValue(), org.fcitx.fcitx5.android.input.voice.VoiceEngine.voiceReady, inPasswordField)
         g.swipeEnabled = spaceSwipeMoveCursor.getValue()
         g.swipeRepeatEnabled = true
         g.swipeThresholdX = thresholds.select
@@ -907,7 +907,7 @@ internal fun spaceLongPressTakesTouch(behavior: SpaceLongPressBehavior, voiceRea
 }
 
 private fun spaceHeld(behavior: SpaceLongPressBehavior, inPasswordField: Boolean) =
-    spaceLongPressTakesTouch(behavior, PackStore.ready(PackKind.VOICE), inPasswordField).also {
+    spaceLongPressTakesTouch(behavior, org.fcitx.fcitx5.android.input.voice.VoiceEngine.voiceReady, inPasswordField).also {
         if (!it && behavior == SpaceLongPressBehavior.Voice) VoiceFeature.notHeld(inPasswordField)
     }
 
