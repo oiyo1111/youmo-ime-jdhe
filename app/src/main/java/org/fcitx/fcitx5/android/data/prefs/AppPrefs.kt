@@ -965,7 +965,7 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         const val SHUANGPIN_KEYBOARD_LAYOUT = "shuangpin_keyboard_layout"
         const val ENGLISH_KEYBOARD_LAYOUT = "english_keyboard_layout"
         const val TABLE_KEYBOARD_LAYOUT = "table_keyboard_layout"
-        private val TABLE_KEYBOARDS = listOf("wubi_keyboard", "cangjie_keyboard", "ziranma_keyboard", "erbi_keyboard", "wubipinyin_keyboard")
+        private val TABLE_KEYBOARDS = listOf("wubi_keyboard", "cangjie_keyboard", "ziranma_keyboard", "jdhe_keyboard", "jdhe_dongci_keyboard", "erbi_keyboard", "wubipinyin_keyboard")
         const val NUMBER_KEYBOARD_LAYOUT = "number_keyboard_layout"
         const val SYMBOLS_PANEL_LAYOUT = "symbols_panel_layout"
         const val KEYBOARD_LAYOUTS_OFFERED = "keyboard_layouts_offered"
