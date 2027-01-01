@@ -32,7 +32,7 @@ jobs:
           REF="${{ github.event.inputs.tinyasr_ref }}"
           [ -z "$REF" ] && REF="main"
           REPO=$(python3 -c 'print("/".join(["https:/", "github.com", "dkaraush", "tinyasr.git"]))')
-          git clone --depth 1 --branch "$REF" "$REPO" /tmp/tinyasr && printf "\n[lib]\ncrate-type = [\"cdylib\"]\n" >> /tmp/tinyasr/Cargo.toml
+          git clone --depth 1 --branch "$REF" "$REPO" /tmp/tinyasr
           python3 - << 'PY'
           p = "/tmp/tinyasr/Cargo.toml"
           txt = open(p).read()
